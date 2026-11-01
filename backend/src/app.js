@@ -1,0 +1,41 @@
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const { NODE_ENV, CORS_ORIGIN } = require('./config/env');
+const authRoutes = require('./routes/authRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const studentRoutes = require('./routes/studentRoutes');
+const notFound = require('./middleware/notFound');
+const errorHandler = require('./middleware/errorHandler');
+
+const app = express();
+
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(cors({ origin: CORS_ORIGIN === '*' ? true : CORS_ORIGIN }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true }));
+
+const healthCheck = (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: 'Student Management API is running',
+    data: {
+      environment: NODE_ENV,
+      uptime: process.uptime(),
+      timestamp: new Date().toISOString(),
+    },
+  });
+};
+
+app.get('/api/health', healthCheck);
+app.get('/api/v1/health', healthCheck);
+
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
+app.use('/api/v1/students', studentRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
+
+module.exports = app;

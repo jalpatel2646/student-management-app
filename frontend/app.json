@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Student Management System",
+    "slug": "student-management-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "studentmanagement",
+    "plugins": [
+      "expo-router"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jal.studentmanagement"
+    },
+    "android": {
+      "package": "com.jal.studentmanagement"
+    }
+  }
+}
