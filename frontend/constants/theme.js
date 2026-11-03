@@ -1,26 +1,30 @@
 export const COLORS = {
-  primary: '#1D4ED8',
-  primaryDark: '#1E3A8A',
-  primarySoft: '#DBEAFE',
-  background: '#F3F6FC',
+  primary: '#2563EB',
+  primaryDark: '#4338CA',
+  primarySoft: '#E0F2FE',
+  background: '#F8FAFC',
   surface: '#FFFFFF',
-  surfaceMuted: '#F8FAFC',
+  surfaceMuted: '#F1F5F9',
   text: '#0F172A',
-  muted: '#52627A',
-  border: '#DCE4F0',
-  danger: '#B91C1C',
+  muted: '#64748B',
+  border: '#E2E8F0',
+  danger: '#DC2626',
   dangerSoft: '#FEE2E2',
-  success: '#166534',
+  success: '#16A34A',
   successSoft: '#DCFCE7',
-  warning: '#92400E',
+  warning: '#D97706',
   warningSoft: '#FEF3C7',
+  info: '#0284C7',
+  infoSoft: '#E0F2FE',
   white: '#FFFFFF',
   overlay: 'rgba(15, 23, 42, 0.08)',
+  mutedText: '#94A3B8',
 };
 
 export const SPACING = {
-  xs: 4,
-  sm: 8,
+  xxs: 4,
+  xs: 8,
+  sm: 12,
   md: 16,
   lg: 24,
   xl: 32,
@@ -28,37 +32,37 @@ export const SPACING = {
 };
 
 export const RADII = {
-  sm: 8,
-  md: 12,
-  lg: 20,
-  xl: 28,
+  sm: 6,
+  md: 8,
+  lg: 12,
+  xl: 12,
   full: 999,
 };
 
 export const TYPOGRAPHY = {
-  display: 34,
-  title: 28,
-  heading: 22,
-  subtitle: 17,
+  display: 26,
+  title: 26,
+  heading: 20,
+  subtitle: 16,
   body: 15,
   caption: 13,
-  small: 11,
+  small: 12,
 };
 
 export const SHADOWS = {
   card: {
     shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.07,
-    shadowRadius: 20,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   floating: {
     shadowColor: '#0F172A',
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.16,
-    shadowRadius: 28,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 4,
   },
 };
 
@@ -66,4 +70,5 @@ export const LAYOUT = {
   maxContentWidth: 820,
   maxAuthWidth: 460,
   minTouchTarget: 48,
+  screenPadding: 20,
 };
