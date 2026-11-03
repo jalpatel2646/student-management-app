@@ -6,6 +6,7 @@ process.env.MONGODB_URI = `mongodb://127.0.0.1:27017/student_management_students
 const { once } = require('node:events');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 
 const app = require('../src/app');
@@ -15,6 +16,7 @@ const { connectDB, disconnectDB } = require('../src/config/database');
 
 let server;
 let baseUrl;
+let adminToken;
 let token;
 let primaryStudentId;
 let primaryCreatedAt;
@@ -57,13 +59,27 @@ before(async () => {
   await mongoose.connection.dropDatabase();
   await Promise.all([User.init(), Student.init()]);
 
+  await User.create({
+    name: 'Admin',
+    email: 'admin@example.test',
+    passwordHash: await bcrypt.hash('StrongPass123!', 12),
+    role: 'admin',
+  });
+
   server = app.listen(0);
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
 
-  const registration = await request('/auth/register', {
+  const adminLogin = await request('/auth/login', {
     method: 'POST',
     authToken: null,
+    body: { email: 'admin@example.test', password: 'StrongPass123!' },
+  });
+  adminToken = adminLogin.body.data.token;
+
+  const registration = await request('/auth/register', {
+    method: 'POST',
+    authToken: adminToken,
     body: {
       name: 'CRUD Owner',
       email: 'crud.owner@example.test',

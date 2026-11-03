@@ -19,6 +19,7 @@ const AUDIENCE = 'student-management-client';
 
 let server;
 let baseUrl;
+let adminToken;
 
 function buildToken(subject, { secret = process.env.JWT_SECRET, expiresIn = '1h' } = {}) {
   return jwt.sign({}, secret, {
@@ -56,9 +57,23 @@ before(async () => {
   await mongoose.connection.dropDatabase();
   await User.init();
 
+  await User.create({
+    name: 'Admin',
+    email: 'admin@example.test',
+    passwordHash: await bcrypt.hash('StrongPass123!', 12),
+    role: 'admin',
+  });
+
   server = app.listen(0);
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
+
+  const login = await request('/auth/login', {
+    method: 'POST',
+    authToken: null,
+    body: { email: 'admin@example.test', password: 'StrongPass123!' },
+  });
+  adminToken = login.body.data.token;
 });
 
 after(async () => {
@@ -76,6 +91,8 @@ test('registration hashes the password, returns a token, and ignores client role
   const password = 'StrongPass123!';
   const response = await request('/auth/register', {
     method: 'POST',
+    token: adminToken,
+    token: adminToken,
     body: {
       name: 'Alice Student',
       email: 'ALICE@example.test',
@@ -112,6 +129,7 @@ test('registration hashes the password, returns a token, and ignores client role
 test('registration rejects duplicate emails regardless of casing', async () => {
   const first = await request('/auth/register', {
     method: 'POST',
+    token: adminToken,
     body: {
       name: 'Bob Student',
       email: 'bob@example.test',
@@ -123,6 +141,7 @@ test('registration rejects duplicate emails regardless of casing', async () => {
 
   const duplicate = await request('/auth/register', {
     method: 'POST',
+    token: adminToken,
     body: {
       name: 'Another Bob',
       email: 'BOB@example.test',
@@ -139,6 +158,7 @@ test('registration rejects duplicate emails regardless of casing', async () => {
 test('registration rejects invalid input', async () => {
   const response = await request('/auth/register', {
     method: 'POST',
+    token: adminToken,
     body: {
       name: 'A',
       email: 'not-an-email',
@@ -155,6 +175,7 @@ test('registration rejects invalid input', async () => {
 
   const oversizedPassword = await request('/auth/register', {
     method: 'POST',
+    token: adminToken,
     body: {
       name: 'Long Password',
       email: 'long-password@example.test',
@@ -169,6 +190,7 @@ test('registration rejects invalid input', async () => {
 test('login accepts valid credentials and never returns the password hash', async () => {
   await request('/auth/register', {
     method: 'POST',
+    token: adminToken,
     body: {
       name: 'Carol Student',
       email: 'carol@example.test',

@@ -103,9 +103,36 @@ async function changePassword(userId, { currentPassword, newPassword }) {
   return user;
 }
 
+async function createUser({ name, email, password, role = 'student' }) {
+  const normalizedEmail = normalizeEmail(email);
+  const existingUser = await User.exists({ email: normalizedEmail });
+
+  if (existingUser) {
+    throw new HttpError(409, 'An account with this email already exists');
+  }
+
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+
+  try {
+    return await User.create({
+      name: String(name).trim(),
+      email: normalizedEmail,
+      passwordHash,
+      role,
+    });
+  } catch (error) {
+    if (error.code === DUPLICATE_KEY_CODE) {
+      throw new HttpError(409, 'An account with this email already exists');
+    }
+
+    throw error;
+  }
+}
+
 module.exports = {
   registerUser,
   loginUser,
   updateProfile,
   changePassword,
+  createUser,
 };

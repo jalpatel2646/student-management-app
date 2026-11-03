@@ -6,6 +6,7 @@ process.env.MONGODB_URI = `mongodb://127.0.0.1:27017/student_management_attendan
 const { once } = require('node:events');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 
 const app = require('../src/app');
@@ -47,25 +48,24 @@ before(async () => {
   await once(server, 'listening');
   baseUrl = `http://127.0.0.1:${server.address().port}/api/v1`;
 
-  const adminRegistration = await request('/auth/register', {
+  await User.create({
+    name: 'Attendance Admin',
+    email: 'attendance.admin@example.test',
+    passwordHash: await bcrypt.hash('StrongPass123!', 12),
+    role: 'admin',
+  });
+
+  const adminLogin = await request('/auth/login', {
     method: 'POST',
     authToken: null,
-    body: {
-      name: 'Attendance Admin',
-      email: 'attendance.admin@example.test',
-      password: 'StrongPass123!',
-    },
+    body: { email: 'attendance.admin@example.test', password: 'StrongPass123!' },
   });
-  assert.equal(adminRegistration.status, 201);
-  await User.updateOne(
-    { email: 'attendance.admin@example.test' },
-    { $set: { role: 'admin' } },
-  );
-  adminToken = adminRegistration.body.data.token;
+  assert.equal(adminLogin.status, 200);
+  adminToken = adminLogin.body.data.token;
 
   const studentRegistration = await request('/auth/register', {
     method: 'POST',
-    authToken: null,
+    authToken: adminToken,
     body: {
       name: 'Attendance Student',
       email: 'attendance.student@example.test',

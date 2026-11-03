@@ -60,14 +60,7 @@ export default function LoginScreen() {
 
   return (
     <AuthLayout
-      footer={(
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>New to the system?</Text>
-          <Link href="/register" style={styles.footerLink}>
-            Create an account
-          </Link>
-        </View>
-      )}
+      footer={null}
       subtitle="Sign in to manage student records, search the directory, and review campus statistics."
       title="Welcome back"
     >

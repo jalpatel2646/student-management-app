@@ -12,6 +12,7 @@ const attendanceRoutes = require('./routes/attendanceRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const resultRoutes = require('./routes/resultRoutes');
 const studentRoutes = require('./routes/studentRoutes');
+const userRoutes = require('./routes/userRoutes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -48,6 +49,7 @@ app.use('/api/v1/faculty', facultyRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/results', resultRoutes);
 app.use('/api/v1/students', studentRoutes);
+app.use('/api/v1/users', userRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
