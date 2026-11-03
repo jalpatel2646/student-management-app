@@ -17,11 +17,11 @@ A college-level Student Management System built with React Native (Expo) on the 
 | Student CRUD API | Implemented and verified |
 | Student search, department filtering, and semester filtering | Implemented and verified |
 | Dashboard statistics API | Implemented and verified |
-| Role-based authorization | Planned |
+| Role-based authorization | Implemented for student management APIs and frontend actions |
 | Faculty, department, and course APIs | Planned |
 | Attendance and results features | Planned |
 | Role-specific mobile experiences | Planned |
-| Automated test suites | Backend model, auth, student CRUD, search/filter, and dashboard tests implemented; frontend UI tests and broader API suites planned |
+| Automated test suites | Backend model, auth, student CRUD, search/filter, dashboard, attendance, results, enrollment, and management API tests implemented; frontend UI tests planned |
 | Android APK via Expo EAS Build | Planned |
 
 Everything marked **Planned** must not be assumed to work. The backend has been installed and checked against its health, authentication, student CRUD, search/filter, and dashboard endpoints. Integration tests run against isolated local MongoDB test databases, which are dropped after each run. The live Atlas connection has not been tested because no local `backend/.env` exists, and no application records have been written to Atlas. Frontend dependencies are installed, and Android Metro export plus Expo Doctor checks pass. The app has not been interaction-tested on an emulator or physical device, and the frontend has not completed a live session against a running backend.
@@ -29,10 +29,10 @@ Everything marked **Planned** must not be assumed to work. The backend has been 
 ## Planned Features
 
 - Role-based authorization for Admin, Faculty, and Student accounts. JWT registration and login are implemented, but student CRUD is currently restricted only to authenticated users.
-- Admin management of faculty, departments, courses, and enrollments. Basic student CRUD exists.
-- Faculty attendance marking and marks entry for assigned courses.
-- Faculty and student-specific dashboards with profile, attendance, and results. The current mobile dashboard shows database-backed student directory statistics for any authenticated user.
-- Server-side validation and centralized error handling for all remaining APIs. Authentication and student CRUD validation are implemented.
+- Admin management of faculty, departments, courses, and enrollments. Implemented.
+- Faculty attendance marking and marks entry for assigned courses. Implemented.
+- Faculty and student-specific dashboards with profile, attendance, and results. Implemented role-aware dashboard sections.
+- Server-side validation and centralized error handling for all implemented APIs.
 - Android APK delivery through Expo EAS Build.
 
 Out of scope for the first release: fees, timetables, file uploads, notifications, and push messaging.
