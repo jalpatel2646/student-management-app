@@ -1,8 +1,26 @@
+const bcrypt = require('bcryptjs');
+const User = require('../models/User');
 const studentService = require('../services/studentService');
 
 async function createStudent(req, res, next) {
   try {
     const student = await studentService.createStudent(req.body);
+
+    try {
+      const existingUser = await User.exists({ email: student.email });
+      if (!existingUser) {
+        await User.create({
+          name: student.name,
+          email: student.email,
+          passwordHash: await bcrypt.hash(student.enrollmentNumber, 12),
+          role: 'student',
+        });
+      }
+    } catch (error) {
+      if (error.code !== 11000) {
+        throw error;
+      }
+    }
 
     res.status(201).json({
       success: true,

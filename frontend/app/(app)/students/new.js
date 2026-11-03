@@ -22,7 +22,7 @@ export default function NewStudentScreen() {
 
     try {
       const student = await createStudent(values);
-      showNotice('Student created successfully.');
+      showNotice('Student created. They can log in with their email and enrollment number as password.');
       router.replace(`/students/${student._id}`);
     } catch (nextError) {
       setError(describeApiError(nextError));
