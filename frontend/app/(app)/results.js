@@ -17,6 +17,8 @@ import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
+import { listCourses } from '../../services/courseService';
+import { listStudents } from '../../services/studentService';
 import * as resultService from '../../services/resultService';
 
 export default function ResultsScreen() {
@@ -25,8 +27,14 @@ export default function ResultsScreen() {
   const { notice, clearNotice } = useNotice();
   const canRecord = user?.role === 'admin' || user?.role === 'faculty';
 
+  const [enrollmentNumber, setEnrollmentNumber] = useState('');
+  const [courseQuery, setCourseQuery] = useState('');
   const [studentId, setStudentId] = useState('');
   const [courseId, setCourseId] = useState('');
+  const [studentName, setStudentName] = useState('');
+  const [courseName, setCourseName] = useState('');
+  const [students, setStudents] = useState([]);
+  const [courses, setCourses] = useState([]);
   const [marks, setMarks] = useState('');
   const [remarks, setRemarks] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -39,6 +47,19 @@ export default function ResultsScreen() {
   const [error, setError] = useState('');
   const [transcript, setTranscript] = useState(null);
   const [transcriptStudent, setTranscriptStudent] = useState('');
+
+  const loadData = useCallback(async () => {
+    try {
+      const [studentResult, courseResult] = await Promise.all([
+        listStudents({}),
+        listCourses(),
+      ]);
+      setStudents(studentResult.students);
+      setCourses(courseResult);
+    } catch {
+      // Keep form usable even if lookup data fails.
+    }
+  }, []);
 
   const loadResults = useCallback(async () => {
     setLoading(true);
@@ -59,24 +80,52 @@ export default function ResultsScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      loadData();
       loadResults();
-    }, [loadResults]),
+    }, [loadData, loadResults]),
   );
 
+  function resolveStudent(value) {
+    setEnrollmentNumber(value);
+    const normalized = value.trim().toUpperCase();
+    const found = students.find((item) => item.enrollmentNumber.toUpperCase() === normalized);
+    setStudentId(found?._id || '');
+    setStudentName(found?.name || '');
+  }
+
+  function resolveCourse(value) {
+    setCourseQuery(value);
+    const normalized = value.trim().toLowerCase();
+    const found = courses.find((item) =>
+      item.name.toLowerCase() === normalized || item.code.toLowerCase() === normalized,
+    );
+    setCourseId(found?._id || '');
+    setCourseName(found?.name || '');
+  }
+
   async function handleRecord() {
+    if (!studentId || !courseId) {
+      setFormError('Select a valid student enrollment number and course name/code.');
+      return;
+    }
+
     setSubmitting(true);
     setFormError('');
 
     try {
       await resultService.recordResult({
-        student: studentId.trim(),
-        course: courseId.trim(),
+        student: studentId,
+        course: courseId,
         marks: Number(marks),
         remarks: remarks.trim(),
       });
 
+      setEnrollmentNumber('');
+      setCourseQuery('');
       setStudentId('');
       setCourseId('');
+      setStudentName('');
+      setCourseName('');
       setMarks('');
       setRemarks('');
       await loadResults();
@@ -111,8 +160,18 @@ export default function ResultsScreen() {
           <Card style={styles.card}>
             <Text style={styles.cardTitle}>Record marks</Text>
             {formError ? <Banner message={formError} onDismiss={() => setFormError('')} variant="error" /> : null}
-            <FormField label="Student ID" onChangeText={setStudentId} value={studentId} />
-            <FormField label="Course ID" onChangeText={setCourseId} value={courseId} />
+            <FormField
+              hint={studentName ? `Student: ${studentName}` : 'Enter enrollment number to load student.'}
+              label="Student enrollment number"
+              onChangeText={resolveStudent}
+              value={enrollmentNumber}
+            />
+            <FormField
+              hint={courseName ? `Course: ${courseName}` : 'Enter course name or code to load course.'}
+              label="Course name or code"
+              onChangeText={resolveCourse}
+              value={courseQuery}
+            />
             <FormField label="Marks" onChangeText={setMarks} value={marks} />
             <FormField label="Remarks" onChangeText={setRemarks} value={remarks} />
             <Button label="Save result" loading={submitting} onPress={handleRecord} />
