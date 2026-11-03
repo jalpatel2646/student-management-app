@@ -1,4 +1,4 @@
-const { registerUser, loginUser } = require('../services/authService');
+const { registerUser, loginUser, updateProfile, changePassword } = require('../services/authService');
 
 async function register(req, res, next) {
   try {
@@ -49,8 +49,40 @@ async function getCurrentUser(req, res) {
   });
 }
 
+async function updateProfileController(req, res, next) {
+  try {
+    const user = await updateProfile(req.user._id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile updated',
+      data: { user: user.toJSON() },
+      meta: {},
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function changePasswordController(req, res, next) {
+  try {
+    await changePassword(req.user._id, req.body);
+
+    res.status(200).json({
+      success: true,
+      message: 'Password changed',
+      data: {},
+      meta: {},
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   register,
   login,
   getCurrentUser,
+  updateProfile: updateProfileController,
+  changePassword: changePasswordController,
 };

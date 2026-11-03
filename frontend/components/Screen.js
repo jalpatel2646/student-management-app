@@ -21,7 +21,7 @@ export default function Screen({
   style,
 }) {
   const { width } = useWindowDimensions();
-  const horizontalPadding = width >= 720 ? SPACING.xl : SPACING.md;
+  const horizontalPadding = width >= 720 ? SPACING.xl : 20;
 
   if (!scroll) {
     return (

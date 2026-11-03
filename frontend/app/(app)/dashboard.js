@@ -25,7 +25,11 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
 import { getAdminDashboardStats } from '../../services/adminDashboardService';
+import { getAttendanceSummary } from '../../services/attendanceService';
+import { listCourses } from '../../services/courseService';
 import { getDashboardStats } from '../../services/dashboardService';
+import { getTranscript } from '../../services/resultService';
+import { listStudents } from '../../services/studentService';
 
 function getInitials(name) {
   return String(name || '?')
@@ -43,6 +47,10 @@ export default function DashboardScreen() {
   const statsRef = useRef(null);
   const [stats, setStats] = useState(null);
   const [adminStats, setAdminStats] = useState(null);
+  const [studentRecord, setStudentRecord] = useState(null);
+  const [studentAttendance, setStudentAttendance] = useState(null);
+  const [studentTranscript, setStudentTranscript] = useState(null);
+  const [facultyCourses, setFacultyCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -59,18 +67,51 @@ export default function DashboardScreen() {
 
       setError('');
 
-      Promise.all([
+      const tasks = [
         getDashboardStats(),
         user?.role === 'admin' ? getAdminDashboardStats() : Promise.resolve(null),
-      ])
-        .then(([nextStats, nextAdminStats]) => {
+      ];
+
+      if (user?.role === 'student') {
+        tasks.push(
+          listStudents({}).then((result) => result.students.find((item) => item.email === user.email) || null),
+        );
+      } else if (user?.role === 'faculty') {
+        tasks.push(listCourses());
+      }
+
+      Promise.all(tasks)
+        .then(async (results) => {
           if (!isActive) {
             return;
           }
 
+          const [nextStats, nextAdminStats, extra] = results;
           statsRef.current = nextStats;
           setStats(nextStats);
           setAdminStats(nextAdminStats);
+
+          if (user?.role === 'student' && extra) {
+            setStudentRecord(extra);
+            try {
+              const [attendance, transcript] = await Promise.all([
+                getAttendanceSummary(extra._id),
+                getTranscript(extra._id),
+              ]);
+              if (isActive) {
+                setStudentAttendance(attendance);
+                setStudentTranscript(transcript);
+              }
+            } catch {
+              if (isActive) {
+                setStudentAttendance(null);
+                setStudentTranscript(null);
+              }
+            }
+          } else if (user?.role === 'faculty' && Array.isArray(extra)) {
+            setFacultyCourses(extra.filter((course) => course.faculty?.email === user.email));
+          }
+
           setUpdatedAt(new Date());
         })
         .catch((nextError) => {
@@ -230,12 +271,55 @@ export default function DashboardScreen() {
               </Card>
             ) : null}
 
+            {user?.role === 'faculty' ? (
+              <Card style={styles.breakdownCard}>
+                <Text style={styles.cardTitle}>My courses</Text>
+                {facultyCourses.length === 0 ? (
+                  <Text style={styles.breakdownLabel}>No assigned courses found.</Text>
+                ) : (
+                  facultyCourses.map((course) => (
+                    <Text key={course._id} style={styles.breakdownLabel}>
+                      {course.code} - {course.name}
+                    </Text>
+                  ))
+                )}
+              </Card>
+            ) : null}
+
+            {user?.role === 'student' && studentRecord ? (
+              <Card style={styles.breakdownCard}>
+                <Text style={styles.cardTitle}>My attendance</Text>
+                {studentAttendance ? (
+                  <Text style={styles.breakdownLabel}>
+                    Total {studentAttendance.total} | Present {studentAttendance.present} | Absent {studentAttendance.absent} | Late {studentAttendance.late}
+                  </Text>
+                ) : (
+                  <Text style={styles.breakdownLabel}>No attendance records yet.</Text>
+                )}
+              </Card>
+            ) : null}
+
+            {user?.role === 'student' && studentTranscript ? (
+              <Card style={styles.breakdownCard}>
+                <Text style={styles.cardTitle}>My results</Text>
+                <Text style={styles.breakdownLabel}>
+                  Courses: {studentTranscript.summary.totalCourses} | Average: {studentTranscript.summary.averageMarks}
+                </Text>
+              </Card>
+            ) : null}
+
             <View style={styles.actions}>
               <Button
                 label="View students"
                 onPress={() => router.push('/students')}
                 style={styles.action}
                 variant="primary"
+              />
+              <Button
+                label="Results"
+                onPress={() => router.push('/results')}
+                style={styles.action}
+                variant="secondary"
               />
               <Button
                 label="Attendance"
@@ -301,6 +385,12 @@ export default function DashboardScreen() {
             )}
           </>
         ) : null}
+
+        <Button
+          label="Profile"
+          onPress={() => router.push('/profile')}
+          variant="secondary"
+        />
 
         <Button
           label="Sign out"

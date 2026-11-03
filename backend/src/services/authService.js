@@ -59,7 +59,53 @@ async function loginUser({ email, password }) {
   };
 }
 
+async function updateProfile(userId, payload) {
+  const user = await User.findById(userId);
+
+  if (!user) {
+    throw new HttpError(404, 'User not found');
+  }
+
+  if (payload.name !== undefined) {
+    user.name = String(payload.name).trim();
+  }
+
+  if (payload.email !== undefined) {
+    const normalizedEmail = normalizeEmail(payload.email);
+    const existing = await User.findOne({ email: normalizedEmail, _id: { $ne: userId } });
+
+    if (existing) {
+      throw new HttpError(409, 'An account with this email already exists');
+    }
+
+    user.email = normalizedEmail;
+  }
+
+  await user.save();
+  return user;
+}
+
+async function changePassword(userId, { currentPassword, newPassword }) {
+  const user = await User.findById(userId).select('+passwordHash');
+
+  if (!user || !user.passwordHash) {
+    throw new HttpError(404, 'User not found');
+  }
+
+  const currentMatches = await bcrypt.compare(currentPassword, user.passwordHash);
+
+  if (!currentMatches) {
+    throw new HttpError(401, 'Current password is incorrect');
+  }
+
+  user.passwordHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+  await user.save();
+  return user;
+}
+
 module.exports = {
   registerUser,
   loginUser,
+  updateProfile,
+  changePassword,
 };

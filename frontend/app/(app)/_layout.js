@@ -35,6 +35,8 @@ export default function AppLayout() {
       <Stack.Screen name="admin" options={{ title: 'Admin management' }} />
       <Stack.Screen name="attendance" options={{ title: 'Attendance' }} />
       <Stack.Screen name="dashboard" options={{ title: 'Dashboard' }} />
+      <Stack.Screen name="profile" options={{ title: 'Profile' }} />
+      <Stack.Screen name="results" options={{ title: 'Results' }} />
       <Stack.Screen name="students/index" options={{ title: 'Students' }} />
       <Stack.Screen name="students/new" options={{ title: 'Add student' }} />
       <Stack.Screen name="students/[id]/index" options={{ title: 'Student details' }} />
