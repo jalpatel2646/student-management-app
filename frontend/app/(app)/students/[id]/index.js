@@ -23,12 +23,14 @@ import {
   SPACING,
   TYPOGRAPHY,
 } from '../../../../constants/theme';
+import { useAuth } from '../../../../contexts/AuthContext';
 import { useNotice } from '../../../../contexts/NoticeContext';
 import { describeApiError } from '../../../../services/api';
 import {
   deleteStudent,
   getStudentById,
 } from '../../../../services/studentService';
+import { getAttendanceSummary } from '../../../../services/attendanceService';
 
 function normalizeParam(value) {
   return Array.isArray(value) ? value[0] : value;
@@ -68,9 +70,12 @@ export default function StudentDetailScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
   const id = normalizeParam(params.id);
-  const { notice, clearNotice } = useNotice();
+  const { user } = useAuth();
+  const { notice, clearNotice, showNotice } = useNotice();
+  const isAdmin = user?.role === 'admin';
   const studentRef = useRef(null);
   const [student, setStudent] = useState(null);
+  const [attendanceSummary, setAttendanceSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -95,6 +100,18 @@ export default function StudentDetailScreen() {
 
           studentRef.current = nextStudent;
           setStudent(nextStudent);
+
+          getAttendanceSummary(id)
+            .then((nextSummary) => {
+              if (isActive) {
+                setAttendanceSummary(nextSummary);
+              }
+            })
+            .catch(() => {
+              if (isActive) {
+                setAttendanceSummary(null);
+              }
+            });
         })
         .catch((nextError) => {
           if (isActive) {
@@ -220,22 +237,34 @@ export default function StudentDetailScreen() {
               <DetailRow label="Last updated" value={formatDate(student.updatedAt)} />
             </Card>
 
-            <View style={styles.actions}>
-              <Button
-                disabled={deleting}
-                label="Edit student"
-                onPress={() => router.push(`/students/${id}/edit`)}
-                style={styles.action}
-              />
-              <Button
-                disabled={deleting}
-                label="Delete student"
-                loading={deleting}
-                onPress={confirmDelete}
-                style={styles.action}
-                variant="danger"
-              />
-            </View>
+            {attendanceSummary ? (
+              <Card style={styles.detailCard}>
+                <Text style={styles.cardTitle}>Attendance summary</Text>
+                <DetailRow label="Total" value={String(attendanceSummary.total)} />
+                <DetailRow label="Present" value={String(attendanceSummary.present)} />
+                <DetailRow label="Absent" value={String(attendanceSummary.absent)} />
+                <DetailRow label="Late" value={String(attendanceSummary.late)} />
+              </Card>
+            ) : null}
+
+            {isAdmin ? (
+              <View style={styles.actions}>
+                <Button
+                  disabled={deleting}
+                  label="Edit student"
+                  onPress={() => router.push(`/students/${id}/edit`)}
+                  style={styles.action}
+                />
+                <Button
+                  disabled={deleting}
+                  label="Delete student"
+                  loading={deleting}
+                  onPress={confirmDelete}
+                  style={styles.action}
+                  variant="danger"
+                />
+              </View>
+            ) : null}
           </>
         ) : null}
       </View>

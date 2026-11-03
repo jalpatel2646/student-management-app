@@ -3,6 +3,11 @@ const cors = require('cors');
 const helmet = require('helmet');
 const { NODE_ENV, CORS_ORIGIN } = require('./config/env');
 const authRoutes = require('./routes/authRoutes');
+const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
+const courseRoutes = require('./routes/courseRoutes');
+const departmentRoutes = require('./routes/departmentRoutes');
+const facultyRoutes = require('./routes/facultyRoutes');
+const attendanceRoutes = require('./routes/attendanceRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const studentRoutes = require('./routes/studentRoutes');
 const notFound = require('./middleware/notFound');
@@ -32,6 +37,11 @@ app.get('/api/health', healthCheck);
 app.get('/api/v1/health', healthCheck);
 
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/admin', adminDashboardRoutes);
+app.use('/api/v1/attendance', attendanceRoutes);
+app.use('/api/v1/courses', courseRoutes);
+app.use('/api/v1/departments', departmentRoutes);
+app.use('/api/v1/faculty', facultyRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/students', studentRoutes);
 

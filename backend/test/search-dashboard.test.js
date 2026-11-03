@@ -108,6 +108,10 @@ before(async () => {
   });
 
   assert.equal(registration.status, 201);
+  await User.updateOne(
+    { email: 'search.owner@example.test' },
+    { $set: { role: 'admin' } },
+  );
   token = registration.body.data.token;
 
   for (const student of SEED_STUDENTS) {

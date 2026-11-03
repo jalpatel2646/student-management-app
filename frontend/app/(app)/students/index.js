@@ -17,6 +17,7 @@ import Screen from '../../../components/Screen';
 import StudentCard from '../../../components/StudentCard';
 import StudentFilters from '../../../components/StudentFilters';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../../constants/theme';
+import { useAuth } from '../../../contexts/AuthContext';
 import { useNotice } from '../../../contexts/NoticeContext';
 import useDebouncedValue from '../../../hooks/useDebouncedValue';
 import { describeApiError } from '../../../services/api';
@@ -24,7 +25,9 @@ import { listStudents } from '../../../services/studentService';
 
 export default function StudentsScreen() {
   const router = useRouter();
+  const { user } = useAuth();
   const { notice, clearNotice } = useNotice();
+  const isAdmin = user?.role === 'admin';
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('');
   const [semester, setSemester] = useState(null);
@@ -112,11 +115,13 @@ export default function StudentsScreen() {
           <Text style={styles.subtitle}>{countLabel}</Text>
         </View>
 
-        <Button
-          label="Add student"
-          onPress={() => router.push('/students/new')}
-          style={styles.addButton}
-        />
+        {isAdmin ? (
+          <Button
+            label="Add student"
+            onPress={() => router.push('/students/new')}
+            style={styles.addButton}
+          />
+        ) : null}
       </View>
 
       {notice ? (
@@ -157,11 +162,11 @@ export default function StudentsScreen() {
     />
   ) : (
     <EmptyState
-      actionLabel={isFiltered ? 'Clear filters' : 'Add student'}
+      actionLabel={isFiltered ? 'Clear filters' : (isAdmin ? 'Add student' : undefined)}
       message={isFiltered
         ? 'Try a different name, enrollment number, department, or semester.'
         : 'Create the first student record to start building the directory.'}
-      onAction={isFiltered ? clearFilters : () => router.push('/students/new')}
+      onAction={isFiltered ? clearFilters : (isAdmin ? () => router.push('/students/new') : undefined)}
       title={isFiltered ? 'No matching students' : 'No students yet'}
     />
   );

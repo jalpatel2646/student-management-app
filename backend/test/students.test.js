@@ -72,6 +72,10 @@ before(async () => {
   });
 
   assert.equal(registration.status, 201);
+  await User.updateOne(
+    { email: 'crud.owner@example.test' },
+    { $set: { role: 'admin' } },
+  );
   token = registration.body.data.token;
 });
 

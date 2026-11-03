@@ -1,0 +1,141 @@
+const Attendance = require('../models/Attendance');
+const Student = require('../models/Student');
+const HttpError = require('../utils/HttpError');
+
+function normalizeDate(value) {
+  const parsed = value instanceof Date ? new Date(value) : new Date(value);
+
+  if (Number.isNaN(parsed.getTime())) {
+    throw new HttpError(400, 'Date must be a valid date');
+  }
+
+  return new Date(Date.UTC(
+    parsed.getUTCFullYear(),
+    parsed.getUTCMonth(),
+    parsed.getUTCDate(),
+  ));
+}
+
+async function assertStudentsExist(studentIds) {
+  const uniqueIds = [...new Set(studentIds.map(String))];
+  const count = await Student.countDocuments({ _id: { $in: uniqueIds } });
+
+  if (count !== uniqueIds.length) {
+    throw new HttpError(400, 'One or more students were not found');
+  }
+}
+
+async function markAttendance({ course, date, records, markedBy }) {
+  const normalizedDate = normalizeDate(date);
+  const studentIds = records.map((record) => record.student);
+
+  await assertStudentsExist(studentIds);
+
+  const operations = records.map((record) =>
+    Attendance.findOneAndUpdate(
+      {
+        student: record.student,
+        course,
+        date: normalizedDate,
+      },
+      {
+        $set: {
+          status: record.status,
+          markedBy,
+        },
+      },
+      {
+        upsert: true,
+        new: true,
+        setDefaultsOnInsert: true,
+      },
+    ),
+  );
+
+  const saved = await Promise.all(operations);
+  return saved;
+}
+
+async function listAttendance(filters = {}, currentUser = null) {
+  const filter = {};
+
+  if (currentUser?.role === 'student') {
+    const ownStudents = await Student.find({ email: currentUser.email }).select('_id');
+    const ownStudentIds = ownStudents.map((student) => student._id);
+
+    if (ownStudentIds.length === 0) {
+      return [];
+    }
+
+    filter.student = ownStudentIds.length === 1
+      ? ownStudentIds[0]
+      : { $in: ownStudentIds };
+  } else if (filters.student) {
+    filter.student = filters.student;
+  }
+
+  if (filters.course) {
+    filter.course = new RegExp(
+      filters.course.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      'i',
+    );
+  }
+
+  if (filters.date) {
+    filter.date = normalizeDate(filters.date);
+  }
+
+  if (filters.markedBy) {
+    filter.markedBy = filters.markedBy;
+  }
+
+  return Attendance.find(filter)
+    .populate('student', 'name enrollmentNumber department semester')
+    .populate('markedBy', 'name email role')
+    .sort({ date: -1, createdAt: -1 });
+}
+
+async function getAttendanceSummary(studentId, currentUser = null) {
+  const student = await Student.findById(studentId);
+
+  if (!student) {
+    throw new HttpError(404, 'Student not found');
+  }
+
+  if (currentUser?.role === 'student' && student.email !== currentUser.email) {
+    throw new HttpError(403, 'You do not have permission to view this attendance');
+  }
+
+  const counts = { present: 0, absent: 0, late: 0 };
+
+  const rows = await Attendance.aggregate([
+    { $match: { student: student._id } },
+    {
+      $group: {
+        _id: '$status',
+        count: { $sum: 1 },
+      },
+    },
+  ]);
+
+  for (const row of rows) {
+    if (Object.prototype.hasOwnProperty.call(counts, row._id)) {
+      counts[row._id] = row.count;
+    }
+  }
+
+  const total = counts.present + counts.absent + counts.late;
+
+  return {
+    student: student.toJSON(),
+    total,
+    ...counts,
+  };
+}
+
+module.exports = {
+  markAttendance,
+  listAttendance,
+  getAttendanceSummary,
+  normalizeDate,
+};

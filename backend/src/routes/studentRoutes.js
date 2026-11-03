@@ -1,6 +1,7 @@
 const express = require('express');
 const studentController = require('../controllers/studentController');
 const authenticate = require('../middleware/auth');
+const authorize = require('../middleware/authorize');
 const validate = require('../middleware/validation');
 const {
   listStudentsValidation,
@@ -15,13 +16,13 @@ router.use(authenticate);
 
 router
   .route('/')
-  .post(createStudentValidation, validate, studentController.createStudent)
+  .post(authorize('admin'), createStudentValidation, validate, studentController.createStudent)
   .get(listStudentsValidation, validate, studentController.listStudents);
 
 router
   .route('/:id')
   .get(studentIdValidation, validate, studentController.getStudentById)
-  .patch(studentIdValidation, updateStudentValidation, validate, studentController.updateStudent)
-  .delete(studentIdValidation, validate, studentController.deleteStudent);
+  .patch(authorize('admin'), studentIdValidation, updateStudentValidation, validate, studentController.updateStudent)
+  .delete(authorize('admin'), studentIdValidation, validate, studentController.deleteStudent);
 
 module.exports = router;

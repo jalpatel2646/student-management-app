@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
+import { getAdminDashboardStats } from '../../services/adminDashboardService';
 import { getDashboardStats } from '../../services/dashboardService';
 
 function getInitials(name) {
@@ -41,6 +42,7 @@ export default function DashboardScreen() {
   const { notice, clearNotice } = useNotice();
   const statsRef = useRef(null);
   const [stats, setStats] = useState(null);
+  const [adminStats, setAdminStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -57,14 +59,18 @@ export default function DashboardScreen() {
 
       setError('');
 
-      getDashboardStats()
-        .then((nextStats) => {
+      Promise.all([
+        getDashboardStats(),
+        user?.role === 'admin' ? getAdminDashboardStats() : Promise.resolve(null),
+      ])
+        .then(([nextStats, nextAdminStats]) => {
           if (!isActive) {
             return;
           }
 
           statsRef.current = nextStats;
           setStats(nextStats);
+          setAdminStats(nextAdminStats);
           setUpdatedAt(new Date());
         })
         .catch((nextError) => {
@@ -206,6 +212,24 @@ export default function DashboardScreen() {
               />
             </View>
 
+              {user?.role === 'admin' ? (
+                <Button
+                  label="Manage records"
+                  onPress={() => router.push('/admin')}
+                  style={styles.action}
+                  variant="secondary"
+                />
+              ) : null}
+
+              {user?.role === 'admin' && adminStats ? (
+              <Card style={styles.breakdownCard}>
+                <Text style={styles.cardTitle}>Admin overview</Text>
+                <Text style={styles.breakdownLabel}>
+                  Users: {adminStats.totalUsers} (Admin {adminStats.usersByRole.admin}, Faculty {adminStats.usersByRole.faculty}, Student {adminStats.usersByRole.student})
+                </Text>
+              </Card>
+            ) : null}
+
             <View style={styles.actions}>
               <Button
                 label="View students"
@@ -214,11 +238,19 @@ export default function DashboardScreen() {
                 variant="primary"
               />
               <Button
-                label="Add student"
-                onPress={() => router.push('/students/new')}
+                label="Attendance"
+                onPress={() => router.push('/attendance')}
                 style={styles.action}
                 variant="secondary"
               />
+              {user?.role === 'admin' ? (
+                <Button
+                  label="Add student"
+                  onPress={() => router.push('/students/new')}
+                  style={styles.action}
+                  variant="secondary"
+                />
+              ) : null}
             </View>
 
             {stats.totalStudents === 0 ? (
