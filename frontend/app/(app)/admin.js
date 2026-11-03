@@ -1,5 +1,5 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { Alert, useCallback, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -127,6 +127,13 @@ export default function AdminManagementScreen() {
       setCourseForm({ name: '', code: '', department: '', faculty: '', credits: '3', semester: '1' });
       await loadData();
 
+  function confirmDelete(label, action) {
+    Alert.alert('Delete item?', `This permanently deletes ${label}.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: action },
+    ]);
+  }
+
   async function handleCreateEnrollment() {
     setSubmitting('enrollment');
     setError('');
@@ -176,7 +183,7 @@ export default function AdminManagementScreen() {
           {departments.map((item) => (
             <View key={item._id} style={styles.row}>
               <Text style={styles.rowTitle}>{item.name}</Text>
-              <Button label="Delete" onPress={() => departmentService.deleteDepartment(item._id).then(loadData)} variant="danger" />
+              <Button label="Delete" onPress={() => confirmDelete(item.name, () => departmentService.deleteDepartment(item._id).then(loadData))} variant="danger" />
             </View>
           ))}
         </Card>
@@ -202,7 +209,7 @@ export default function AdminManagementScreen() {
           {faculty.map((item) => (
             <View key={item._id} style={styles.row}>
               <Text style={styles.rowTitle}>{item.name} ({item.email})</Text>
-              <Button label="Delete" onPress={() => facultyService.deleteFaculty(item._id).then(loadData)} variant="danger" />
+              <Button label="Delete" onPress={() => confirmDelete(item.name, () => facultyService.deleteFaculty(item._id).then(loadData))} variant="danger" />
             </View>
           ))}
         </Card>
@@ -245,7 +252,7 @@ export default function AdminManagementScreen() {
           {courses.map((item) => (
             <View key={item._id} style={styles.row}>
               <Text style={styles.rowTitle}>{item.code} - {item.name}</Text>
-              <Button label="Delete" onPress={() => courseService.deleteCourse(item._id).then(loadData)} variant="danger" />
+              <Button label="Delete" onPress={() => confirmDelete(item.name, () => courseService.deleteCourse(item._id).then(loadData))} variant="danger" />
             </View>
           ))}
         </Card>
@@ -261,7 +268,7 @@ export default function AdminManagementScreen() {
               <Text style={styles.rowTitle}>
                 {item.student?.name || 'Student'} - {item.course?.code || 'Course'} ({item.status})
               </Text>
-              <Button label="Delete" onPress={() => enrollmentService.deleteEnrollment(item._id).then(loadData)} variant="danger" />
+              <Button label="Delete" onPress={() => confirmDelete('this enrollment', () => enrollmentService.deleteEnrollment(item._id).then(loadData))} variant="danger" />
             </View>
           ))}
         </Card>
