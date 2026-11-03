@@ -110,6 +110,13 @@ export default function AdminManagementScreen() {
     }
   }
 
+  function confirmDelete(label, action) {
+    Alert.alert('Delete item?', `This permanently deletes ${label}.`, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: action },
+    ]);
+  }
+
   async function handleCreateCourse() {
     if (!courseForm.department) {
       setError('Select a department before creating a course.');
@@ -127,12 +134,11 @@ export default function AdminManagementScreen() {
       });
       setCourseForm({ name: '', code: '', department: '', faculty: '', credits: '3', semester: '1' });
       await loadData();
-
-  function confirmDelete(label, action) {
-    Alert.alert('Delete item?', `This permanently deletes ${label}.`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: action },
-    ]);
+    } catch (nextError) {
+      setError(describeApiError(nextError));
+    } finally {
+      setSubmitting('');
+    }
   }
 
   async function handleCreateEnrollment() {
@@ -143,12 +149,6 @@ export default function AdminManagementScreen() {
       await enrollmentService.createEnrollment(enrollmentForm);
       setEnrollmentForm({ student: '', course: '', status: 'enrolled' });
       await loadData();
-    } catch (nextError) {
-      setError(describeApiError(nextError));
-    } finally {
-      setSubmitting('');
-    }
-  }
     } catch (nextError) {
       setError(describeApiError(nextError));
     } finally {
