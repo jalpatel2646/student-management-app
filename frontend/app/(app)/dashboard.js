@@ -179,6 +179,7 @@ export default function DashboardScreen() {
       )}
     >
       <View style={styles.stack}>
+        <Text style={styles.title}>Dashboard</Text>
         {notice ? (
           <Banner
             message={notice.message}
@@ -405,6 +406,11 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: SPACING.md,
+  },
+  title: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.heading,
+    fontWeight: '900',
   },
   profileCard: {
     gap: SPACING.md,
