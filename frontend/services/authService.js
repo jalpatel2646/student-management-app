@@ -24,3 +24,11 @@ export async function getCurrentUser() {
   const response = await apiRequest('/auth/me');
   return response.data;
 }
+
+export async function updateProfile({ name, email, avatar }) {
+  const response = await apiRequest('/auth/profile', {
+    method: 'PATCH',
+    body: { name, email, avatar },
+  });
+  return response.data.user;
+}

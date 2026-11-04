@@ -31,6 +31,7 @@ export default function AdminManagementScreen() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [activeSection, setActiveSection] = useState('departments');
   const [departments, setDepartments] = useState([]);
   const [faculty, setFaculty] = useState([]);
   const [courses, setCourses] = useState([]);
@@ -173,10 +174,22 @@ export default function AdminManagementScreen() {
         <Text style={styles.title}>Admin management</Text>
         <Text style={styles.subtitle}>Manage departments, faculty, courses, and enrollments.</Text>
 
+        <View style={styles.sectionRow}>
+          {['departments', 'faculty', 'courses', 'enrollments'].map((section) => (
+            <Button
+              key={section}
+              label={section.charAt(0).toUpperCase() + section.slice(1)}
+              onPress={() => setActiveSection(section)}
+              variant={activeSection === section ? 'primary' : 'secondary'}
+            />
+          ))}
+        </View>
+
         {loading ? <LoadingState message="Loading management data..." /> : null}
 
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Departments</Text>
+        {activeSection === 'departments' ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>Departments</Text>
           <FormField label="Name" onChangeText={(value) => setDepartmentForm((current) => ({ ...current, name: value }))} value={departmentForm.name} />
           <FormField label="Description" onChangeText={(value) => setDepartmentForm((current) => ({ ...current, description: value }))} value={departmentForm.description} />
           <Button label="Add department" loading={submitting === 'department'} onPress={handleCreateDepartment} />
@@ -187,10 +200,12 @@ export default function AdminManagementScreen() {
               <Button label="Delete" onPress={() => confirmDelete(item.name, () => departmentService.deleteDepartment(item._id).then(loadData))} variant="danger" />
             </View>
           ))}
-        </Card>
+          </Card>
+        ) : null}
 
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Faculty</Text>
+        {activeSection === 'faculty' ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>Faculty</Text>
           <FormField label="Name" onChangeText={(value) => setFacultyForm((current) => ({ ...current, name: value }))} value={facultyForm.name} />
           <FormField label="Email" onChangeText={(value) => setFacultyForm((current) => ({ ...current, email: value }))} value={facultyForm.email} />
           <Text style={styles.fieldLabel}>Department</Text>
@@ -213,10 +228,12 @@ export default function AdminManagementScreen() {
               <Button label="Delete" onPress={() => confirmDelete(item.name, () => facultyService.deleteFaculty(item._id).then(loadData))} variant="danger" />
             </View>
           ))}
-        </Card>
+          </Card>
+        ) : null}
 
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Courses</Text>
+        {activeSection === 'courses' ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>Courses</Text>
           <FormField label="Name" onChangeText={(value) => setCourseForm((current) => ({ ...current, name: value }))} value={courseForm.name} />
           <FormField label="Code" onChangeText={(value) => setCourseForm((current) => ({ ...current, code: value }))} value={courseForm.code} />
           <Text style={styles.fieldLabel}>Department</Text>
@@ -256,10 +273,12 @@ export default function AdminManagementScreen() {
               <Button label="Delete" onPress={() => confirmDelete(item.name, () => courseService.deleteCourse(item._id).then(loadData))} variant="danger" />
             </View>
           ))}
-        </Card>
+          </Card>
+        ) : null}
 
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Enrollments</Text>
+        {activeSection === 'enrollments' ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>Enrollments</Text>
           <FormField label="Student ID" onChangeText={(value) => setEnrollmentForm((current) => ({ ...current, student: value }))} value={enrollmentForm.student} />
           <FormField label="Course ID" onChangeText={(value) => setEnrollmentForm((current) => ({ ...current, course: value }))} value={enrollmentForm.course} />
           <FormField label="Status" onChangeText={(value) => setEnrollmentForm((current) => ({ ...current, status: value }))} value={enrollmentForm.status} />
@@ -271,8 +290,9 @@ export default function AdminManagementScreen() {
               </Text>
               <Button label="Delete" onPress={() => confirmDelete('this enrollment', () => enrollmentService.deleteEnrollment(item._id).then(loadData))} variant="danger" />
             </View>
-          ))}
-        </Card>
+           ))}
+          </Card>
+        ) : null}
       </ScrollView>
     </Screen>
   );
@@ -315,6 +335,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  sectionRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: SPACING.sm,

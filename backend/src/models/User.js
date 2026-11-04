@@ -39,6 +39,11 @@ const userSchema = new Schema(
       },
       default: 'student',
     },
+    avatar: {
+      type: String,
+      default: '',
+      maxlength: [2000000, 'Avatar image is too large'],
+    },
   },
   {
     timestamps: true,

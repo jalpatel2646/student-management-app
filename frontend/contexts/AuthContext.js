@@ -40,6 +40,21 @@ export function AuthProvider({ children }) {
     return nextUser;
   }, []);
 
+  const updateUser = useCallback(async (nextUser) => {
+    setUser(nextUser);
+
+    try {
+      const session = await getStoredSession();
+      if (session?.token) {
+        await storeSession({ token: session.token, user: nextUser });
+      }
+    } catch {
+      // Keep the in-memory user updated even if session persistence fails.
+    }
+
+    return nextUser;
+  }, []);
+
   useEffect(() => {
     let isActive = true;
 
@@ -120,7 +135,8 @@ export function AuthProvider({ children }) {
     login,
     register,
     logout: signOut,
-  }), [status, user, login, register, signOut]);
+    updateUser,
+  }), [status, user, login, register, signOut, updateUser]);
 
   return (
     <AuthContext.Provider value={value}>

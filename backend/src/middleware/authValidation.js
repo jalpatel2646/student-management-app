@@ -36,10 +36,11 @@ const loginValidation = [emailRules, loginPasswordRules];
 const updateProfileValidation = [
   body('name').optional().isString().withMessage('Name must be a string').bail().trim().isLength({ min: 2, max: 100 }).withMessage('Name must be between 2 and 100 characters'),
   body('email').optional().isString().withMessage('Email must be a string').bail().trim().toLowerCase().isEmail().withMessage('Email must be a valid email address').bail().isLength({ max: 254 }).withMessage('Email cannot exceed 254 characters'),
+  body('avatar').optional().isString().withMessage('Avatar must be a string').bail().isLength({ max: 2000000 }).withMessage('Avatar image is too large'),
   body().custom((value) => {
     const fields = Object.keys(value || {});
     if (fields.length === 0) throw new Error('At least one field is required');
-    const forbidden = fields.filter((field) => !['name', 'email'].includes(field));
+    const forbidden = fields.filter((field) => !['name', 'email', 'avatar'].includes(field));
     if (forbidden.length) throw new Error(`Fields cannot be set or modified: ${forbidden.join(', ')}`);
     return true;
   }),

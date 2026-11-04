@@ -4,15 +4,22 @@ import { Platform } from 'react-native';
 const DEFAULT_API_PORT = 5000;
 const ANDROID_EMULATOR_FALLBACK = `http://10.0.2.2:${DEFAULT_API_PORT}/api/v1`;
 const LOCALHOST_FALLBACK = `http://localhost:${DEFAULT_API_PORT}/api/v1`;
-const PLATFORM_FALLBACK = Platform.OS === 'ios'
-  ? LOCALHOST_FALLBACK
-  : ANDROID_EMULATOR_FALLBACK;
+const WEB_FALLBACK = LOCALHOST_FALLBACK;
+const PLATFORM_FALLBACK = Platform.OS === 'web'
+  ? WEB_FALLBACK
+  : Platform.OS === 'ios'
+    ? LOCALHOST_FALLBACK
+    : ANDROID_EMULATOR_FALLBACK;
 
 function trimTrailingSlashes(value) {
   return value.replace(/\/+$/, '');
 }
 
 function resolveDevelopmentHost() {
+  if (Platform.OS === 'web') {
+    return null;
+  }
+
   const hostUri = Constants.expoConfig?.hostUri;
 
   if (typeof hostUri !== 'string' || hostUri.length === 0) {

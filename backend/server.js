@@ -28,8 +28,8 @@ const start = async () => {
   assertJwtConfig();
   await connectDB();
 
-  server = app.listen(PORT, () => {
-    console.log(`API listening on http://localhost:${PORT} (${NODE_ENV})`);
+  server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`API listening on http://0.0.0.0:${PORT} (${NODE_ENV})`);
   });
 
   server.on('error', (error) => {

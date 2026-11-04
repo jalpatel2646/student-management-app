@@ -1,10 +1,10 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Tabs } from 'expo-router';
 import LoadingState from '../../components/LoadingState';
 import { COLORS, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 
 export default function AppLayout() {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
 
   if (status === 'loading') {
     return <LoadingState fullScreen message="Loading your workspace..." />;
@@ -15,32 +15,39 @@ export default function AppLayout() {
   }
 
   return (
-    <Stack
+    <Tabs
       screenOptions={{
-        headerStyle: {
+        headerShown: false,
+        tabBarActiveTintColor: COLORS.primary,
+        tabBarInactiveTintColor: COLORS.muted,
+        tabBarStyle: {
           backgroundColor: COLORS.surface,
+          borderTopColor: COLORS.border,
         },
-        headerShadowVisible: false,
-        headerTintColor: COLORS.primary,
-        headerTitleStyle: {
-          color: COLORS.text,
-          fontSize: TYPOGRAPHY.subtitle,
-          fontWeight: '800',
+        tabBarLabelStyle: {
+          fontSize: TYPOGRAPHY.small,
+          fontWeight: '700',
         },
-        contentStyle: {
+        sceneStyle: {
           backgroundColor: COLORS.background,
         },
       }}
     >
-      <Stack.Screen name="admin" options={{ title: 'Admin management' }} />
-      <Stack.Screen name="attendance" options={{ title: 'Attendance' }} />
-      <Stack.Screen name="dashboard" options={{ title: 'Dashboard' }} />
-      <Stack.Screen name="profile" options={{ title: 'Profile' }} />
-      <Stack.Screen name="results" options={{ title: 'Results' }} />
-      <Stack.Screen name="students/index" options={{ title: 'Students' }} />
-      <Stack.Screen name="students/new" options={{ title: 'Add student' }} />
-      <Stack.Screen name="students/[id]/index" options={{ title: 'Student details' }} />
-      <Stack.Screen name="students/[id]/edit" options={{ title: 'Edit student' }} />
-    </Stack>
+      <Tabs.Screen name="dashboard" options={{ title: 'Dashboard' }} />
+      <Tabs.Screen name="students/index" options={{ title: 'Students' }} />
+      <Tabs.Screen name="attendance" options={{ title: 'Attendance' }} />
+      <Tabs.Screen name="results" options={{ title: 'Results' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen
+        name="admin"
+        options={{
+          title: 'Admin',
+          href: user?.role === 'admin' ? undefined : null,
+        }}
+      />
+      <Tabs.Screen name="students/new" options={{ href: null, title: 'Add student' }} />
+      <Tabs.Screen name="students/[id]/index" options={{ href: null, title: 'Student details' }} />
+      <Tabs.Screen name="students/[id]/edit" options={{ href: null, title: 'Edit student' }} />
+    </Tabs>
   );
 }

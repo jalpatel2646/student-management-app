@@ -1,17 +1,20 @@
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import {
-  Alert,
+  Image,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import Banner from '../../components/Banner';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import EmptyState from '../../components/EmptyState';
 import ErrorState from '../../components/ErrorState';
+import FormField from '../../components/FormField';
 import LoadingState from '../../components/LoadingState';
 import Screen from '../../components/Screen';
 import StatCard from '../../components/StatCard';
@@ -24,8 +27,9 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
+import { updateProfile } from '../../services/authService';
 import { getAdminDashboardStats } from '../../services/adminDashboardService';
-import { getAttendanceSummary } from '../../services/attendanceService';
+import { getAttendanceSummary, listAttendance } from '../../services/attendanceService';
 import { listCourses } from '../../services/courseService';
 import { getDashboardStats } from '../../services/dashboardService';
 import { getTranscript } from '../../services/resultService';
@@ -40,15 +44,50 @@ function getInitials(name) {
     .join('');
 }
 
+function buildAttendanceTrend(records) {
+  const byMonth = new Map();
+
+  for (const record of records || []) {
+    const date = new Date(record.date);
+    if (Number.isNaN(date.getTime())) {
+      continue;
+    }
+
+    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+    const entry = byMonth.get(key) || {
+      key,
+      label: `${date.toLocaleString('default', { month: 'short' })} ${String(date.getFullYear()).slice(2)}`,
+      total: 0,
+      present: 0,
+    };
+
+    entry.total += 1;
+    if (record.status === 'present' || record.status === 'late') {
+      entry.present += 1;
+    }
+
+    byMonth.set(key, entry);
+  }
+
+  return [...byMonth.values()]
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .slice(-6)
+    .map((entry) => ({
+      ...entry,
+      rate: entry.total > 0 ? Math.round((entry.present / entry.total) * 100) : 0,
+    }));
+}
+
 export default function DashboardScreen() {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const { notice, clearNotice } = useNotice();
   const statsRef = useRef(null);
   const [stats, setStats] = useState(null);
   const [adminStats, setAdminStats] = useState(null);
   const [studentRecord, setStudentRecord] = useState(null);
   const [studentAttendance, setStudentAttendance] = useState(null);
+  const [studentAttendanceTrend, setStudentAttendanceTrend] = useState([]);
   const [studentTranscript, setStudentTranscript] = useState(null);
   const [facultyCourses, setFacultyCourses] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,6 +95,13 @@ export default function DashboardScreen() {
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [profileName, setProfileName] = useState(user?.name || '');
+  const [profileEmail, setProfileEmail] = useState(user?.email || '');
+  const [profileAvatar, setProfileAvatar] = useState(user?.avatar || '');
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileError, setProfileError] = useState('');
 
   useFocusEffect(
     useCallback(() => {
@@ -94,18 +140,21 @@ export default function DashboardScreen() {
           if (user?.role === 'student' && extra) {
             setStudentRecord(extra);
             try {
-              const [attendance, transcript] = await Promise.all([
+              const [attendance, transcript, attendanceList] = await Promise.all([
                 getAttendanceSummary(extra._id),
                 getTranscript(extra._id),
+                listAttendance({ student: extra._id }),
               ]);
               if (isActive) {
                 setStudentAttendance(attendance);
                 setStudentTranscript(transcript);
+                setStudentAttendanceTrend(buildAttendanceTrend(attendanceList.attendance));
               }
             } catch {
               if (isActive) {
                 setStudentAttendance(null);
                 setStudentTranscript(null);
+                setStudentAttendanceTrend([]);
               }
             }
           } else if (user?.role === 'faculty' && Array.isArray(extra)) {
@@ -129,7 +178,7 @@ export default function DashboardScreen() {
       return () => {
         isActive = false;
       };
-    }, [refreshKey]),
+    }, [refreshKey, user]),
   );
 
   function handleRefresh() {
@@ -142,30 +191,65 @@ export default function DashboardScreen() {
     setRefreshKey((current) => current + 1);
   }
 
-  function confirmLogout() {
-    Alert.alert(
-      'Sign out?',
-      'You will need to sign in again to access student records.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Sign out',
-          style: 'destructive',
-          onPress: async () => {
-            await logout();
-            router.replace('/login');
-          },
-        },
-      ],
-    );
+  function startProfileEdit() {
+    setProfileName(user?.name || '');
+    setProfileEmail(user?.email || '');
+    setProfileAvatar(user?.avatar || '');
+    setProfileError('');
+    setEditingProfile(true);
   }
 
-  const departments = stats?.studentsByDepartment || [];
-  const semesters = stats?.studentsBySemester || [];
-  const maxDepartmentCount = Math.max(
-    1,
-    ...departments.map((item) => item.count),
-  );
+  async function handlePickAvatar() {
+    setProfileError('');
+
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      setProfileError('Photo library permission is required to choose an image.');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.4,
+      base64: true,
+    });
+
+    if (result.canceled) {
+      return;
+    }
+
+    const asset = result.assets?.[0];
+    if (asset?.base64) {
+      setProfileAvatar(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
+    }
+  }
+
+  async function handleProfileSave() {
+    setProfileSaving(true);
+    setProfileError('');
+
+    try {
+      const updatedUser = await updateProfile({
+        name: profileName.trim(),
+        email: profileEmail.trim(),
+        avatar: profileAvatar,
+      });
+      await updateUser(updatedUser);
+      setEditingProfile(false);
+    } catch (nextError) {
+      setProfileError(describeApiError(nextError));
+    } finally {
+      setProfileSaving(false);
+    }
+  }
+
+  const attendanceTotal = studentAttendance?.total || 0;
+  const attendancePresent = studentAttendance?.present || 0;
+  const attendanceRate = attendanceTotal > 0 ? Math.round((attendancePresent / attendanceTotal) * 100) : 0;
+  const attendanceColor = attendanceRate >= 75 ? COLORS.success : attendanceRate >= 60 ? COLORS.warning : COLORS.danger;
+  const subjects = studentTranscript?.results || [];
 
   return (
     <Screen
@@ -179,20 +263,190 @@ export default function DashboardScreen() {
       )}
     >
       <View style={styles.stack}>
-        <Text style={styles.title}>Dashboard</Text>
-        {notice ? (
-          <Banner
-            message={notice.message}
-            onDismiss={clearNotice}
-            variant={notice.type}
-          />
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.brand}>CampusFlow</Text>
+            <Text style={styles.headerSubtitle}>Student dashboard</Text>
+          </View>
+          {user?.avatar ? (
+            <Image source={{ uri: user.avatar }} style={styles.headerAvatarImage} />
+          ) : (
+            <View style={styles.headerAvatar}>
+              <Text style={styles.headerAvatarText}>{getInitials(user?.name)}</Text>
+            </View>
+          )}
+        </View>
+
+        <Card style={styles.heroCard}>
+          <Text style={styles.welcome}>Welcome back</Text>
+          <Text style={styles.heroName}>{user?.name || 'Student'}</Text>
+          <Text style={styles.heroEmail}>{user?.email || ''}</Text>
+          <View style={styles.heroMeta}>
+            <View style={styles.heroPill}>
+              <Text style={styles.heroPillText}>{user?.role || 'student'}</Text>
+            </View>
+            {updatedAt ? (
+              <Text style={styles.updatedText}>Updated {updatedAt.toLocaleTimeString()}</Text>
+            ) : null}
+          </View>
+        </Card>
+
+        {error ? (
+          <Banner message={error} onDismiss={() => setError('')} variant="error" />
         ) : null}
+
+        {loading && !stats && user?.role !== 'student' ? <LoadingState message="Loading statistics..." /> : null}
+
+        {!loading && !stats && error && user?.role !== 'student' ? (
+          <ErrorState message={error} onRetry={handleRetry} title="Dashboard unavailable" />
+        ) : null}
+
+        {user?.role === 'student' ? (
+          <View style={styles.infoGrid}>
+            <Card style={styles.infoCard}>
+              <Text style={styles.infoLabel}>Student UID</Text>
+              <Text style={styles.infoValue}>{studentRecord?.enrollmentNumber || user?.email || '—'}</Text>
+            </Card>
+            <Card style={styles.infoCard}>
+              <Text style={styles.infoLabel}>Subjects</Text>
+              <Text style={styles.infoValue}>{subjects.length}</Text>
+            </Card>
+          </View>
+        ) : null}
+
+        {user?.role === 'student' && !studentRecord ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>No student record linked</Text>
+            <Text style={styles.bodyText}>
+              Your account is not connected to a student record yet. Please contact your administrator.
+            </Text>
+          </Card>
+        ) : null}
+
+        {user?.role === 'student' && studentRecord ? (
+          <Card style={styles.attendanceCard}>
+            <View style={styles.sectionHeader}>
+              <View>
+                <Text style={styles.cardTitle}>Semester {studentRecord.semester || 3} Attendance</Text>
+                <Text style={styles.bodyText}>Overall attendance performance</Text>
+              </View>
+              <Text style={[styles.attendancePercent, { color: attendanceColor }]}>{attendanceRate}%</Text>
+            </View>
+
+            <View style={styles.progressTrack}>
+              <View style={[styles.progressFill, { backgroundColor: attendanceColor, width: `${attendanceRate}%` }]} />
+            </View>
+
+            <View style={styles.attendanceStats}>
+              <Text style={styles.bodyText}>Present: {attendancePresent} / {attendanceTotal} sessions</Text>
+              <Text style={styles.bodyText}>Absent: {studentAttendance?.absent || 0} · Late: {studentAttendance?.late || 0}</Text>
+            </View>
+
+            {studentAttendanceTrend.length > 0 ? (
+              <View style={styles.trendChart}>
+                {studentAttendanceTrend.map((item) => (
+                  <View key={item.key} style={styles.trendColumn}>
+                    <Text style={styles.trendValue}>{item.rate}%</Text>
+                    <View style={styles.trendTrack}>
+                      <View style={[styles.trendFill, { height: `${item.rate}%` }]} />
+                    </View>
+                    <Text style={styles.trendLabel}>{item.label}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : (
+              <Text style={styles.bodyText}>Attendance trend will appear after records are available.</Text>
+            )}
+
+            <Button label="View Full Attendance" onPress={() => router.push('/attendance')} variant="secondary" />
+          </Card>
+        ) : null}
+
+        <Card style={styles.card}>
+          <View style={styles.sectionHeader}>
+            <View>
+              <Text style={styles.cardTitle}>Today's Schedule</Text>
+              <Text style={styles.bodyText}>Classes scheduled for today</Text>
+            </View>
+            <Button label="View Full Timetable" onPress={() => {}} variant="ghost" />
+          </View>
+          <EmptyState
+            message="No classes scheduled for today."
+            title="No schedule available"
+          />
+        </Card>
+
+
+
+        {user?.role === 'student' ? (
+          <Card style={styles.card}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.cardTitle}>My Subjects</Text>
+            <Button label="View Attendance" onPress={() => router.push('/attendance')} variant="ghost" />
+          </View>
+
+          {subjects.length === 0 ? (
+            <EmptyState message="No enrolled subjects found." title="No subjects" />
+          ) : (
+            <View style={styles.subjectGrid}>
+              {subjects.map((result) => (
+                <View key={result._id} style={styles.subjectCard}>
+                  <Text style={styles.subjectCode}>{result.course?.code || 'Subject'}</Text>
+                  <Text style={styles.subjectName}>{result.course?.name || 'Course'}</Text>
+                  <Text style={styles.subjectMeta}>
+                    {result.grade ? `Grade ${result.grade}` : ''}
+                    {result.marks !== undefined ? ` · ${result.marks} marks` : ''}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </Card>
+        ) : null}
+
+        {user?.role === 'admin' ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>Admin overview</Text>
+            <Text style={styles.bodyText}>
+              Users: {adminStats?.totalUsers ?? 0} (Admin {adminStats?.usersByRole?.admin ?? 0}, Faculty {adminStats?.usersByRole?.faculty ?? 0}, Student {adminStats?.usersByRole?.student ?? 0})
+            </Text>
+            <Button label="Manage records" onPress={() => router.push('/admin')} variant="secondary" />
+          </Card>
+        ) : null}
+
+        {user?.role === 'faculty' ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>My courses</Text>
+            {facultyCourses.length === 0 ? (
+              <Text style={styles.bodyText}>No assigned courses found.</Text>
+            ) : (
+              facultyCourses.map((course) => (
+                <Text key={course._id} style={styles.bodyText}>
+                  {course.code} - {course.name}
+                </Text>
+              ))
+            )}
+          </Card>
+        ) : null}
+
+        <View style={styles.actions}>
+          <Button label="View students" onPress={() => router.push('/students')} style={styles.action} variant="primary" />
+          <Button label="Results" onPress={() => router.push('/results')} style={styles.action} variant="secondary" />
+          <Button label="Attendance" onPress={() => router.push('/attendance')} style={styles.action} variant="secondary" />
+          {user?.role === 'admin' ? (
+            <Button label="Add student" onPress={() => router.push('/students/new')} style={styles.action} variant="secondary" />
+          ) : null}
+        </View>
 
         <Card style={styles.profileCard}>
           <View style={styles.profileRow}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
-            </View>
+            {user?.avatar ? (
+              <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
+            ) : (
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
+              </View>
+            )}
 
             <View style={styles.profileText}>
               <Text style={styles.welcome}>Signed in as</Text>
@@ -208,196 +462,44 @@ export default function DashboardScreen() {
               <Text style={styles.roleText}>{user?.role || 'student'}</Text>
             </View>
           </View>
+
+          {profileError ? (
+            <Banner message={profileError} onDismiss={() => setProfileError('')} variant="error" />
+          ) : null}
+
+          {user?.role !== 'admin' && editingProfile ? (
+            <>
+              <View style={styles.avatarRow}>
+                {profileAvatar ? (
+                  <Image source={{ uri: profileAvatar }} style={styles.avatarImage} />
+                ) : (
+                  <View style={styles.avatar}>
+                    <Text style={styles.avatarText}>{getInitials(profileName)}</Text>
+                  </View>
+                )}
+                <View style={styles.avatarActions}>
+                  <Button label="Choose photo" onPress={handlePickAvatar} variant="secondary" />
+                  {profileAvatar ? (
+                    <Button label="Remove photo" onPress={() => setProfileAvatar('')} variant="ghost" />
+                  ) : null}
+                </View>
+              </View>
+
+              <FormField label="Name" onChangeText={setProfileName} value={profileName} />
+              <FormField label="Email" onChangeText={setProfileEmail} value={profileEmail} />
+
+              <View style={styles.actions}>
+                <Button label="Save profile" loading={profileSaving} onPress={handleProfileSave} style={styles.action} variant="primary" />
+                <Button label="Cancel" onPress={() => setEditingProfile(false)} style={styles.action} variant="secondary" />
+              </View>
+            </>
+          ) : user?.role !== 'admin' ? (
+            <Button label="Quick edit profile" onPress={startProfileEdit} variant="secondary" />
+          ) : null}
         </Card>
 
-        <View style={styles.sectionHeading}>
-          <View>
-            <Text style={styles.sectionTitle}>Campus overview</Text>
-            <Text style={styles.sectionSubtitle}>
-              Calculated from live student records.
-            </Text>
-          </View>
-
-          {updatedAt ? (
-            <Text style={styles.updatedText}>
-              Updated {updatedAt.toLocaleTimeString()}
-            </Text>
-          ) : null}
-        </View>
-
-        {error ? (
-          <Banner
-            message={error}
-            onDismiss={() => setError('')}
-            variant="error"
-          />
-        ) : null}
-
-        {loading && !stats ? <LoadingState message="Loading statistics..." /> : null}
-
-        {!loading && !stats && error ? (
-          <ErrorState
-            message={error}
-            onRetry={handleRetry}
-            title="Dashboard unavailable"
-          />
-        ) : null}
-
-        {stats ? (
-          <>
-            <View style={styles.statRow}>
-              <StatCard label="Total students" value={stats.totalStudents} />
-              <StatCard
-                accent={COLORS.success}
-                label="Departments"
-                value={stats.totalDepartments}
-              />
-            </View>
-
-              {user?.role === 'admin' ? (
-                <Button
-                  label="Manage records"
-                  onPress={() => router.push('/admin')}
-                  style={styles.action}
-                  variant="secondary"
-                />
-              ) : null}
-
-              {user?.role === 'admin' && adminStats ? (
-              <Card style={styles.breakdownCard}>
-                <Text style={styles.cardTitle}>Admin overview</Text>
-                <Text style={styles.breakdownLabel}>
-                  Users: {adminStats.totalUsers} (Admin {adminStats.usersByRole.admin}, Faculty {adminStats.usersByRole.faculty}, Student {adminStats.usersByRole.student})
-                </Text>
-              </Card>
-            ) : null}
-
-            {user?.role === 'faculty' ? (
-              <Card style={styles.breakdownCard}>
-                <Text style={styles.cardTitle}>My courses</Text>
-                {facultyCourses.length === 0 ? (
-                  <Text style={styles.breakdownLabel}>No assigned courses found.</Text>
-                ) : (
-                  facultyCourses.map((course) => (
-                    <Text key={course._id} style={styles.breakdownLabel}>
-                      {course.code} - {course.name}
-                    </Text>
-                  ))
-                )}
-              </Card>
-            ) : null}
-
-            {user?.role === 'student' && studentRecord ? (
-              <Card style={styles.breakdownCard}>
-                <Text style={styles.cardTitle}>My attendance</Text>
-                {studentAttendance ? (
-                  <Text style={styles.breakdownLabel}>
-                    Total {studentAttendance.total} | Present {studentAttendance.present} | Absent {studentAttendance.absent} | Late {studentAttendance.late}
-                  </Text>
-                ) : (
-                  <Text style={styles.breakdownLabel}>No attendance records yet.</Text>
-                )}
-              </Card>
-            ) : null}
-
-            {user?.role === 'student' && studentTranscript ? (
-              <Card style={styles.breakdownCard}>
-                <Text style={styles.cardTitle}>My results</Text>
-                <Text style={styles.breakdownLabel}>
-                  Courses: {studentTranscript.summary.totalCourses} | Average: {studentTranscript.summary.averageMarks}
-                </Text>
-              </Card>
-            ) : null}
-
-            <View style={styles.actions}>
-              <Button
-                label="View students"
-                onPress={() => router.push('/students')}
-                style={styles.action}
-                variant="primary"
-              />
-              <Button
-                label="Results"
-                onPress={() => router.push('/results')}
-                style={styles.action}
-                variant="secondary"
-              />
-              <Button
-                label="Attendance"
-                onPress={() => router.push('/attendance')}
-                style={styles.action}
-                variant="secondary"
-              />
-              {user?.role === 'admin' ? (
-                <Button
-                  label="Add student"
-                  onPress={() => router.push('/students/new')}
-                  style={styles.action}
-                  variant="secondary"
-                />
-              ) : null}
-            </View>
-
-            {stats.totalStudents === 0 ? (
-              <EmptyState
-                actionLabel="Add the first student"
-                message="Dashboard statistics will appear after the first student record is created."
-                onAction={() => router.push('/students/new')}
-                title="No student records yet"
-              />
-            ) : (
-              <>
-                <Card style={styles.breakdownCard}>
-                  <Text style={styles.cardTitle}>Students by department</Text>
-                  <View style={styles.breakdownList}>
-                    {departments.map((item) => (
-                      <View key={item.department} style={styles.breakdownRow}>
-                        <View style={styles.breakdownHeader}>
-                          <Text numberOfLines={1} style={styles.breakdownLabel}>
-                            {item.department}
-                          </Text>
-                          <Text style={styles.breakdownCount}>{item.count}</Text>
-                        </View>
-                        <View style={styles.barTrack}>
-                          <View
-                            style={[
-                              styles.barFill,
-                              { width: `${(item.count / maxDepartmentCount) * 100}%` },
-                            ]}
-                          />
-                        </View>
-                      </View>
-                    ))}
-                  </View>
-                </Card>
-
-                <Card style={styles.breakdownCard}>
-                  <Text style={styles.cardTitle}>Students by semester</Text>
-                  <View style={styles.semesterList}>
-                    {semesters.map((item) => (
-                      <View key={item.semester} style={styles.semesterChip}>
-                        <Text style={styles.semesterLabel}>Semester {item.semester}</Text>
-                        <Text style={styles.semesterCount}>{item.count}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </Card>
-              </>
-            )}
-          </>
-        ) : null}
-
-        <Button
-          label="Profile"
-          onPress={() => router.push('/profile')}
-          variant="secondary"
-        />
-
-        <Button
-          label="Sign out"
-          onPress={confirmLogout}
-          variant="ghost"
-        />
+        <Button label="Profile" onPress={() => router.push('/profile')} variant="secondary" />
+        <Button label="Sign out" onPress={async () => { await logout(); router.replace('/login'); }} variant="ghost" />
       </View>
     </Screen>
   );
@@ -407,10 +509,250 @@ const styles = StyleSheet.create({
   stack: {
     gap: SPACING.md,
   },
-  title: {
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  brand: {
     color: COLORS.text,
     fontSize: TYPOGRAPHY.heading,
     fontWeight: '900',
+  },
+  headerSubtitle: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
+    marginTop: 2,
+  },
+  headerAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerAvatarImage: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+  },
+  headerAvatarText: {
+    color: COLORS.primaryDark,
+    fontSize: TYPOGRAPHY.subtitle,
+    fontWeight: '900',
+  },
+  heroCard: {
+    gap: SPACING.sm,
+  },
+  welcome: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.small,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+  },
+  heroName: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.heading,
+    fontWeight: '900',
+  },
+  heroEmail: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
+  },
+  heroMeta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+    flexWrap: 'wrap',
+  },
+  heroPill: {
+    backgroundColor: COLORS.primarySoft,
+    borderRadius: RADII.full,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 4,
+  },
+  heroPillText: {
+    color: COLORS.primaryDark,
+    fontSize: TYPOGRAPHY.small,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  updatedText: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.small,
+    textAlign: 'right',
+  },
+  infoGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  infoCard: {
+    flex: 1,
+    minWidth: 100,
+    gap: SPACING.xs,
+  },
+  infoLabel: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.small,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  infoValue: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.subtitle,
+    fontWeight: '900',
+  },
+  card: {
+    gap: SPACING.md,
+  },
+  attendanceCard: {
+    gap: SPACING.md,
+  },
+  cardTitle: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.subtitle,
+    fontWeight: '800',
+  },
+  bodyText: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.body,
+    lineHeight: 20,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+    flexWrap: 'wrap',
+  },
+  attendancePercent: {
+    fontSize: TYPOGRAPHY.heading,
+    fontWeight: '900',
+  },
+  progressTrack: {
+    height: 12,
+    borderRadius: RADII.full,
+    backgroundColor: COLORS.surfaceMuted,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: RADII.full,
+  },
+  attendanceStats: {
+    gap: SPACING.xs,
+  },
+  trendChart: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: SPACING.sm,
+    minHeight: 120,
+  },
+  trendColumn: {
+    flex: 1,
+    alignItems: 'center',
+    gap: SPACING.xs,
+  },
+  trendValue: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.small,
+    fontWeight: '700',
+  },
+  trendTrack: {
+    width: '100%',
+    height: 80,
+    borderRadius: RADII.sm,
+    backgroundColor: COLORS.surfaceMuted,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+  },
+  trendFill: {
+    width: '100%',
+    borderRadius: RADII.sm,
+    backgroundColor: COLORS.primary,
+  },
+  trendLabel: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.small,
+    fontWeight: '700',
+  },
+  profileHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    flex: 1,
+  },
+  profileAvatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: COLORS.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileAvatarImage: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+  },
+  profileAvatarText: {
+    color: COLORS.primaryDark,
+    fontSize: TYPOGRAPHY.subtitle,
+    fontWeight: '900',
+  },
+  detailGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  detailItem: {
+    minWidth: 120,
+    flex: 1,
+    gap: 2,
+  },
+  detailLabel: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.small,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+  },
+  detailValue: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '700',
+  },
+  subjectGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
+  },
+  subjectCard: {
+    width: '48%',
+    backgroundColor: COLORS.surfaceMuted,
+    borderRadius: RADII.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACING.md,
+    gap: SPACING.xs,
+  },
+  subjectCode: {
+    color: COLORS.primary,
+    fontSize: TYPOGRAPHY.small,
+    fontWeight: '900',
+  },
+  subjectName: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '800',
+  },
+  subjectMeta: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.small,
   },
   profileCard: {
     gap: SPACING.md,
@@ -428,21 +770,28 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarImage: {
+    width: 56,
+    height: 56,
+    borderRadius: RADII.md,
+  },
   avatarText: {
     color: COLORS.primaryDark,
     fontSize: TYPOGRAPHY.subtitle,
     fontWeight: '900',
   },
+  avatarRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: SPACING.md,
+  },
+  avatarActions: {
+    flex: 1,
+    gap: SPACING.sm,
+  },
   profileText: {
     flex: 1,
     gap: 2,
-  },
-  welcome: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.small,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
   },
   profileName: {
     color: COLORS.text,
@@ -465,32 +814,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     textTransform: 'uppercase',
   },
-  sectionHeading: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-  },
-  sectionTitle: {
-    color: COLORS.text,
-    fontSize: TYPOGRAPHY.heading,
-    fontWeight: '900',
-  },
-  sectionSubtitle: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
-    marginTop: 2,
-  },
-  updatedText: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.small,
-    textAlign: 'right',
-  },
-  statRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-  },
   actions: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -498,71 +821,6 @@ const styles = StyleSheet.create({
   },
   action: {
     flex: 1,
-    minWidth: 150,
-  },
-  breakdownCard: {
-    gap: SPACING.md,
-  },
-  cardTitle: {
-    color: COLORS.text,
-    fontSize: TYPOGRAPHY.subtitle,
-    fontWeight: '800',
-  },
-  breakdownList: {
-    gap: SPACING.md,
-  },
-  breakdownRow: {
-    gap: SPACING.xs,
-  },
-  breakdownHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-  },
-  breakdownLabel: {
-    flex: 1,
-    color: COLORS.text,
-    fontSize: TYPOGRAPHY.caption,
-    fontWeight: '700',
-  },
-  breakdownCount: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
-    fontWeight: '800',
-  },
-  barTrack: {
-    height: 8,
-    borderRadius: RADII.full,
-    backgroundColor: COLORS.surfaceMuted,
-    overflow: 'hidden',
-  },
-  barFill: {
-    height: '100%',
-    borderRadius: RADII.full,
-    backgroundColor: COLORS.primary,
-  },
-  semesterList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: SPACING.sm,
-  },
-  semesterChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
-    backgroundColor: COLORS.surfaceMuted,
-    borderRadius: RADII.full,
-    paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.sm,
-  },
-  semesterLabel: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
-    fontWeight: '700',
-  },
-  semesterCount: {
-    color: COLORS.primaryDark,
-    fontSize: TYPOGRAPHY.caption,
-    fontWeight: '900',
+    minWidth: 120,
   },
 });

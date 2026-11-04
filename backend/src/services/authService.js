@@ -81,6 +81,10 @@ async function updateProfile(userId, payload) {
     user.email = normalizedEmail;
   }
 
+  if (payload.avatar !== undefined) {
+    user.avatar = String(payload.avatar).trim();
+  }
+
   await user.save();
   return user;
 }
