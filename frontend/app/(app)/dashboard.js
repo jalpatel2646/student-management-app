@@ -8,13 +8,11 @@ import {
   Text,
   View,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
 import Banner from '../../components/Banner';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import EmptyState from '../../components/EmptyState';
 import ErrorState from '../../components/ErrorState';
-import FormField from '../../components/FormField';
 import LoadingState from '../../components/LoadingState';
 import Screen from '../../components/Screen';
 import StatCard from '../../components/StatCard';
@@ -27,11 +25,11 @@ import {
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
-import { updateProfile } from '../../services/authService';
 import { getAdminDashboardStats } from '../../services/adminDashboardService';
 import { getAttendanceSummary, listAttendance } from '../../services/attendanceService';
 import { listCourses } from '../../services/courseService';
 import { getDashboardStats } from '../../services/dashboardService';
+import { listEnrollments } from '../../services/enrollmentService';
 import { getTranscript } from '../../services/resultService';
 import { listStudents } from '../../services/studentService';
 
@@ -80,7 +78,7 @@ function buildAttendanceTrend(records) {
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { user, logout, updateUser } = useAuth();
+  const { user, logout } = useAuth();
   const { notice, clearNotice } = useNotice();
   const statsRef = useRef(null);
   const [stats, setStats] = useState(null);
@@ -89,19 +87,13 @@ export default function DashboardScreen() {
   const [studentAttendance, setStudentAttendance] = useState(null);
   const [studentAttendanceTrend, setStudentAttendanceTrend] = useState([]);
   const [studentTranscript, setStudentTranscript] = useState(null);
+  const [studentEnrollments, setStudentEnrollments] = useState([]);
   const [facultyCourses, setFacultyCourses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [updatedAt, setUpdatedAt] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
-
-  const [editingProfile, setEditingProfile] = useState(false);
-  const [profileName, setProfileName] = useState(user?.name || '');
-  const [profileEmail, setProfileEmail] = useState(user?.email || '');
-  const [profileAvatar, setProfileAvatar] = useState(user?.avatar || '');
-  const [profileSaving, setProfileSaving] = useState(false);
-  const [profileError, setProfileError] = useState('');
 
   useFocusEffect(
     useCallback(() => {
@@ -140,21 +132,24 @@ export default function DashboardScreen() {
           if (user?.role === 'student' && extra) {
             setStudentRecord(extra);
             try {
-              const [attendance, transcript, attendanceList] = await Promise.all([
+              const [attendance, transcript, attendanceList, enrollmentResult] = await Promise.all([
                 getAttendanceSummary(extra._id),
                 getTranscript(extra._id),
                 listAttendance({ student: extra._id }),
+                listEnrollments({ student: extra._id }),
               ]);
               if (isActive) {
                 setStudentAttendance(attendance);
                 setStudentTranscript(transcript);
                 setStudentAttendanceTrend(buildAttendanceTrend(attendanceList.attendance));
+                setStudentEnrollments(enrollmentResult.enrollments || []);
               }
             } catch {
               if (isActive) {
                 setStudentAttendance(null);
                 setStudentTranscript(null);
                 setStudentAttendanceTrend([]);
+                setStudentEnrollments([]);
               }
             }
           } else if (user?.role === 'faculty' && Array.isArray(extra)) {
@@ -191,65 +186,22 @@ export default function DashboardScreen() {
     setRefreshKey((current) => current + 1);
   }
 
-  function startProfileEdit() {
-    setProfileName(user?.name || '');
-    setProfileEmail(user?.email || '');
-    setProfileAvatar(user?.avatar || '');
-    setProfileError('');
-    setEditingProfile(true);
-  }
-
-  async function handlePickAvatar() {
-    setProfileError('');
-
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      setProfileError('Photo library permission is required to choose an image.');
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.4,
-      base64: true,
-    });
-
-    if (result.canceled) {
-      return;
-    }
-
-    const asset = result.assets?.[0];
-    if (asset?.base64) {
-      setProfileAvatar(`data:${asset.mimeType || 'image/jpeg'};base64,${asset.base64}`);
-    }
-  }
-
-  async function handleProfileSave() {
-    setProfileSaving(true);
-    setProfileError('');
-
-    try {
-      const updatedUser = await updateProfile({
-        name: profileName.trim(),
-        email: profileEmail.trim(),
-        avatar: profileAvatar,
-      });
-      await updateUser(updatedUser);
-      setEditingProfile(false);
-    } catch (nextError) {
-      setProfileError(describeApiError(nextError));
-    } finally {
-      setProfileSaving(false);
-    }
-  }
-
   const attendanceTotal = studentAttendance?.total || 0;
   const attendancePresent = studentAttendance?.present || 0;
   const attendanceRate = attendanceTotal > 0 ? Math.round((attendancePresent / attendanceTotal) * 100) : 0;
   const attendanceColor = attendanceRate >= 75 ? COLORS.success : attendanceRate >= 60 ? COLORS.warning : COLORS.danger;
-  const subjects = studentTranscript?.results || [];
+  const resultsByCourse = new Map(
+    (studentTranscript?.results || []).map((result) => [result.course?._id, result]),
+  );
+  const subjects = (studentEnrollments || [])
+    .map((enrollment) => enrollment.course)
+    .filter(Boolean)
+    .map((course) => ({
+      ...resultsByCourse.get(course._id),
+      course,
+      _id: course._id,
+    }))
+    .sort((a, b) => (a.course.code || '').localeCompare(b.course.code || ''));
 
   return (
     <Screen
@@ -429,76 +381,48 @@ export default function DashboardScreen() {
           </Card>
         ) : null}
 
-        <View style={styles.actions}>
-          <Button label="View students" onPress={() => router.push('/students')} style={styles.action} variant="primary" />
-          <Button label="Results" onPress={() => router.push('/results')} style={styles.action} variant="secondary" />
-          <Button label="Attendance" onPress={() => router.push('/attendance')} style={styles.action} variant="secondary" />
-          {user?.role === 'admin' ? (
-            <Button label="Add student" onPress={() => router.push('/students/new')} style={styles.action} variant="secondary" />
-          ) : null}
-        </View>
-
-        <Card style={styles.profileCard}>
-          <View style={styles.profileRow}>
-            {user?.avatar ? (
-              <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
-            ) : (
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
-              </View>
-            )}
-
-            <View style={styles.profileText}>
-              <Text style={styles.welcome}>Signed in as</Text>
-              <Text numberOfLines={1} style={styles.profileName}>
-                {user?.name || 'Student user'}
-              </Text>
-              <Text numberOfLines={1} style={styles.profileEmail}>
-                {user?.email || ''}
-              </Text>
-            </View>
-
-            <View style={styles.roleBadge}>
-              <Text style={styles.roleText}>{user?.role || 'student'}</Text>
-            </View>
+        {user?.role !== 'student' ? (
+          <View style={styles.actions}>
+            <Button label="View students" onPress={() => router.push('/students')} style={styles.action} variant="primary" />
+            <Button label="Results" onPress={() => router.push('/results')} style={styles.action} variant="secondary" />
+            <Button label="Attendance" onPress={() => router.push('/attendance')} style={styles.action} variant="secondary" />
+            {user?.role === 'admin' ? (
+              <Button label="Add student" onPress={() => router.push('/students/new')} style={styles.action} variant="secondary" />
+            ) : null}
           </View>
+        ) : null}
 
-          {profileError ? (
-            <Banner message={profileError} onDismiss={() => setProfileError('')} variant="error" />
-          ) : null}
-
-          {user?.role !== 'admin' && editingProfile ? (
-            <>
-              <View style={styles.avatarRow}>
-                {profileAvatar ? (
-                  <Image source={{ uri: profileAvatar }} style={styles.avatarImage} />
-                ) : (
-                  <View style={styles.avatar}>
-                    <Text style={styles.avatarText}>{getInitials(profileName)}</Text>
-                  </View>
-                )}
-                <View style={styles.avatarActions}>
-                  <Button label="Choose photo" onPress={handlePickAvatar} variant="secondary" />
-                  {profileAvatar ? (
-                    <Button label="Remove photo" onPress={() => setProfileAvatar('')} variant="ghost" />
-                  ) : null}
+        {user?.role !== 'student' ? (
+          <Card style={styles.profileCard}>
+            <View style={styles.profileRow}>
+              {user?.avatar ? (
+                <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
+              ) : (
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
                 </View>
+              )}
+
+              <View style={styles.profileText}>
+                <Text style={styles.welcome}>Signed in as</Text>
+                <Text numberOfLines={1} style={styles.profileName}>
+                  {user?.name || 'Student user'}
+                </Text>
+                <Text numberOfLines={1} style={styles.profileEmail}>
+                  {user?.email || ''}
+                </Text>
               </View>
 
-              <FormField label="Name" onChangeText={setProfileName} value={profileName} />
-              <FormField label="Email" onChangeText={setProfileEmail} value={profileEmail} />
-
-              <View style={styles.actions}>
-                <Button label="Save profile" loading={profileSaving} onPress={handleProfileSave} style={styles.action} variant="primary" />
-                <Button label="Cancel" onPress={() => setEditingProfile(false)} style={styles.action} variant="secondary" />
+              <View style={styles.roleBadge}>
+                <Text style={styles.roleText}>{user?.role || 'student'}</Text>
               </View>
-            </>
-          ) : user?.role !== 'admin' ? (
-            <Button label="Quick edit profile" onPress={startProfileEdit} variant="secondary" />
-          ) : null}
-        </Card>
+            </View>
+          </Card>
+        ) : null}
 
-        <Button label="Profile" onPress={() => router.push('/profile')} variant="secondary" />
+        {user?.role !== 'student' ? (
+          <Button label="Profile" onPress={() => router.push('/profile')} variant="secondary" />
+        ) : null}
         <Button label="Sign out" onPress={async () => { await logout(); router.replace('/login'); }} variant="ghost" />
       </View>
     </Screen>
@@ -779,15 +703,6 @@ const styles = StyleSheet.create({
     color: COLORS.primaryDark,
     fontSize: TYPOGRAPHY.subtitle,
     fontWeight: '900',
-  },
-  avatarRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: SPACING.md,
-  },
-  avatarActions: {
-    flex: 1,
-    gap: SPACING.sm,
   },
   profileText: {
     flex: 1,
