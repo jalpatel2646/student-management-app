@@ -20,6 +20,7 @@ import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
 import { listCourses } from '../../services/courseService';
 import { listEnrollments } from '../../services/enrollmentService';
+import { listStudents } from '../../services/studentService';
 import * as resultService from '../../services/resultService';
 
 const REMARK_OPTIONS = ['Excellent', 'Good', 'Average', 'Below average', 'Poor', 'Needs improvement'];
@@ -50,11 +51,16 @@ export default function ResultsScreen() {
   const [error, setError] = useState('');
   const [transcript, setTranscript] = useState(null);
   const [transcriptStudent, setTranscriptStudent] = useState('');
+  const [allStudents, setAllStudents] = useState([]);
 
   const loadData = useCallback(async () => {
     try {
-      const courseResult = await listCourses();
+      const [courseResult, studentResult] = await Promise.all([
+        listCourses(),
+        listStudents({}),
+      ]);
       setCourses(courseResult);
+      setAllStudents(studentResult.students);
     } catch {
       // Keep form usable even if lookup data fails.
     }
@@ -179,8 +185,14 @@ export default function ResultsScreen() {
   async function handleTranscript() {
     setError('');
 
+    if (!transcriptStudent) {
+      setError('Select a student to load their transcript.');
+      setTranscript(null);
+      return;
+    }
+
     try {
-      const nextTranscript = await resultService.getTranscript(transcriptStudent.trim());
+      const nextTranscript = await resultService.getTranscript(transcriptStudent);
       setTranscript(nextTranscript);
     } catch (nextError) {
       setError(describeApiError(nextError));
@@ -290,8 +302,34 @@ export default function ResultsScreen() {
 
         <Card style={styles.card}>
           <Text style={styles.cardTitle}>Result history</Text>
-          <FormField label="Student ID filter" onChangeText={setFilterStudent} value={filterStudent} />
-          <FormField label="Course ID filter" onChangeText={setFilterCourse} value={filterCourse} />
+          <SelectField
+            emptyMessage="No students yet."
+            label="Student filter"
+            onChange={setFilterStudent}
+            options={[
+              { value: '', label: 'All students' },
+              ...allStudents.map((student) => ({
+                value: student._id,
+                label: `${student.name} (${student.enrollmentNumber})`,
+              })),
+            ]}
+            placeholder="All students"
+            value={filterStudent}
+          />
+          <SelectField
+            emptyMessage="No courses yet."
+            label="Course filter"
+            onChange={setFilterCourse}
+            options={[
+              { value: '', label: 'All courses' },
+              ...courses.map((course) => ({
+                value: course._id,
+                label: `${course.name} (${course.code})`,
+              })),
+            ]}
+            placeholder="All courses"
+            value={filterCourse}
+          />
           <Button label="Apply filters" onPress={loadResults} variant="secondary" />
 
           {loading ? <LoadingState message="Loading results..." /> : null}
@@ -318,7 +356,17 @@ export default function ResultsScreen() {
 
         <Card style={styles.card}>
           <Text style={styles.cardTitle}>Transcript</Text>
-          <FormField label="Student ID" onChangeText={setTranscriptStudent} value={transcriptStudent} />
+          <SelectField
+            emptyMessage="No students yet."
+            label="Student"
+            onChange={setTranscriptStudent}
+            options={allStudents.map((student) => ({
+              value: student._id,
+              label: `${student.name} (${student.enrollmentNumber})`,
+            }))}
+            placeholder="Select a student"
+            value={transcriptStudent}
+          />
           <Button label="Load transcript" onPress={handleTranscript} variant="secondary" />
 
           {transcript ? (
