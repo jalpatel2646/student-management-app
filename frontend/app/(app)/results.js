@@ -34,6 +34,8 @@ export default function ResultsScreen() {
   const [studentId, setStudentId] = useState('');
   const [courses, setCourses] = useState([]);
   const [enrolledStudents, setEnrolledStudents] = useState([]);
+  const [recordedIds, setRecordedIds] = useState([]);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [loadingEnrollments, setLoadingEnrollments] = useState(false);
   const [enrollmentError, setEnrollmentError] = useState('');
   const [marks, setMarks] = useState('');
@@ -61,6 +63,7 @@ export default function ResultsScreen() {
   useEffect(() => {
     if (!courseId) {
       setEnrolledStudents([]);
+      setRecordedIds([]);
       setStudentId('');
       setEnrollmentError('');
       return undefined;
@@ -70,8 +73,11 @@ export default function ResultsScreen() {
     setLoadingEnrollments(true);
     setEnrollmentError('');
 
-    listEnrollments({ course: courseId, status: 'enrolled' })
-      .then(({ enrollments }) => {
+    Promise.all([
+      listEnrollments({ course: courseId, status: 'enrolled' }),
+      resultService.listResults({ course: courseId }),
+    ])
+      .then(([{ enrollments }, recordedResponse]) => {
         if (cancelled) return;
         const students = (enrollments || [])
           .map((item) => item.student)
@@ -79,14 +85,23 @@ export default function ResultsScreen() {
         const uniqueStudents = Array.from(
           new Map(students.map((student) => [student._id, student])).values(),
         );
+        const alreadyRecorded = ((recordedResponse && recordedResponse.results) || [])
+          .map((result) => result.student && result.student._id)
+          .filter(Boolean);
         setEnrolledStudents(uniqueStudents);
+        setRecordedIds(alreadyRecorded);
         setStudentId((current) =>
-          uniqueStudents.some((student) => student._id === current) ? current : '',
+          uniqueStudents.some(
+            (student) => student._id === current && !alreadyRecorded.includes(student._id),
+          )
+            ? current
+            : '',
         );
       })
       .catch((nextError) => {
         if (cancelled) return;
         setEnrolledStudents([]);
+        setRecordedIds([]);
         setEnrollmentError(describeApiError(nextError));
       })
       .finally(() => {
@@ -96,7 +111,11 @@ export default function ResultsScreen() {
     return () => {
       cancelled = true;
     };
-  }, [courseId]);
+  }, [courseId, refreshTick]);
+
+  const availableStudents = enrolledStudents.filter(
+    (student) => !recordedIds.includes(student._id),
+  );
 
   const loadResults = useCallback(async () => {
     setLoading(true);
@@ -145,10 +164,10 @@ export default function ResultsScreen() {
         remarks: remarks.trim(),
       });
 
-      setCourseId('');
       setStudentId('');
       setMarks('');
       setRemarks('');
+      setRefreshTick((current) => current + 1);
       await loadResults();
     } catch (nextError) {
       setFormError(describeApiError(nextError));
@@ -217,19 +236,25 @@ export default function ResultsScreen() {
 
             <SelectField
               disabled={!courseId}
-              emptyMessage="No students enrolled in this course yet."
-              hint={courseId && !loadingEnrollments && enrolledStudents.length === 0
-                ? 'No students enrolled in this course yet.'
-                : undefined}
+              emptyMessage={
+                enrolledStudents.length > 0
+                  ? 'All enrolled students already have marks recorded for this subject.'
+                  : 'No students enrolled in this course yet.'
+              }
+              hint={
+                courseId && !loadingEnrollments && enrolledStudents.length > 0 && availableStudents.length === 0
+                  ? 'All enrolled students already have marks recorded for this subject.'
+                  : undefined
+              }
               label="Student"
               onChange={(value) => setStudentId(value)}
-              options={enrolledStudents.map((student) => ({
+              options={availableStudents.map((student) => ({
                 value: student._id,
                 label: `${student.name} (${student.enrollmentNumber})`,
               }))}
               placeholder={
                 !courseId
-                  ? 'Select a course first'
+                  ? 'Select a subject first'
                   : loadingEnrollments
                     ? 'Loading enrolled students...'
                     : 'Select a student'
