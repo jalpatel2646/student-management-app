@@ -42,6 +42,10 @@ const courseSchema = new Schema(
       min: [1, 'Semester must be at least 1'],
       max: [12, 'Semester cannot exceed 12'],
     },
+    hasMarks: {
+      type: Boolean,
+      default: true,
+    },
   },
   { timestamps: true },
 );

@@ -38,6 +38,7 @@ async function createCourse(payload) {
     faculty: payload.faculty || null,
     credits: payload.credits !== undefined ? Number(payload.credits) : 3,
     semester: Number(payload.semester),
+    hasMarks: payload.hasMarks !== undefined ? Boolean(payload.hasMarks) : true,
   });
 }
 
@@ -52,6 +53,7 @@ async function updateCourse(id, payload) {
   if (payload.faculty !== undefined) course.faculty = payload.faculty || null;
   if (payload.credits !== undefined) course.credits = Number(payload.credits);
   if (payload.semester !== undefined) course.semester = Number(payload.semester);
+  if (payload.hasMarks !== undefined) course.hasMarks = Boolean(payload.hasMarks);
   await course.save();
   return course.populate(['department', 'faculty']);
 }

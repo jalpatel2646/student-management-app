@@ -1,5 +1,5 @@
-import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -13,28 +13,29 @@ import EmptyState from '../../components/EmptyState';
 import FormField from '../../components/FormField';
 import LoadingState from '../../components/LoadingState';
 import Screen from '../../components/Screen';
+import SelectField from '../../components/SelectField';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
 import { listCourses } from '../../services/courseService';
-import { listStudents } from '../../services/studentService';
+import { listEnrollments } from '../../services/enrollmentService';
 import * as resultService from '../../services/resultService';
 
+const REMARK_OPTIONS = ['Excellent', 'Good', 'Average', 'Below average', 'Poor', 'Needs improvement'];
+
 export default function ResultsScreen() {
-  const router = useRouter();
   const { user } = useAuth();
   const { notice, clearNotice } = useNotice();
   const canRecord = user?.role === 'admin' || user?.role === 'faculty';
 
-  const [enrollmentNumber, setEnrollmentNumber] = useState('');
-  const [courseQuery, setCourseQuery] = useState('');
-  const [studentId, setStudentId] = useState('');
+  const [semester, setSemester] = useState('');
   const [courseId, setCourseId] = useState('');
-  const [studentName, setStudentName] = useState('');
-  const [courseName, setCourseName] = useState('');
-  const [students, setStudents] = useState([]);
+  const [studentId, setStudentId] = useState('');
   const [courses, setCourses] = useState([]);
+  const [enrolledStudents, setEnrolledStudents] = useState([]);
+  const [loadingEnrollments, setLoadingEnrollments] = useState(false);
+  const [enrollmentError, setEnrollmentError] = useState('');
   const [marks, setMarks] = useState('');
   const [remarks, setRemarks] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -50,16 +51,52 @@ export default function ResultsScreen() {
 
   const loadData = useCallback(async () => {
     try {
-      const [studentResult, courseResult] = await Promise.all([
-        listStudents({}),
-        listCourses(),
-      ]);
-      setStudents(studentResult.students);
+      const courseResult = await listCourses();
       setCourses(courseResult);
     } catch {
       // Keep form usable even if lookup data fails.
     }
   }, []);
+
+  useEffect(() => {
+    if (!courseId) {
+      setEnrolledStudents([]);
+      setStudentId('');
+      setEnrollmentError('');
+      return undefined;
+    }
+
+    let cancelled = false;
+    setLoadingEnrollments(true);
+    setEnrollmentError('');
+
+    listEnrollments({ course: courseId, status: 'enrolled' })
+      .then(({ enrollments }) => {
+        if (cancelled) return;
+        const students = (enrollments || [])
+          .map((item) => item.student)
+          .filter((student) => student && student._id);
+        const uniqueStudents = Array.from(
+          new Map(students.map((student) => [student._id, student])).values(),
+        );
+        setEnrolledStudents(uniqueStudents);
+        setStudentId((current) =>
+          uniqueStudents.some((student) => student._id === current) ? current : '',
+        );
+      })
+      .catch((nextError) => {
+        if (cancelled) return;
+        setEnrolledStudents([]);
+        setEnrollmentError(describeApiError(nextError));
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingEnrollments(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId]);
 
   const loadResults = useCallback(async () => {
     setLoading(true);
@@ -85,27 +122,15 @@ export default function ResultsScreen() {
     }, [loadData, loadResults]),
   );
 
-  function resolveStudent(value) {
-    setEnrollmentNumber(value);
-    const normalized = value.trim().toUpperCase();
-    const found = students.find((item) => item.enrollmentNumber.toUpperCase() === normalized);
-    setStudentId(found?._id || '');
-    setStudentName(found?.name || '');
-  }
-
-  function resolveCourse(value) {
-    setCourseQuery(value);
-    const normalized = value.trim().toLowerCase();
-    const found = courses.find((item) =>
-      item.name.toLowerCase() === normalized || item.code.toLowerCase() === normalized,
-    );
-    setCourseId(found?._id || '');
-    setCourseName(found?.name || '');
-  }
-
   async function handleRecord() {
-    if (!studentId || !courseId) {
-      setFormError('Select a valid student enrollment number and course name/code.');
+    if (!courseId || !studentId) {
+      setFormError('Select a semester, subject and one of the enrolled students.');
+      return;
+    }
+
+    const parsedMarks = Number(marks);
+    if (marks.trim() === '' || Number.isNaN(parsedMarks) || parsedMarks < 0 || parsedMarks > 100) {
+      setFormError('Marks must be a number between 0 and 100.');
       return;
     }
 
@@ -116,16 +141,12 @@ export default function ResultsScreen() {
       await resultService.recordResult({
         student: studentId,
         course: courseId,
-        marks: Number(marks),
+        marks: parsedMarks,
         remarks: remarks.trim(),
       });
 
-      setEnrollmentNumber('');
-      setCourseQuery('');
-      setStudentId('');
       setCourseId('');
-      setStudentName('');
-      setCourseName('');
+      setStudentId('');
       setMarks('');
       setRemarks('');
       await loadResults();
@@ -160,20 +181,84 @@ export default function ResultsScreen() {
           <Card style={styles.card}>
             <Text style={styles.cardTitle}>Record marks</Text>
             {formError ? <Banner message={formError} onDismiss={() => setFormError('')} variant="error" /> : null}
-            <FormField
-              hint={studentName ? `Student: ${studentName}` : 'Enter enrollment number to load student.'}
-              label="Student enrollment number"
-              onChangeText={resolveStudent}
-              value={enrollmentNumber}
+            <SelectField
+              label="Semester"
+              onChange={(value) => {
+                setSemester(value);
+                setCourseId('');
+                setStudentId('');
+              }}
+              options={[
+                { value: '1', label: 'Semester 1' },
+                { value: '2', label: 'Semester 2' },
+                { value: '3', label: 'Semester 3' },
+              ]}
+              placeholder="Select a semester"
+              required
+              value={semester}
             />
-            <FormField
-              hint={courseName ? `Course: ${courseName}` : 'Enter course name or code to load course.'}
-              label="Course name or code"
-              onChangeText={resolveCourse}
-              value={courseQuery}
+
+            <SelectField
+              disabled={!semester}
+              emptyMessage={`No courses in semester ${semester} yet. Create one first.`}
+              label="Subject"
+              onChange={(value) => setCourseId(value)}
+              options={courses
+                .filter((course) => course.hasMarks !== false)
+                .filter((course) => Number(course.semester) === Number(semester))
+                .map((course) => ({
+                  value: course._id,
+                  label: `${course.name} (${course.code})`,
+                }))}
+              placeholder={!semester ? 'Select a semester first' : 'Select a subject'}
+              required
+              value={courseId}
             />
-            <FormField label="Marks" onChangeText={setMarks} value={marks} />
-            <FormField label="Remarks" onChangeText={setRemarks} value={remarks} />
+
+            <SelectField
+              disabled={!courseId}
+              emptyMessage="No students enrolled in this course yet."
+              hint={courseId && !loadingEnrollments && enrolledStudents.length === 0
+                ? 'No students enrolled in this course yet.'
+                : undefined}
+              label="Student"
+              onChange={(value) => setStudentId(value)}
+              options={enrolledStudents.map((student) => ({
+                value: student._id,
+                label: `${student.name} (${student.enrollmentNumber})`,
+              }))}
+              placeholder={
+                !courseId
+                  ? 'Select a course first'
+                  : loadingEnrollments
+                    ? 'Loading enrolled students...'
+                    : 'Select a student'
+              }
+              required
+              value={studentId}
+            />
+            {enrollmentError ? (
+              <Text style={styles.errorText}>Failed to load enrolled students: {enrollmentError}</Text>
+            ) : null}
+
+            <FormField
+              keyboardType="numeric"
+              label="Marks"
+              onChangeText={setMarks}
+              value={marks}
+            />
+
+            <Text style={styles.fieldLabel}>Remarks</Text>
+            <View style={styles.chipRow}>
+              {REMARK_OPTIONS.map((option) => (
+                <Button
+                  key={option}
+                  label={option}
+                  onPress={() => setRemarks((current) => (current === option ? '' : option))}
+                  variant={remarks === option ? 'primary' : 'secondary'}
+                />
+              ))}
+            </View>
             <Button label="Save result" loading={submitting} onPress={handleRecord} />
           </Card>
         ) : null}
@@ -247,6 +332,20 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: TYPOGRAPHY.subtitle,
     fontWeight: '800',
+  },
+  fieldLabel: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.caption,
+    fontWeight: '700',
+  },
+  errorText: {
+    color: COLORS.danger,
+    fontSize: TYPOGRAPHY.caption,
+  },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.sm,
   },
   list: {
     gap: SPACING.sm,

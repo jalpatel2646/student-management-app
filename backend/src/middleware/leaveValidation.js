@@ -50,7 +50,24 @@ const createLeaveValidation = [
     .isIn(LEAVE_REASONS).withMessage(`Reason must be one of: ${LEAVE_REASONS.join(', ')}`),
   body('startDate')
     .exists({ checkFalsy: true }).withMessage('Start date is required').bail()
-    .isISO8601().withMessage('Start date must be a valid ISO date'),
+    .isISO8601().withMessage('Start date must be a valid ISO date').bail()
+    .custom((value) => {
+      const parsed = new Date(value);
+
+      if (Number.isNaN(parsed.getTime())) {
+        throw new Error('Start date must be a valid ISO date');
+      }
+
+      const startUtc = Date.UTC(parsed.getUTCFullYear(), parsed.getUTCMonth(), parsed.getUTCDate());
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+
+      if (startUtc < todayUtc) {
+        throw new Error('Leave cannot be applied for past dates');
+      }
+
+      return true;
+    }),
   body('endDate')
     .optional({ values: 'falsy' })
     .isISO8601().withMessage('End date must be a valid ISO date'),

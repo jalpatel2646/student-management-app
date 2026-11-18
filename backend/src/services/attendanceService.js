@@ -27,6 +27,11 @@ async function assertStudentsExist(studentIds) {
 
 async function markAttendance({ course, date, records, markedBy }) {
   const normalizedDate = normalizeDate(date);
+
+  if (normalizedDate.getUTCDay() === 0) {
+    throw new HttpError(400, 'Attendance cannot be marked on Sunday (weekly holiday)');
+  }
+
   const studentIds = records.map((record) => record.student);
 
   await assertStudentsExist(studentIds);

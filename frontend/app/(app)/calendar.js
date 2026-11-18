@@ -340,6 +340,10 @@ export default function CalendarScreen() {
   }
 
   function openLeaveModal() {
+    if (selectedDate < toIsoDate(todayUtc())) {
+      return;
+    }
+
     setLeaveError('');
     setLeaveForm({
       reason: 'sick_leave',
@@ -397,6 +401,7 @@ export default function CalendarScreen() {
 
   const monthLabel = `${MONTH_NAMES[monthCursor.getUTCMonth()]} ${monthCursor.getUTCFullYear()}`;
   const todayIso = toIsoDate(todayUtc());
+  const isPastDate = selectedDate < todayIso;
 
   return (
     <Screen contentContainerStyle={styles.content}>
@@ -458,6 +463,7 @@ export default function CalendarScreen() {
                 {cells.map((cell) => {
                   const isSelected = cell.iso === selectedDate;
                   const isToday = cell.iso === todayIso;
+                  const isSunday = cell.date.getUTCDay() === 0;
                   const dayEvents = eventsByDay[cell.iso] || [];
 
                   return (
@@ -470,6 +476,7 @@ export default function CalendarScreen() {
                       style={[
                         styles.dayCell,
                         !cell.inMonth ? styles.dayCellOutside : null,
+                        isSunday ? styles.dayCellSunday : null,
                         isSelected ? styles.dayCellSelected : null,
                         isToday && !isSelected ? styles.dayCellToday : null,
                       ]}
@@ -478,6 +485,7 @@ export default function CalendarScreen() {
                         style={[
                           styles.dayNumber,
                           !cell.inMonth ? styles.dayNumberOutside : null,
+                          isSunday && !isSelected && !isToday ? styles.dayNumberSunday : null,
                           isSelected ? styles.dayNumberSelected : null,
                           isToday && !isSelected ? styles.dayNumberToday : null,
                         ]}
@@ -550,7 +558,7 @@ export default function CalendarScreen() {
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>Leaves</Text>
-                {!isAdmin ? (
+                {!isAdmin && !isPastDate ? (
                   <Pressable
                     accessibilityRole="button"
                     accessibilityLabel="Apply for leave"
@@ -561,6 +569,10 @@ export default function CalendarScreen() {
                   </Pressable>
                 ) : null}
               </View>
+
+              {!isAdmin && isPastDate ? (
+                <Text style={styles.empty}>Leave cannot be applied for past dates.</Text>
+              ) : null}
 
               {selectedLeaves.length === 0 ? (
                 <Text style={styles.empty}>No leaves.</Text>
@@ -957,6 +969,9 @@ const styles = StyleSheet.create({
   dayCellOutside: {
     opacity: 0.35,
   },
+  dayCellSunday: {
+    backgroundColor: COLORS.surfaceMuted,
+  },
   dayCellSelected: {
     backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,
@@ -972,6 +987,10 @@ const styles = StyleSheet.create({
   },
   dayNumberOutside: {
     color: COLORS.muted,
+  },
+  dayNumberSunday: {
+    color: COLORS.muted,
+    fontWeight: '600',
   },
   dayNumberSelected: {
     color: COLORS.white,

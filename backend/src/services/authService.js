@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const Student = require('../models/Student');
 const HttpError = require('../utils/HttpError');
 const { signAccessToken } = require('../utils/token');
 
@@ -66,23 +67,50 @@ async function updateProfile(userId, payload) {
     throw new HttpError(404, 'User not found');
   }
 
+  const previousEmail = user.email;
+  let nextEmail;
+
   if (payload.name !== undefined) {
     user.name = String(payload.name).trim();
   }
 
   if (payload.email !== undefined) {
-    const normalizedEmail = normalizeEmail(payload.email);
-    const existing = await User.findOne({ email: normalizedEmail, _id: { $ne: userId } });
+    nextEmail = normalizeEmail(payload.email);
+    const existing = await User.findOne({ email: nextEmail, _id: { $ne: userId } });
 
     if (existing) {
       throw new HttpError(409, 'An account with this email already exists');
     }
 
-    user.email = normalizedEmail;
+    user.email = nextEmail;
   }
 
   if (payload.avatar !== undefined) {
     user.avatar = String(payload.avatar).trim();
+  }
+
+  // Student-scoped data (attendance, results, leaves, dashboard) is linked by
+  // email, so keep the linked Student record in sync with the account.
+  if (user.role === 'student' && (nextEmail !== undefined || payload.name !== undefined)) {
+    const student = await Student.findOne({ email: previousEmail });
+
+    if (student) {
+      if (nextEmail !== undefined && nextEmail !== previousEmail) {
+        const emailTaken = await Student.exists({ email: nextEmail, _id: { $ne: student._id } });
+
+        if (emailTaken) {
+          throw new HttpError(409, 'A student record with this email already exists');
+        }
+
+        student.email = nextEmail;
+      }
+
+      if (payload.name !== undefined) {
+        student.name = String(payload.name).trim();
+      }
+
+      await student.save();
+    }
   }
 
   await user.save();
