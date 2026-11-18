@@ -60,11 +60,16 @@ export default function ResultsScreen() {
         listStudents({}),
       ]);
       setCourses(courseResult);
-      setAllStudents(studentResult.students);
+      const roster = studentResult.students || [];
+      setAllStudents(
+        user?.role === 'student'
+          ? roster.filter((student) => student.email === user.email)
+          : roster,
+      );
     } catch {
       // Keep form usable even if lookup data fails.
     }
-  }, []);
+  }, [user?.role, user?.email]);
 
   useEffect(() => {
     if (!courseId) {
@@ -301,41 +306,50 @@ export default function ResultsScreen() {
         ) : null}
 
         <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Result history</Text>
-          <SelectField
-            emptyMessage="No students yet."
-            label="Student filter"
-            onChange={setFilterStudent}
-            options={[
-              { value: '', label: 'All students' },
-              ...allStudents.map((student) => ({
-                value: student._id,
-                label: `${student.name} (${student.enrollmentNumber})`,
-              })),
-            ]}
-            placeholder="All students"
-            value={filterStudent}
-          />
-          <SelectField
-            emptyMessage="No courses yet."
-            label="Course filter"
-            onChange={setFilterCourse}
-            options={[
-              { value: '', label: 'All courses' },
-              ...courses.map((course) => ({
-                value: course._id,
-                label: `${course.name} (${course.code})`,
-              })),
-            ]}
-            placeholder="All courses"
-            value={filterCourse}
-          />
-          <Button label="Apply filters" onPress={loadResults} variant="secondary" />
+          <Text style={styles.cardTitle}>{user?.role === 'student' ? 'My results' : 'Result history'}</Text>
+          {user?.role !== 'student' ? (
+            <>
+              <SelectField
+                emptyMessage="No students yet."
+                label="Student filter"
+                onChange={setFilterStudent}
+                options={[
+                  { value: '', label: 'All students' },
+                  ...allStudents.map((student) => ({
+                    value: student._id,
+                    label: `${student.name} (${student.enrollmentNumber})`,
+                  })),
+                ]}
+                placeholder="All students"
+                value={filterStudent}
+              />
+              <SelectField
+                emptyMessage="No courses yet."
+                label="Course filter"
+                onChange={setFilterCourse}
+                options={[
+                  { value: '', label: 'All courses' },
+                  ...courses.map((course) => ({
+                    value: course._id,
+                    label: `${course.name} (${course.code})`,
+                  })),
+                ]}
+                placeholder="All courses"
+                value={filterCourse}
+              />
+              <Button label="Apply filters" onPress={loadResults} variant="secondary" />
+            </>
+          ) : null}
 
           {loading ? <LoadingState message="Loading results..." /> : null}
 
           {!loading && results.length === 0 ? (
-            <EmptyState title="No results" message="No results match the selected filters." />
+            <EmptyState
+              title="No results"
+              message={user?.role === 'student'
+                ? 'Your marks will appear here once your teacher records them.'
+                : 'No results match the selected filters.'}
+            />
           ) : null}
 
           {!loading && results.length > 0 ? (
