@@ -26,7 +26,7 @@ function getInitials(name) {
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout, updateUser } = useAuth();
-  const { showNotice } = useNotice();
+  const { notice, showNotice, clearNotice } = useNotice();
 
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -108,6 +108,10 @@ export default function ProfileScreen() {
   return (
     <Screen scroll={false}>
       <ScrollView contentContainerStyle={styles.content}>
+        {notice ? (
+          <Banner message={notice.message} onDismiss={clearNotice} variant={notice.type} />
+        ) : null}
+
         <Text style={styles.title}>Profile</Text>
 
         <Card style={styles.card}>

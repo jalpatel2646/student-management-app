@@ -98,6 +98,19 @@ function semesterRule(optional) {
     .toInt();
 }
 
+function transportRule(optional) {
+  let chain = body('transport');
+
+  if (optional) {
+    chain = chain.optional();
+  }
+
+  return chain
+    .exists({ checkFalsy: true }).withMessage('Transport is required').bail()
+    .isIn(['bus', 'none'])
+    .withMessage('Transport must be either bus or none');
+}
+
 function bodyFieldsRule({ requireOneField }) {
   return body().custom((value) => {
     const fields = Object.keys(value || {});
@@ -155,6 +168,7 @@ const createStudentValidation = [
   phoneRule(false),
   departmentRule(false),
   semesterRule(false),
+  transportRule(false),
   bodyFieldsRule({ requireOneField: false }),
 ];
 
@@ -165,6 +179,7 @@ const updateStudentValidation = [
   phoneRule(true),
   departmentRule(true),
   semesterRule(true),
+  transportRule(true),
   bodyFieldsRule({ requireOneField: true }),
 ];
 

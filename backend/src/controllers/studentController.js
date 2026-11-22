@@ -1,6 +1,7 @@
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const studentService = require('../services/studentService');
+const enrollmentService = require('../services/enrollmentService');
 
 async function createStudent(req, res, next) {
   try {
@@ -22,6 +23,16 @@ async function createStudent(req, res, next) {
       }
     }
 
+    try {
+      await enrollmentService.autoEnrollStudentBySemester(
+        student._id,
+        student.semester,
+        req.user?._id,
+      );
+    } catch (enrollError) {
+      console.warn('Auto-enrollment warning on student creation:', enrollError.message);
+    }
+
     res.status(201).json({
       success: true,
       message: 'Student created',
@@ -37,7 +48,7 @@ async function createStudent(req, res, next) {
 
 async function listStudents(req, res, next) {
   try {
-    const students = await studentService.listStudents(req.query);
+    const students = await studentService.listStudents(req.query, req.user);
 
     res.status(200).json({
       success: true,
@@ -56,7 +67,7 @@ async function listStudents(req, res, next) {
 
 async function getStudentById(req, res, next) {
   try {
-    const student = await studentService.getStudentById(req.params.id);
+    const student = await studentService.getStudentById(req.params.id, req.user);
 
     res.status(200).json({
       success: true,
@@ -74,6 +85,18 @@ async function getStudentById(req, res, next) {
 async function updateStudent(req, res, next) {
   try {
     const student = await studentService.updateStudent(req.params.id, req.body);
+
+    if (req.body.semester !== undefined) {
+      try {
+        await enrollmentService.autoEnrollStudentBySemester(
+          student._id,
+          student.semester,
+          req.user?._id,
+        );
+      } catch (enrollError) {
+        console.warn('Auto-enrollment warning on student update:', enrollError.message);
+      }
+    }
 
     res.status(200).json({
       success: true,

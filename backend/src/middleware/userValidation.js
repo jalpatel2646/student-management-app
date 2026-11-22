@@ -17,7 +17,7 @@ const emailRules = body('email')
 const passwordRules = body('password')
   .exists({ checkFalsy: true }).withMessage('Password is required').bail()
   .isString().withMessage('Password must be a string').bail()
-  .isLength({ min: 8 }).withMessage('Password must be at least 8 characters').bail()
+  .isLength({ min: 6 }).withMessage('Password must be at least 6 characters').bail()
   .custom((value) => Buffer.byteLength(value, 'utf8') <= 72).withMessage('Password cannot exceed 72 bytes');
 
 const roleRules = body('role')

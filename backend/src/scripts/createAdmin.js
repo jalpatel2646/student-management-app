@@ -14,8 +14,8 @@ async function main() {
     throw new Error('ADMIN_EMAIL is required');
   }
 
-  if (password.length < 8) {
-    throw new Error('ADMIN_PASSWORD must be at least 8 characters');
+  if (password.length < 6) {
+    throw new Error('ADMIN_PASSWORD must be at least 6 characters');
   }
 
   await connectDB();

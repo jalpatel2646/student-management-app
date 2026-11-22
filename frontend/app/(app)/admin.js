@@ -325,8 +325,8 @@ export default function AdminManagementScreen() {
       return;
     }
 
-    if (userForm.password.length < 8) {
-      setError('Password must be at least 8 characters.');
+    if (userForm.password.length < 6) {
+      setError('Password must be at least 6 characters.');
       return;
     }
 

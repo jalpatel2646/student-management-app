@@ -5,6 +5,7 @@ const STUDENT_WRITABLE_FIELDS = Object.freeze([
   'phone',
   'department',
   'semester',
+  'transport',
 ]);
 
 module.exports = {

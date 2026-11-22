@@ -261,7 +261,7 @@ Public. Creates a user with the `student` role. Any client-supplied role is igno
 
 - `name`: 2–100 characters.
 - `email`: valid address, normalized to lowercase, unique.
-- `password`: at least 8 characters and no more than 72 bytes.
+- `password`: at least 6 characters and no more than 72 bytes.
 
 Returns `201` with `data.user` and `data.token`. Returns `400` for invalid input and `409` when the email is already registered. Passwords are stored only as bcrypt hashes.
 

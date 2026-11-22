@@ -4,6 +4,7 @@ import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
 import Button from './Button';
 import FormField from './FormField';
 import SemesterPicker from './SemesterPicker';
+import SelectField from './SelectField';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const ENROLLMENT_PATTERN = /^[A-Z0-9][A-Z0-9/_-]{2,29}$/;
@@ -17,6 +18,7 @@ function validate(values) {
   const phone = values.phone.trim();
   const department = values.department.trim();
   const semester = Number(values.semester);
+  const transport = values.transport;
 
   if (name.length < 2 || name.length > 100) {
     errors.name = 'Name must be between 2 and 100 characters.';
@@ -42,6 +44,10 @@ function validate(values) {
     errors.semester = 'Select a semester from 1 to 12.';
   }
 
+  if (transport !== 'bus' && transport !== 'none') {
+    errors.transport = 'Select Bus or None.';
+  }
+
   return errors;
 }
 
@@ -59,6 +65,7 @@ export default function StudentForm({
     phone: initialValues?.phone || '',
     department: initialValues?.department || '',
     semester: initialValues?.semester ?? null,
+    transport: initialValues?.transport || 'none',
   }));
   const [errors, setErrors] = useState({});
 
@@ -89,6 +96,7 @@ export default function StudentForm({
       phone: values.phone.trim(),
       department: values.department.trim(),
       semester: Number(values.semester),
+      transport: values.transport,
     });
   }
 
@@ -176,6 +184,19 @@ export default function StudentForm({
         onChange={(value) => setField('semester', value)}
         required
         value={values.semester}
+      />
+
+      <SelectField
+        error={errors.transport}
+        label="Transport"
+        onChange={(value) => setField('transport', value)}
+        options={[
+          { value: 'bus', label: 'Bus' },
+          { value: 'none', label: 'None' },
+        ]}
+        placeholder="Select transport"
+        required
+        value={values.transport}
       />
 
       <View style={styles.actions}>

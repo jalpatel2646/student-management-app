@@ -67,15 +67,44 @@ async function createStudent(payload) {
   return Student.create(normalizeStudentPayload(payload));
 }
 
-async function listStudents(filters) {
-  return Student.find(buildStudentFilter(filters)).sort({ createdAt: -1, _id: -1 });
+async function listStudents(filters, currentUser = null) {
+  const filter = buildStudentFilter(filters);
+
+  if (currentUser?.role === 'student') {
+    const email = String(currentUser.email || '').toLowerCase();
+    const prefix = email.split('@')[0];
+    filter.$or = [
+      { email },
+      { email: `${prefix}@gmail.com` },
+      { email: `${prefix}@example.com` },
+      { enrollmentNumber: prefix.toUpperCase() },
+    ];
+    delete filter.department;
+    delete filter.semester;
+  }
+
+  return Student.find(filter).sort({ createdAt: -1, _id: -1 });
 }
 
-async function getStudentById(id) {
+async function getStudentById(id, currentUser = null) {
   const student = await Student.findById(id);
 
   if (!student) {
     throw new HttpError(404, 'Student not found');
+  }
+
+  if (currentUser?.role === 'student') {
+    const email = String(currentUser.email || '').toLowerCase();
+    const prefix = email.split('@')[0];
+    const isOwner =
+      student.email === email ||
+      student.email === `${prefix}@gmail.com` ||
+      student.email === `${prefix}@example.com` ||
+      student.enrollmentNumber?.toLowerCase() === prefix;
+
+    if (!isOwner) {
+      throw new HttpError(403, 'You do not have permission to view this student');
+    }
   }
 
   return student;

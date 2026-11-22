@@ -1,4 +1,5 @@
 const courseService = require('../services/courseService');
+const enrollmentService = require('../services/enrollmentService');
 
 async function listCourses(req, res, next) {
   try {
@@ -17,6 +18,11 @@ async function getCourse(req, res, next) {
 async function createCourse(req, res, next) {
   try {
     const course = await courseService.createCourse(req.body);
+    try {
+      await enrollmentService.autoEnrollStudentsForCourse(course._id, course.semester, req.user?._id);
+    } catch (enrollError) {
+      console.warn('Auto-enrollment warning on course creation:', enrollError.message);
+    }
     res.status(201).json({ success: true, message: 'Course created', data: { course: course.toJSON() }, meta: {} });
   } catch (error) { next(error); }
 }

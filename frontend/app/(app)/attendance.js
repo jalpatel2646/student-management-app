@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ScrollView,
   StyleSheet,
@@ -15,16 +15,41 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
 import { listStudents } from '../../services/studentService';
-import { markAttendance } from '../../services/attendanceService';
+import { listCourses } from '../../services/courseService';
+import { listEnrollments } from '../../services/enrollmentService';
+import SelectField from '../../components/SelectField';
+import { listAttendance, markAttendance, getAttendanceSummary } from '../../services/attendanceService';
 
 const STATUSES = ['present', 'absent', 'late'];
+
+const STATUS_STYLES = {
+  present: { color: COLORS.success },
+  absent: { color: COLORS.danger },
+  late: { color: COLORS.warning },
+};
+
+const INDUSTRY_READINESS_SUBJECTS = [
+  { code: 'SU0207', name: 'Industry Readiness 01', semester: 2 },
+  { code: 'SU0208', name: 'Industry Readiness 02', semester: 2 },
+  { code: 'SU0209', name: 'Industry Readiness 03', semester: 2 },
+  { code: 'SU0210', name: 'Industry Readiness 04', semester: 2 },
+  { code: 'SU0211', name: 'Industry Readiness 05', semester: 2 },
+  { code: 'SU0307', name: 'Industry Readiness 07', semester: 3 },
+  { code: 'SU0308', name: 'Industry Readiness 08', semester: 3 },
+];
 
 export default function AttendanceScreen() {
   const { user } = useAuth();
   const { notice, showNotice, clearNotice } = useNotice();
   const isAdminOrFaculty = user?.role === 'admin' || user?.role === 'faculty';
 
+  const [semester, setSemester] = useState('');
   const [course, setCourse] = useState('');
+  const [courseId, setCourseId] = useState('');
+  const [dayType, setDayType] = useState('working');
+  const [note, setNote] = useState('');
+  const [courses, setCourses] = useState([]);
+  const [loadingCourses, setLoadingCourses] = useState(false);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [students, setStudents] = useState([]);
   const [statuses, setStatuses] = useState({});
@@ -32,20 +57,165 @@ export default function AttendanceScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [markError, setMarkError] = useState('');
 
+  const [myAttendance, setMyAttendance] = useState([]);
+  const [mySummary, setMySummary] = useState(null);
+  const [loadingMine, setLoadingMine] = useState(false);
+  const [myError, setMyError] = useState('');
+
+  const courseNameByCode = {};
+  for (const item of courses) {
+    courseNameByCode[item.code] = item.name;
+  }
+  for (const item of INDUSTRY_READINESS_SUBJECTS) {
+    courseNameByCode[item.code] = item.name;
+  }
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoadingCourses(true);
+
+    listCourses()
+      .then((result) => {
+        if (!cancelled) setCourses(result || []);
+      })
+      .catch(() => {
+        if (!cancelled) setCourses([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingCourses(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isAdminOrFaculty) return undefined;
+
+    let cancelled = false;
+    setLoadingMine(true);
+    setMyError('');
+
+    listStudents({})
+      .then((result) => {
+        const ownRecord = (result.students || []).find((student) => student.email === user?.email);
+        if (!ownRecord) return { attendance: [], summary: null };
+        return Promise.all([
+          listAttendance({}),
+          getAttendanceSummary(ownRecord._id),
+        ]).then(([listResult, summary]) => ({
+          attendance: listResult.attendance || [],
+          summary,
+        }));
+      })
+      .then(({ attendance, summary }) => {
+        if (cancelled) return;
+        setMyAttendance(attendance);
+        setMySummary(summary);
+      })
+      .catch((error) => {
+        if (cancelled) return;
+        setMyError(describeApiError(error));
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingMine(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdminOrFaculty, user?.email]);
+
   const loadStudents = async () => {
     setLoadingStudents(true);
     setMarkError('');
+    setNote('');
+
+    if (!courseId) {
+      setMarkError('Select a subject first.');
+      setLoadingStudents(false);
+      return;
+    }
+
+    // Check if it's a hardcoded Industry Readiness subject
+    const hardcodedSubject = INDUSTRY_READINESS_SUBJECTS.find(
+      (s) => s.code === courseId,
+    );
 
     try {
-      const result = await listStudents({});
-      setStudents(result.students);
-      const nextStatuses = {};
+      if (hardcodedSubject) {
+        // For Industry Readiness subjects, load students by semester only
+        const result = await listStudents({
+          semester: semester ? Number(semester) : undefined,
+        });
+        let roster = result.students || [];
 
-      for (const student of result.students) {
-        nextStatuses[student._id] = 'present';
+        if (dayType === 'holiday') {
+          // Industry Readiness subjects are available to all students on holiday days
+          setNote(
+            `Showing ${roster.length} students from semester ${semester || 'all'} for ${hardcodedSubject.name} (Holiday Day).`,
+          );
+        } else {
+          setNote(
+            `Showing ${roster.length} students from semester ${semester || 'all'} for ${hardcodedSubject.name}.`,
+          );
+        }
+
+        setStudents(roster);
+        const nextStatuses = {};
+        for (const student of roster) {
+          nextStatuses[student._id] = 'present';
+        }
+        setStatuses(nextStatuses);
+      } else {
+        const { enrollments } = await listEnrollments({
+          course: courseId,
+          status: 'enrolled',
+        });
+        let roster = (enrollments || [])
+          .map((item) => item.student)
+          .filter((student) => student && student._id);
+        roster = Array.from(
+          new Map(roster.map((student) => [student._id, student])).values(),
+        );
+
+        if (semester) {
+          roster = roster.filter(
+            (student) => Number(student.semester) === Number(semester),
+          );
+        }
+
+        if (dayType === 'holiday') {
+          roster = roster.filter((student) => student.transport === 'bus');
+          setNote(
+            `Showing ${roster.length} bus students from semester ${semester || 'all'} for this subject (Holiday Day).`,
+          );
+        } else if (roster.length > 0) {
+          setNote(
+            `Showing ${roster.length} students from semester ${semester || 'all'} for this subject.`,
+          );
+        } else {
+          const result = await listStudents({
+            semester: semester ? Number(semester) : undefined,
+          });
+          roster = result.students || [];
+          if (dayType === 'holiday') {
+            roster = roster.filter((student) => student.transport === 'bus');
+          }
+          setNote(
+            `Showing ${roster.length} students from semester ${semester || 'all'} for this subject.`,
+          );
+        }
+
+        setStudents(roster);
+        const nextStatuses = {};
+        for (const student of roster) {
+          nextStatuses[student._id] = 'present';
+        }
+        setStatuses(nextStatuses);
       }
-
-      setStatuses(nextStatuses);
     } catch (error) {
       setMarkError(describeApiError(error));
     } finally {
@@ -54,8 +224,8 @@ export default function AttendanceScreen() {
   };
 
   async function handleSubmit() {
-    if (!course.trim() || !date.trim() || students.length === 0) {
-      setMarkError('Course, date, and at least one student are required.');
+    if (!courseId || !date.trim() || students.length === 0) {
+      setMarkError('Select a subject, a date, and load at least one student.');
       return;
     }
 
@@ -64,7 +234,7 @@ export default function AttendanceScreen() {
 
     try {
       await markAttendance({
-        course: course.trim(),
+        course,
         date: date.trim(),
         records: students.map((student) => ({
           student: student._id,
@@ -97,11 +267,98 @@ export default function AttendanceScreen() {
               <Banner message={markError} onDismiss={() => setMarkError('')} variant="error" />
             ) : null}
 
-            <FormField
-              label="Course"
-              onChangeText={setCourse}
-              placeholder="Computer Science"
-              value={course}
+            <SelectField
+              label="Semester"
+              onChange={(value) => {
+                setSemester(value);
+                setCourse('');
+                setCourseId('');
+                setDayType('working');
+                setStudents([]);
+                setNote('');
+              }}
+              options={[
+                { value: '1', label: 'Semester 1' },
+                { value: '2', label: 'Semester 2' },
+                { value: '3', label: 'Semester 3' },
+              ]}
+              placeholder="Select a semester"
+              required
+              value={semester}
+            />
+
+            <SelectField
+              label="Day Type"
+              disabled={!semester}
+              onChange={(value) => {
+                setDayType(value);
+                setCourseId('');
+                setCourse('');
+                setStudents([]);
+                setNote('');
+              }}
+              options={[
+                { value: 'working', label: 'Working Day' },
+                { value: 'holiday', label: 'Holiday Day' },
+              ]}
+              placeholder={!semester ? 'Select a semester first' : 'Select day type'}
+              required
+              value={dayType}
+            />
+
+            <SelectField
+              disabled={!semester || !dayType}
+              emptyMessage={`No subjects in semester ${semester} yet.`}
+              label="Subject"
+              onChange={(value) => {
+                const hardcoded = INDUSTRY_READINESS_SUBJECTS.find(
+                  (s) => s.code === value,
+                );
+                if (hardcoded) {
+                  setCourseId(value);
+                  setCourse(hardcoded.code);
+                  setStudents([]);
+                  setNote('');
+                  return;
+                }
+
+                setCourseId(value);
+                const selected = courses.find((item) => item._id === value);
+                setCourse(selected?.code || '');
+                setStudents([]);
+                setNote('');
+              }}
+              options={[
+                ...(dayType === 'working'
+                  ? [
+                      ...courses
+                        .filter((item) => Number(item.semester) === Number(semester))
+                        .map((item) => ({
+                          value: item._id,
+                          label: `${item.name} (${item.code})`,
+                        })),
+                      ...INDUSTRY_READINESS_SUBJECTS
+                        .filter((item) => Number(item.semester) === Number(semester))
+                        .map((item) => ({
+                          value: item.code,
+                          label: `${item.name} (${item.code})`,
+                        })),
+                    ]
+                  : []),
+                ...(dayType === 'holiday'
+                  ? INDUSTRY_READINESS_SUBJECTS.filter(
+                      (item) =>
+                        (item.code === 'SU0307' || item.code === 'SU0308') &&
+                        Number(item.semester) === Number(semester),
+                    ).map((item) => ({
+                      value: item.code,
+                      label: `${item.name} (${item.code})`,
+                    }))
+                  : []),
+              ]}
+              placeholder={!semester || !dayType ? 'Select semester and day type first' : loadingCourses ? 'Loading subjects...' : 'Select a subject'}
+              required
+              value={courseId}
             />
 
             <FormField
@@ -118,6 +375,8 @@ export default function AttendanceScreen() {
               onPress={loadStudents}
               variant="secondary"
             />
+
+            {note ? <Text style={styles.noteText}>{note}</Text> : null}
 
             {students.length > 0 ? (
               <View style={styles.studentList}>
@@ -153,6 +412,50 @@ export default function AttendanceScreen() {
           </Card>
         ) : null}
 
+        {!isAdminOrFaculty ? (
+          <Card style={styles.card}>
+            <Text style={styles.cardTitle}>My attendance</Text>
+
+            {myError ? (
+              <Banner message={myError} onDismiss={() => setMyError('')} variant="error" />
+            ) : null}
+
+            {loadingMine ? (
+              <Text style={styles.bodyText}>Loading your attendance...</Text>
+            ) : mySummary ? (
+              <>
+                <Text style={styles.summaryLine}>
+                  Overall: {mySummary.total > 0
+                    ? Math.round((mySummary.present / mySummary.total) * 100)
+                    : 0}% present
+                </Text>
+                <Text style={styles.bodyText}>Present: {mySummary.present} / {mySummary.total} sessions</Text>
+                <Text style={styles.bodyText}>Absent: {mySummary.absent} · Late: {mySummary.late}</Text>
+              </>
+            ) : (
+              <Text style={styles.bodyText}>No student record linked to your account yet.</Text>
+            )}
+
+            {myAttendance.length > 0 ? (
+              <View style={styles.recordList}>
+                {myAttendance.map((record) => (
+                  <View key={record._id} style={styles.recordRow}>
+                    <View style={styles.recordText}>
+                      <Text style={styles.recordTitle}>{courseNameByCode[record.course] || record.course || 'Course'}</Text>
+                      <Text style={styles.recordMeta}>{new Date(record.date).toDateString()}{courseNameByCode[record.course] ? ` · ${record.course}` : ''}</Text>
+                    </View>
+                    <Text style={[styles.statusBadge, STATUS_STYLES[record.status] || null]}>
+                      {record.status}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ) : !loadingMine && mySummary ? (
+              <Text style={styles.bodyText}>No attendance records yet.</Text>
+            ) : null}
+          </Card>
+        ) : null}
+
       </ScrollView>
     </Screen>
   );
@@ -175,6 +478,50 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: TYPOGRAPHY.subtitle,
     fontWeight: '800',
+  },
+  bodyText: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.body,
+  },
+  noteText: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
+    fontStyle: 'italic',
+  },
+  summaryLine: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.subtitle,
+    fontWeight: '800',
+  },
+  recordList: {
+    gap: SPACING.sm,
+  },
+  recordRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+    paddingVertical: SPACING.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
+  },
+  recordText: {
+    flex: 1,
+    gap: 2,
+  },
+  recordTitle: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '700',
+  },
+  recordMeta: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
+  },
+  statusBadge: {
+    fontSize: TYPOGRAPHY.caption,
+    fontWeight: '800',
+    textTransform: 'uppercase',
   },
   studentList: {
     gap: SPACING.md,

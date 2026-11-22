@@ -34,7 +34,13 @@ export default function AppLayout() {
       }}
     >
       <Tabs.Screen name="dashboard" options={{ title: 'Dashboard' }} />
-      <Tabs.Screen name="students/index" options={{ title: 'Students' }} />
+      <Tabs.Screen
+        name="students/index"
+        options={{
+          title: 'Students',
+          href: user?.role === 'admin' || user?.role === 'faculty' ? undefined : null,
+        }}
+      />
       <Tabs.Screen name="attendance" options={{ title: 'Attendance' }} />
       <Tabs.Screen name="calendar" options={{ title: 'Calendar' }} />
       <Tabs.Screen name="results" options={{ title: 'Results' }} />

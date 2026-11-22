@@ -61,11 +61,26 @@ export default function ResultsScreen() {
       ]);
       setCourses(courseResult);
       const roster = studentResult.students || [];
-      setAllStudents(
+      const userPrefix = (user?.email || '').split('@')[0].toLowerCase();
+      const myStudents =
         user?.role === 'student'
-          ? roster.filter((student) => student.email === user.email)
-          : roster,
-      );
+          ? roster.filter(
+              (student) =>
+                student.email?.toLowerCase() === user?.email?.toLowerCase() ||
+                student.enrollmentNumber?.toLowerCase() === userPrefix ||
+                student.email?.toLowerCase().startsWith(userPrefix + '@'),
+            )
+          : roster;
+      setAllStudents(myStudents);
+
+      if (user?.role === 'student' && myStudents.length > 0) {
+        const studentId = myStudents[0]._id;
+        setTranscriptStudent(studentId);
+        resultService
+          .getTranscript(studentId)
+          .then((nextTranscript) => setTranscript(nextTranscript))
+          .catch(() => {});
+      }
     } catch {
       // Keep form usable even if lookup data fails.
     }
@@ -88,14 +103,30 @@ export default function ResultsScreen() {
       listEnrollments({ course: courseId, status: 'enrolled' }),
       resultService.listResults({ course: courseId }),
     ])
-      .then(([{ enrollments }, recordedResponse]) => {
+      .then(async ([{ enrollments }, recordedResponse]) => {
         if (cancelled) return;
         const students = (enrollments || [])
           .map((item) => item.student)
           .filter((student) => student && student._id);
-        const uniqueStudents = Array.from(
+        let uniqueStudents = Array.from(
           new Map(students.map((student) => [student._id, student])).values(),
         );
+
+        if (semester) {
+          uniqueStudents = uniqueStudents.filter(
+            (student) => Number(student.semester) === Number(semester),
+          );
+        }
+
+        if (uniqueStudents.length === 0 && semester) {
+          try {
+            const studentRes = await listStudents({ semester: Number(semester) });
+            uniqueStudents = studentRes.students || [];
+          } catch {
+            // Keep existing uniqueStudents
+          }
+        }
+
         const alreadyRecorded = ((recordedResponse && recordedResponse.results) || [])
           .map((result) => result.student && result.student._id)
           .filter(Boolean);
@@ -190,14 +221,29 @@ export default function ResultsScreen() {
   async function handleTranscript() {
     setError('');
 
-    if (!transcriptStudent) {
+    let targetStudentId = transcriptStudent;
+    if (!targetStudentId && user?.role === 'student') {
+      const userPrefix = (user?.email || '').split('@')[0].toLowerCase();
+      const own = allStudents.find(
+        (s) =>
+          s.email?.toLowerCase() === user?.email?.toLowerCase() ||
+          s.enrollmentNumber?.toLowerCase() === userPrefix ||
+          s.email?.toLowerCase().startsWith(userPrefix + '@'),
+      );
+      if (own) {
+        targetStudentId = own._id;
+        setTranscriptStudent(own._id);
+      }
+    }
+
+    if (!targetStudentId) {
       setError('Select a student to load their transcript.');
       setTranscript(null);
       return;
     }
 
     try {
-      const nextTranscript = await resultService.getTranscript(transcriptStudent);
+      const nextTranscript = await resultService.getTranscript(targetStudentId);
       setTranscript(nextTranscript);
     } catch (nextError) {
       setError(describeApiError(nextError));
@@ -369,19 +415,25 @@ export default function ResultsScreen() {
         </Card>
 
         <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Transcript</Text>
-          <SelectField
-            emptyMessage="No students yet."
-            label="Student"
-            onChange={setTranscriptStudent}
-            options={allStudents.map((student) => ({
-              value: student._id,
-              label: `${student.name} (${student.enrollmentNumber})`,
-            }))}
-            placeholder="Select a student"
-            value={transcriptStudent}
+          <Text style={styles.cardTitle}>{user?.role === 'student' ? 'My Transcript' : 'Transcript'}</Text>
+          {user?.role !== 'student' ? (
+            <SelectField
+              emptyMessage="No students yet."
+              label="Student"
+              onChange={setTranscriptStudent}
+              options={allStudents.map((student) => ({
+                value: student._id,
+                label: `${student.name} (${student.enrollmentNumber})`,
+              }))}
+              placeholder="Select a student"
+              value={transcriptStudent}
+            />
+          ) : null}
+          <Button
+            label={user?.role === 'student' ? 'Reload transcript' : 'Load transcript'}
+            onPress={handleTranscript}
+            variant="secondary"
           />
-          <Button label="Load transcript" onPress={handleTranscript} variant="secondary" />
 
           {transcript ? (
             <View style={styles.transcript}>

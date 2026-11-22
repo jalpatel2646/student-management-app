@@ -46,7 +46,14 @@ async function registerUser({ name, email, password }) {
 }
 
 async function loginUser({ email, password }) {
-  const user = await User.findOne({ email: normalizeEmail(email) }).select('+passwordHash');
+  const normalized = normalizeEmail(email);
+  const user = await User.findOne({
+    $or: [
+      { email: normalized },
+      { email: `${normalized}@gmail.com` },
+      { email: `${normalized}@example.com` },
+    ],
+  }).select('+passwordHash');
   const passwordHash = user?.passwordHash || DUMMY_PASSWORD_HASH;
   const passwordMatches = await bcrypt.compare(password, passwordHash);
 

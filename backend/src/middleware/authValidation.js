@@ -22,7 +22,7 @@ const emailRules = body('email')
 const registrationPasswordRules = body('password')
   .exists({ checkFalsy: true }).withMessage('Password is required').bail()
   .isString().withMessage('Password must be a string').bail()
-  .isLength({ min: 8 }).withMessage('Password must be at least 8 characters').bail()
+  .isLength({ min: 6 }).withMessage('Password must be at least 6 characters').bail()
   .custom(withinBcryptLimit).withMessage('Password cannot exceed 72 bytes');
 
 const loginPasswordRules = body('password')
@@ -48,7 +48,7 @@ const updateProfileValidation = [
 
 const changePasswordValidation = [
   body('currentPassword').exists({ checkFalsy: true }).withMessage('Current password is required').bail().isString().withMessage('Current password must be a string').bail(),
-  body('newPassword').exists({ checkFalsy: true }).withMessage('New password is required').bail().isString().withMessage('New password must be a string').bail().isLength({ min: 8 }).withMessage('New password must be at least 8 characters').bail().custom(withinBcryptLimit).withMessage('New password cannot exceed 72 bytes'),
+  body('newPassword').exists({ checkFalsy: true }).withMessage('New password is required').bail().isString().withMessage('New password must be a string').bail().isLength({ min: 6 }).withMessage('New password must be at least 6 characters').bail().custom(withinBcryptLimit).withMessage('New password cannot exceed 72 bytes'),
 ];
 
 module.exports = {

@@ -47,8 +47,8 @@ export default function RegisterScreen() {
       nextErrors.email = 'Enter a valid email address.';
     }
 
-    if (values.password.length < 8) {
-      nextErrors.password = 'Password must be at least 8 characters.';
+    if (values.password.length < 6) {
+      nextErrors.password = 'Password must be at least 6 characters.';
     }
 
     if (values.confirmPassword !== values.password) {
@@ -135,7 +135,7 @@ export default function RegisterScreen() {
           autoComplete="new-password"
           editable={!submitting}
           error={errors.password}
-          hint="Use at least 8 characters."
+          hint="Use at least 6 characters."
           label="Password"
           onChangeText={(value) => setField('password', value)}
           onSubmitEditing={() => confirmRef.current?.focus()}

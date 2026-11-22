@@ -57,6 +57,14 @@ const studentSchema = new Schema(
         message: 'Semester must be a whole number',
       },
     },
+    transport: {
+      type: String,
+      enum: {
+        values: ['bus', 'none'],
+        message: 'Transport must be either bus or none',
+      },
+      default: 'none',
+    },
   },
   {
     timestamps: true,

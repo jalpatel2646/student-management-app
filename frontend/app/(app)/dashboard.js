@@ -31,6 +31,7 @@ import { listCourses } from '../../services/courseService';
 import { getDashboardStats } from '../../services/dashboardService';
 import { listEnrollments } from '../../services/enrollmentService';
 import { getTranscript } from '../../services/resultService';
+import DonutChart from '../../components/DonutChart';
 import { listStudents } from '../../services/studentService';
 
 function getInitials(name) {
@@ -111,8 +112,17 @@ export default function DashboardScreen() {
       ];
 
       if (user?.role === 'student') {
+        const userPrefix = (user?.email || '').split('@')[0].toLowerCase();
         tasks.push(
-          listStudents({}).then((result) => result.students.find((item) => item.email === user.email) || null),
+          listStudents({}).then((result) => {
+            const list = result?.students || [];
+            return (
+              list.find((item) => item.email?.toLowerCase() === user?.email?.toLowerCase()) ||
+              list.find((item) => item.enrollmentNumber?.toLowerCase() === userPrefix) ||
+              list.find((item) => item.email?.toLowerCase().startsWith(userPrefix + '@')) ||
+              null
+            );
+          }),
         );
       } else if (user?.role === 'faculty') {
         tasks.push(listCourses());
@@ -189,7 +199,6 @@ export default function DashboardScreen() {
   const attendanceTotal = studentAttendance?.total || 0;
   const attendancePresent = studentAttendance?.present || 0;
   const attendanceRate = attendanceTotal > 0 ? Math.round((attendancePresent / attendanceTotal) * 100) : 0;
-  const attendanceColor = attendanceRate >= 75 ? COLORS.success : attendanceRate >= 60 ? COLORS.warning : COLORS.danger;
   const resultsByCourse = new Map(
     (studentTranscript?.results || []).map((result) => [result.course?._id, result]),
   );
@@ -282,33 +291,35 @@ export default function DashboardScreen() {
                 <Text style={styles.cardTitle}>Semester {studentRecord.semester || 3} Attendance</Text>
                 <Text style={styles.bodyText}>Overall attendance performance</Text>
               </View>
-              <Text style={[styles.attendancePercent, { color: attendanceColor }]}>{attendanceRate}%</Text>
             </View>
 
-            <View style={styles.progressTrack}>
-              <View style={[styles.progressFill, { backgroundColor: attendanceColor, width: `${attendanceRate}%` }]} />
-            </View>
-
-            <View style={styles.attendanceStats}>
-              <Text style={styles.bodyText}>Present: {attendancePresent} / {attendanceTotal} sessions</Text>
-              <Text style={styles.bodyText}>Absent: {studentAttendance?.absent || 0} · Late: {studentAttendance?.late || 0}</Text>
-            </View>
-
-            {studentAttendanceTrend.length > 0 ? (
-              <View style={styles.trendChart}>
-                {studentAttendanceTrend.map((item) => (
-                  <View key={item.key} style={styles.trendColumn}>
-                    <Text style={styles.trendValue}>{item.rate}%</Text>
-                    <View style={styles.trendTrack}>
-                      <View style={[styles.trendFill, { height: `${item.rate}%` }]} />
-                    </View>
-                    <Text style={styles.trendLabel}>{item.label}</Text>
+            <View style={styles.donutRow}>
+              <DonutChart
+                centerLabel="attendance"
+                centerValue={`${attendanceRate}%`}
+                data={[
+                  { label: 'Present', value: attendancePresent, color: COLORS.success },
+                  { label: 'Absent', value: studentAttendance?.absent || 0, color: COLORS.danger },
+                  { label: 'Late', value: studentAttendance?.late || 0, color: COLORS.warning },
+                ]}
+                size={150}
+                thickness={18}
+              />
+              <View style={styles.legend}>
+                {[
+                  { label: 'Present', value: attendancePresent, color: COLORS.success },
+                  { label: 'Absent', value: studentAttendance?.absent || 0, color: COLORS.danger },
+                  { label: 'Late', value: studentAttendance?.late || 0, color: COLORS.warning },
+                ].map((item) => (
+                  <View key={item.label} style={styles.legendRow}>
+                    <View style={[styles.legendDot, { backgroundColor: item.color }]} />
+                    <Text style={styles.legendLabel}>{item.label}</Text>
+                    <Text style={styles.legendValue}>{item.value}</Text>
                   </View>
                 ))}
+                <Text style={styles.legendTotal}>{attendanceTotal} sessions total</Text>
               </View>
-            ) : (
-              <Text style={styles.bodyText}>Attendance trend will appear after records are available.</Text>
-            )}
+            </View>
 
             <Button label="View Full Attendance" onPress={() => router.push('/attendance')} variant="secondary" />
           </Card>
@@ -553,22 +564,42 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
     flexWrap: 'wrap',
   },
-  attendancePercent: {
-    fontSize: TYPOGRAPHY.heading,
-    fontWeight: '900',
+  donutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.lg,
+    flexWrap: 'wrap',
   },
-  progressTrack: {
+  legend: {
+    flex: 1,
+    minWidth: 150,
+    gap: SPACING.sm,
+  },
+  legendRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  legendDot: {
+    width: 12,
     height: 12,
-    borderRadius: RADII.full,
-    backgroundColor: COLORS.surfaceMuted,
-    overflow: 'hidden',
+    borderRadius: 6,
   },
-  progressFill: {
-    height: '100%',
-    borderRadius: RADII.full,
+  legendLabel: {
+    flex: 1,
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '600',
   },
-  attendanceStats: {
-    gap: SPACING.xs,
+  legendValue: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '800',
+  },
+  legendTotal: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
+    marginTop: SPACING.xs,
   },
   trendChart: {
     flexDirection: 'row',

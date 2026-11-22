@@ -63,4 +63,24 @@ async function deleteEnrollment(req, res, next) {
   }
 }
 
-module.exports = { createEnrollment, listEnrollments, updateEnrollment, deleteEnrollment };
+async function syncEnrollments(req, res, next) {
+  try {
+    const summary = await enrollmentService.syncAllStudentsEnrollments(req.user?._id);
+    res.status(200).json({
+      success: true,
+      message: 'Students successfully enrolled semester-wise',
+      data: summary,
+      meta: {},
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  createEnrollment,
+  listEnrollments,
+  updateEnrollment,
+  deleteEnrollment,
+  syncEnrollments,
+};

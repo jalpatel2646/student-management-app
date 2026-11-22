@@ -14,6 +14,8 @@ const router = express.Router();
 
 router.use(authenticate);
 
+router.post('/sync', authorize('admin'), enrollmentController.syncEnrollments);
+
 router
   .route('/')
   .post(authorize('admin'), createEnrollmentValidation, validate, enrollmentController.createEnrollment)

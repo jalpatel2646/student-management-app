@@ -1,6 +1,7 @@
 const Result = require('../models/Result');
 const Student = require('../models/Student');
 const Course = require('../models/Course');
+const Enrollment = require('../models/Enrollment');
 const HttpError = require('../utils/HttpError');
 const { calculateGrade } = require('../models/Result');
 
@@ -17,8 +18,30 @@ async function assertCourseExists(id) {
 }
 
 async function recordResult({ student, course, marks, remarks, recordedBy }) {
-  await assertStudentExists(student);
-  await assertCourseExists(course);
+  const studentDoc = await assertStudentExists(student);
+  const courseDoc = await assertCourseExists(course);
+
+  if (Number(studentDoc.semester) !== Number(courseDoc.semester)) {
+    throw new HttpError(
+      400,
+      `Cannot record result: Student belongs to semester ${studentDoc.semester}, but subject is in semester ${courseDoc.semester}`,
+    );
+  }
+
+  // Ensure enrollment exists
+  await Enrollment.findOneAndUpdate(
+    { student, course },
+    {
+      $setOnInsert: {
+        student,
+        course,
+        faculty: courseDoc.faculty || null,
+        status: 'enrolled',
+        enrolledBy: recordedBy,
+      },
+    },
+    { upsert: true, setDefaultsOnInsert: true },
+  );
 
   const grade = calculateGrade(marks);
 
@@ -32,7 +55,7 @@ async function recordResult({ student, course, marks, remarks, recordedBy }) {
         recordedBy,
       },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
 
   return result.populate(['student', 'course', 'recordedBy']);
@@ -42,7 +65,16 @@ async function listResults(filters = {}, currentUser = null) {
   const filter = {};
 
   if (currentUser?.role === 'student') {
-    const ownStudents = await Student.find({ email: currentUser.email }).select('_id');
+    const email = String(currentUser.email || '').toLowerCase();
+    const prefix = email.split('@')[0];
+    const ownStudents = await Student.find({
+      $or: [
+        { email },
+        { email: `${prefix}@gmail.com` },
+        { email: `${prefix}@example.com` },
+        { enrollmentNumber: prefix.toUpperCase() },
+      ],
+    }).select('_id');
     const ownStudentIds = ownStudents.map((item) => item._id);
     if (ownStudentIds.length === 0) return [];
     filter.student = ownStudentIds.length === 1 ? ownStudentIds[0] : { $in: ownStudentIds };
@@ -61,8 +93,18 @@ async function listResults(filters = {}, currentUser = null) {
 async function getTranscript(studentId, currentUser = null) {
   const student = await assertStudentExists(studentId);
 
-  if (currentUser?.role === 'student' && student.email !== currentUser.email) {
-    throw new HttpError(403, 'You do not have permission to view this transcript');
+  if (currentUser?.role === 'student') {
+    const email = String(currentUser.email || '').toLowerCase();
+    const prefix = email.split('@')[0];
+    const isOwner =
+      student.email === email ||
+      student.email === `${prefix}@gmail.com` ||
+      student.email === `${prefix}@example.com` ||
+      student.enrollmentNumber?.toLowerCase() === prefix;
+
+    if (!isOwner) {
+      throw new HttpError(403, 'You do not have permission to view this transcript');
+    }
   }
 
   const results = await Result.find({ student: studentId })
