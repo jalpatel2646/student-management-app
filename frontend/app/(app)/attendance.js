@@ -10,7 +10,7 @@ import Button from '../../components/Button';
 import Card from '../../components/Card';
 import FormField from '../../components/FormField';
 import Screen from '../../components/Screen';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import { COLORS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
@@ -18,7 +18,7 @@ import { listStudents } from '../../services/studentService';
 import { listCourses } from '../../services/courseService';
 import { listEnrollments } from '../../services/enrollmentService';
 import SelectField from '../../components/SelectField';
-import { listAttendance, markAttendance, getAttendanceSummary } from '../../services/attendanceService';
+import { listAttendance, markAttendance } from '../../services/attendanceService';
 
 const STATUSES = ['present', 'absent', 'late'];
 
@@ -58,7 +58,6 @@ export default function AttendanceScreen() {
   const [markError, setMarkError] = useState('');
 
   const [myAttendance, setMyAttendance] = useState([]);
-  const [mySummary, setMySummary] = useState(null);
   const [loadingMine, setLoadingMine] = useState(false);
   const [myError, setMyError] = useState('');
 
@@ -93,30 +92,37 @@ export default function AttendanceScreen() {
   useEffect(() => {
     if (isAdminOrFaculty) return undefined;
 
+    // Calculate today's date in local timezone (YYYY-MM-DD)
+    // This ensures the date matches what faculty used when marking attendance
+    const today = new Date();
+    const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
     let cancelled = false;
     setLoadingMine(true);
     setMyError('');
 
-    listStudents({})
+    // Fetch only today's attendance for the logged-in student.
+    // The backend filters attendance records by the authenticated user's email
+    // (student role) and by the date query parameter, so no client-side student
+    // lookup is needed.
+    listAttendance({ date: todayStr })
       .then((result) => {
-        const ownRecord = (result.students || []).find((student) => student.email === user?.email);
-        if (!ownRecord) return { attendance: [], summary: null };
-        return Promise.all([
-          listAttendance({}),
-          getAttendanceSummary(ownRecord._id),
-        ]).then(([listResult, summary]) => ({
-          attendance: listResult.attendance || [],
-          summary,
-        }));
-      })
-      .then(({ attendance, summary }) => {
-        if (cancelled) return;
-        setMyAttendance(attendance);
-        setMySummary(summary);
+        if (!cancelled) {
+          const records = result.attendance || [];
+          // Client-side safety filter: ensure we only show records from today's date
+          // to handle any timezone edge cases between client and server.
+          const todayRecords = records.filter((record) => {
+            const recordDate = new Date(record.date);
+            const recordStr = `${recordDate.getFullYear()}-${String(recordDate.getMonth() + 1).padStart(2, '0')}-${String(recordDate.getDate()).padStart(2, '0')}`;
+            return recordStr === todayStr;
+          });
+          setMyAttendance(todayRecords);
+        }
       })
       .catch((error) => {
-        if (cancelled) return;
-        setMyError(describeApiError(error));
+        if (!cancelled) {
+          setMyError(describeApiError(error));
+        }
       })
       .finally(() => {
         if (!cancelled) setLoadingMine(false);
@@ -125,7 +131,6 @@ export default function AttendanceScreen() {
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAdminOrFaculty, user?.email]);
 
   const loadStudents = async () => {
@@ -443,45 +448,56 @@ export default function AttendanceScreen() {
 
         {!isAdminOrFaculty ? (
           <Card style={styles.card}>
-            <Text style={styles.cardTitle}>My attendance</Text>
+            <Text style={styles.cardTitle}>Today's Attendance</Text>
 
             {myError ? (
               <Banner message={myError} onDismiss={() => setMyError('')} variant="error" />
             ) : null}
 
             {loadingMine ? (
-              <Text style={styles.bodyText}>Loading your attendance...</Text>
-            ) : mySummary ? (
-              <>
-                <Text style={styles.summaryLine}>
-                  Overall: {mySummary.total > 0
-                    ? Math.round((mySummary.present / mySummary.total) * 100)
-                    : 0}% present
-                </Text>
-                <Text style={styles.bodyText}>Present: {mySummary.present} / {mySummary.total} sessions</Text>
-                <Text style={styles.bodyText}>Absent: {mySummary.absent} · Late: {mySummary.late}</Text>
-              </>
-            ) : (
-              <Text style={styles.bodyText}>No student record linked to your account yet.</Text>
-            )}
-
-            {myAttendance.length > 0 ? (
-              <View style={styles.recordList}>
-                {myAttendance.map((record) => (
-                  <View key={record._id} style={styles.recordRow}>
-                    <View style={styles.recordText}>
-                      <Text style={styles.recordTitle}>{courseNameByCode[record.course] || record.course || 'Course'}</Text>
-                      <Text style={styles.recordMeta}>{new Date(record.date).toDateString()}{courseNameByCode[record.course] ? ` · ${record.course}` : ''}</Text>
-                    </View>
-                    <Text style={[styles.statusBadge, STATUS_STYLES[record.status] || null]}>
-                      {record.status}
-                    </Text>
-                  </View>
-                ))}
+              <View style={styles.loadingContainer}>
+                <Text style={styles.bodyText}>Loading your attendance...</Text>
               </View>
-            ) : !loadingMine && mySummary ? (
-              <Text style={styles.bodyText}>No attendance records yet.</Text>
-            ) : null}
+            ) : myAttendance.length === 0 ? (
+              <View style={styles.emptyContainer}>
+                <Text style={styles.emptyText}>
+                  No attendance has been marked for you today.
+                </Text>
+              </View>
+            ) : (
+              <>
+                <Text style={styles.todayDate}>
+                  {new Date().toLocaleDateString('en-US', {
+                    weekday: 'short',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </Text>
+                <Text style={styles.todayCount}>
+                  {myAttendance.length} lecture{myAttendance.length !== 1 ? 's' : ''} marked today
+                </Text>
+                <View style={styles.todayList}>
+                  {myAttendance.map((record) => (
+                    <View key={record._id} style={styles.todayCard}>
+                      <View style={styles.todayInfo}>
+                        <Text style={styles.todaySubjectCode}>
+                          {courseNameByCode[record.course] || record.course || 'Course'}
+                        </Text>
+                        {record.markedBy ? (
+                          <Text style={styles.todayFaculty}>
+                            Marked by: {record.markedBy.name || 'Faculty'}
+                          </Text>
+                        ) : null}
+                      </View>
+                      <Text style={[styles.statusBadge, STATUS_STYLES[record.status]]}>
+                        {record.status.charAt(0).toUpperCase() + record.status.slice(1)}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </>
+            )}
           </Card>
         ) : null}
 
@@ -521,6 +537,16 @@ const styles = StyleSheet.create({
     color: COLORS.text,
     fontSize: TYPOGRAPHY.subtitle,
     fontWeight: '800',
+  },
+  groupSection: {
+    marginTop: SPACING.md,
+    paddingHorizontal: SPACING.sm,
+  },
+  groupTitle: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.subtitle,
+    fontWeight: '800',
+    marginBottom: SPACING.sm,
   },
   recordList: {
     gap: SPACING.sm,
@@ -570,5 +596,59 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: SPACING.sm,
+  },
+
+  /* Today's attendance styles */
+  loadingContainer: {
+    alignItems: 'center',
+    paddingVertical: SPACING.lg,
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    paddingVertical: SPACING.lg,
+  },
+  emptyText: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.body,
+    textAlign: 'center',
+  },
+  todayDate: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
+    textAlign: 'center',
+    marginBottom: SPACING.sm,
+  },
+  todayCount: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.subtitle,
+    fontWeight: '700',
+    textAlign: 'center',
+    marginBottom: SPACING.md,
+  },
+  todayList: {
+    gap: SPACING.sm,
+  },
+  todayCard: {
+    backgroundColor: COLORS.surface,
+    borderColor: COLORS.border,
+    borderWidth: 1,
+    borderRadius: RADII.md,
+    padding: SPACING.md,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    ...SHADOWS.card,
+  },
+  todayInfo: {
+    gap: SPACING.xxs,
+  },
+  todaySubjectCode: {
+    color: COLORS.text,
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '800',
+  },
+  todayFaculty: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
   },
 });
