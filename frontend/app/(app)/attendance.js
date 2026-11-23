@@ -277,6 +277,7 @@ export default function AttendanceScreen() {
       });
 
       showNotice('Attendance saved.');
+      await loadStudents();
     } catch (error) {
       setMarkError(describeApiError(error));
     } finally {
