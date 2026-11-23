@@ -152,8 +152,42 @@ export default function AttendanceScreen() {
         });
         let roster = result.students || [];
 
-        if (dayType === 'holiday') {
-          // Industry Readiness subjects are available to all students on holiday days
+        // Specific bus students who do not attend Industry Readiness 07 and 08 on holiday days
+        const IR_BUS_STUDENT_ENROLLMENTS = [
+          '108929', // DANGAR SHREYANSH DHARMESHBHAI
+          '108799', // KSHITIJ PANDEY
+          '108757', // RAJPUT DEVISINGH JAWANSINGH
+          '108725', // PATEL JAY AMITBHAI
+          '108695', // PRAJAPATI VINEET BHAVESHKUMAR
+          '108691', // PATEL DHARMIBAHEN MAHESHKUMAR
+          '108690', // SABASANA ARYAN NARENDRAKUMAR
+          '109046', // vishwa patel
+          '108539', // SUTHAR ANANDKUMAR VAJARAM
+          '108541', // DEVASI TRIKAM MANGILAL
+          '108545', // PARAKHIYA RUTVI SUNILBHAI
+          '108547', // SAKARIYA HET MAHESHBHAI
+          '108564', // PATEL MAHI AMITKUMAR
+          '108568', // TAJAPARA DHRUVABEN SANJAYKUMAR
+          '108615', // PATEL VISHWA JAYESHKUMAR
+          '108617', // PATEL ANSH HIRENBHAI
+          '108650', // SHAHU RAUNAK RAMKHELAVAN
+          '108649', // JANI MANAN BHAVESHBHAI
+          '108658', // PATEL PRIYANSH NAYANKUMAR
+          '108654', // BACHHAV PRITESH VIKRAM
+        ];
+
+        const isIR07Or08 =
+          hardcodedSubject.code === 'SU0307' || hardcodedSubject.code === 'SU0308';
+
+        if (dayType === 'holiday' && isIR07Or08) {
+          // On holiday days, exclude the listed bus students from IR-07 and IR-08 only
+          roster = roster.filter(
+            (student) => !IR_BUS_STUDENT_ENROLLMENTS.includes(student.enrollmentNumber),
+          );
+          setNote(
+            `Showing ${roster.length} non-bus students from semester ${semester || 'all'} for ${hardcodedSubject.name} (Holiday Day).`,
+          );
+        } else if (dayType === 'holiday') {
           setNote(
             `Showing ${roster.length} students from semester ${semester || 'all'} for ${hardcodedSubject.name} (Holiday Day).`,
           );
@@ -335,12 +369,6 @@ export default function AttendanceScreen() {
                         .filter((item) => Number(item.semester) === Number(semester))
                         .map((item) => ({
                           value: item._id,
-                          label: `${item.name} (${item.code})`,
-                        })),
-                      ...INDUSTRY_READINESS_SUBJECTS
-                        .filter((item) => Number(item.semester) === Number(semester))
-                        .map((item) => ({
-                          value: item.code,
                           label: `${item.name} (${item.code})`,
                         })),
                     ]
