@@ -395,22 +395,90 @@ export default function AttendanceScreen() {
                 value={semester}
               />
 
+              {/* Day Type Toggle (Working Day vs. Holiday Day) */}
+              <View style={styles.dayTypeContainer}>
+                <Text style={styles.dayTypeLabel}>Day Type</Text>
+                <View style={styles.dayTypePillsRow}>
+                  <Pressable
+                    onPress={() => {
+                      setDayType('working');
+                      setCourseId('');
+                      setCourse('');
+                      setStudents([]);
+                      setNote('');
+                    }}
+                    style={[
+                      styles.dayTypePill,
+                      dayType === 'working' && styles.dayTypePillActiveWorking,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.dayTypePillText,
+                        dayType === 'working' && styles.dayTypePillTextActive,
+                      ]}
+                    >
+                      💼 Working Day
+                    </Text>
+                  </Pressable>
+
+                  <Pressable
+                    onPress={() => {
+                      setDayType('holiday');
+                      setCourseId('');
+                      setCourse('');
+                      setStudents([]);
+                      setNote('');
+                    }}
+                    style={[
+                      styles.dayTypePill,
+                      dayType === 'holiday' && styles.dayTypePillActiveHoliday,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.dayTypePillText,
+                        dayType === 'holiday' && styles.dayTypePillTextActive,
+                      ]}
+                    >
+                      🎉 Holiday Day
+                    </Text>
+                  </Pressable>
+                </View>
+                {dayType === 'holiday' ? (
+                  <Text style={styles.dayTypeHint}>
+                    Holiday Mode: Industry Readiness subjects enabled. 20 bus students are automatically excluded from IR-07 & IR-08.
+                  </Text>
+                ) : null}
+              </View>
+
               <SelectField
                 disabled={!semester}
                 label="Subject"
                 onChange={(value) => {
                   setCourseId(value);
-                  const selected = courses.find((item) => item._id === value);
-                  setCourse(selected?.code || value);
+                  const selectedCourse = courses.find((item) => item._id === value);
+                  const selectedIR = INDUSTRY_READINESS_SUBJECTS.find((item) => item.code === value);
+                  setCourse(selectedCourse?.code || selectedIR?.code || value);
                   setStudents([]);
                   setNote('');
                 }}
-                options={courses
-                  .filter((item) => Number(item.semester) === Number(semester))
-                  .map((item) => ({
-                    value: item._id,
-                    label: `${item.name} (${item.code})`,
-                  }))}
+                options={[
+                  ...courses
+                    .filter((item) => Number(item.semester) === Number(semester))
+                    .map((item) => ({
+                      value: item._id,
+                      label: `${item.name} (${item.code})`,
+                    })),
+                  ...(dayType === 'holiday'
+                    ? INDUSTRY_READINESS_SUBJECTS
+                        .filter((item) => Number(item.semester) === Number(semester))
+                        .map((item) => ({
+                          value: item.code,
+                          label: `${item.name} (${item.code})`,
+                        }))
+                    : []),
+                ]}
                 placeholder="Select subject"
                 required
                 value={courseId}
@@ -953,5 +1021,52 @@ const styles = StyleSheet.create({
     color: COLORS.primaryDark,
     fontSize: 12,
     fontWeight: '600',
+  },
+  dayTypeContainer: {
+    gap: 6,
+    marginVertical: 4,
+  },
+  dayTypeLabel: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.text,
+  },
+  dayTypePillsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  dayTypePill: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: RADII.button,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dayTypePillActiveWorking: {
+    backgroundColor: '#E6F5EA',
+    borderColor: '#2D7D46',
+  },
+  dayTypePillActiveHoliday: {
+    backgroundColor: '#FEF6E4',
+    borderColor: '#B85D36',
+  },
+  dayTypePillText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.mutedText,
+  },
+  dayTypePillTextActive: {
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  dayTypeHint: {
+    fontSize: 11,
+    color: COLORS.primary,
+    fontStyle: 'italic',
+    marginTop: 2,
   },
 });
