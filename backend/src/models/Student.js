@@ -40,11 +40,6 @@ const studentSchema = new Schema(
       trim: true,
       match: [PHONE_PATTERN, 'Phone number must contain 7 to 15 digits with an optional leading +'],
     },
-    parentPhone: {
-      type: String,
-      trim: true,
-      match: [PHONE_PATTERN, 'Parent phone number must contain 7 to 15 digits with an optional leading +'],
-    },
     department: {
       type: String,
       required: [true, 'Department is required'],

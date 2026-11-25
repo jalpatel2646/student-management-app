@@ -21,7 +21,6 @@ async function markAttendance(req, res, next) {
       },
       meta: {
         count: saved.length,
-        absentAlertsSent: saved.absentAlertsSent || 0,
       },
     });
   } catch (error) {
