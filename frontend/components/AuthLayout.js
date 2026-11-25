@@ -6,29 +6,39 @@ import {
   Text,
   View,
 } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   COLORS,
+  FONTS,
   LAYOUT,
   RADII,
+  SHADOWS,
   SPACING,
   TYPOGRAPHY,
 } from '../constants/theme';
-import Card from './Card';
+
+function GraduationCapIcon({ size = 28, color = COLORS.primary }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+      <Path d="M6 12v5c3 3 9 3 12 0v-5" />
+    </Svg>
+  );
+}
 
 export default function AuthLayout({
-  title,
-  subtitle,
+  tag = 'SIGN IN',
+  mainTitle = 'Sign in',
+  accentTitle = 'your way',
+  subtitle = 'Email, Google, or campus ID — your choice.',
+  cardTitle = 'Classy Representative',
+  cardSubtitle = 'Welcome back',
   children,
   footer,
 }) {
   return (
     <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.safe}>
-      <View pointerEvents="none" style={styles.decorations}>
-        <View style={styles.circleLarge} />
-        <View style={styles.circleSmall} />
-      </View>
-
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
@@ -40,24 +50,50 @@ export default function AuthLayout({
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.column}>
-            <View accessibilityRole="header" style={styles.brandRow}>
-              <View style={styles.logo}>
-                <Text style={styles.logoText}>SMS</Text>
-              </View>
-              <View style={styles.brandText}>
-                <Text style={styles.eyebrow}>Student Management</Text>
-                <Text style={styles.brandName}>Campus workspace</Text>
-              </View>
+            {/* Top Eyebrow Tag */}
+            <View style={styles.eyebrowContainer}>
+              <View style={styles.eyebrowLine} />
+              <Text style={styles.eyebrowText}>{tag}</Text>
+              <View style={styles.eyebrowLine} />
             </View>
 
-            <View style={styles.headingBlock}>
-              <Text style={styles.title}>{title}</Text>
-              <Text style={styles.subtitle}>{subtitle}</Text>
+            {/* Editorial Header */}
+            <View style={styles.headerBlock}>
+              <Text style={styles.editorialHeadline}>
+                {mainTitle}{' '}
+                <Text style={styles.editorialAccent}>{accentTitle}</Text>
+              </Text>
+              <Text style={styles.editorialSubtitle}>{subtitle}</Text>
             </View>
 
-            <Card style={styles.card}>{children}</Card>
+            {/* White Rounded Card (Exact match of reference image 2) */}
+            <View style={styles.card}>
+              {/* Floating Graduation Cap Icon */}
+              <View style={styles.iconContainer}>
+                <View style={styles.iconBox}>
+                  <GraduationCapIcon color={COLORS.primary} size={26} />
+                </View>
+              </View>
 
-            {footer ? <View style={styles.footer}>{footer}</View> : null}
+              {/* Card Title & Subtitle */}
+              <Text style={styles.cardHeading}>{cardTitle}</Text>
+              <Text style={styles.cardSubheading}>{cardSubtitle}</Text>
+
+              {/* Form Content */}
+              <View style={styles.formContainer}>{children}</View>
+            </View>
+
+            {/* Footer */}
+            {footer ? (
+              <View style={styles.footerContainer}>{footer}</View>
+            ) : (
+              <View style={styles.defaultFooter}>
+                <Text style={styles.footerNote}>
+                  Designed & developed for <Text style={styles.footerAccent}>Campus Portal</Text>
+                </Text>
+                <Text style={styles.footerPrivacy}>Privacy Policy</Text>
+              </View>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -68,32 +104,10 @@ export default function AuthLayout({
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: COLORS.primaryDark,
+    backgroundColor: COLORS.background, // Warm cream #F8F5EE
   },
   flex: {
     flex: 1,
-  },
-  decorations: {
-    ...StyleSheet.absoluteFillObject,
-    overflow: 'hidden',
-  },
-  circleLarge: {
-    position: 'absolute',
-    width: 360,
-    height: 360,
-    borderRadius: 180,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    top: -160,
-    right: -110,
-  },
-  circleSmall: {
-    position: 'absolute',
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    bottom: -90,
-    left: -80,
   },
   scrollContent: {
     flexGrow: 1,
@@ -105,60 +119,111 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: LAYOUT.maxAuthWidth,
     alignSelf: 'center',
-    gap: SPACING.lg,
+    gap: SPACING.md,
   },
-  brandRow: {
+  eyebrowContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: SPACING.sm,
   },
-  logo: {
+  eyebrowLine: {
+    width: 24,
+    height: 1,
+    backgroundColor: COLORS.mutedText,
+  },
+  eyebrowText: {
+    color: COLORS.primary,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 2,
+    textTransform: 'uppercase',
+  },
+  headerBlock: {
+    alignItems: 'center',
+    gap: SPACING.xs,
+    marginBottom: SPACING.xs,
+  },
+  editorialHeadline: {
+    fontFamily: FONTS.serif,
+    fontSize: 34,
+    color: COLORS.text,
+    textAlign: 'center',
+    fontWeight: '400',
+    letterSpacing: -0.5,
+  },
+  editorialAccent: {
+    fontFamily: FONTS.serif,
+    fontStyle: 'italic',
+    color: COLORS.primary,
+    fontWeight: '400',
+  },
+  editorialSubtitle: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.body,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  card: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 24,
+    paddingHorizontal: SPACING.lg,
+    paddingTop: SPACING.lg,
+    paddingBottom: SPACING.xl,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    alignItems: 'center',
+    ...SHADOWS.card,
+  },
+  iconContainer: {
+    marginBottom: SPACING.sm,
+  },
+  iconBox: {
     width: 52,
     height: 52,
     borderRadius: RADII.md,
-    backgroundColor: COLORS.white,
+    backgroundColor: COLORS.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoText: {
-    color: COLORS.primaryDark,
-    fontSize: TYPOGRAPHY.body,
-    fontWeight: '900',
-    letterSpacing: 0.5,
+  cardHeading: {
+    fontFamily: FONTS.serif,
+    fontSize: 22,
+    color: COLORS.text,
+    textAlign: 'center',
+    fontWeight: '600',
+    marginBottom: 4,
   },
-  brandText: {
-    gap: 2,
+  cardSubheading: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.caption,
+    textAlign: 'center',
+    marginBottom: SPACING.md,
   },
-  eyebrow: {
-    color: 'rgba(255,255,255,0.72)',
-    fontSize: TYPOGRAPHY.small,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
+  formContainer: {
+    width: '100%',
+    gap: SPACING.md,
   },
-  brandName: {
-    color: COLORS.white,
-    fontSize: TYPOGRAPHY.subtitle,
-    fontWeight: '800',
-  },
-  headingBlock: {
-    gap: SPACING.xs,
-  },
-  title: {
-    color: COLORS.white,
-    fontSize: TYPOGRAPHY.title,
-    fontWeight: '900',
-  },
-  subtitle: {
-    color: 'rgba(255,255,255,0.78)',
-    fontSize: TYPOGRAPHY.body,
-    lineHeight: 23,
-  },
-  card: {
-    padding: SPACING.lg,
-    borderWidth: 0,
-  },
-  footer: {
+  footerContainer: {
     alignItems: 'center',
+    marginTop: SPACING.xs,
+  },
+  defaultFooter: {
+    alignItems: 'center',
+    gap: 4,
+    marginTop: SPACING.xs,
+  },
+  footerNote: {
+    color: COLORS.mutedText,
+    fontSize: 12,
+  },
+  footerAccent: {
+    color: COLORS.primary,
+    fontWeight: '600',
+  },
+  footerPrivacy: {
+    color: COLORS.mutedText,
+    fontSize: 11,
+    textDecorationLine: 'underline',
   },
 });

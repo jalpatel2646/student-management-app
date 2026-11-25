@@ -1,6 +1,6 @@
 # Student Management System
 
-A college-level Student Management System built with React Native (Expo) on the frontend and Node.js/Express with MongoDB Atlas on the backend. The repository has a working backend foundation, JWT authentication, student CRUD, student search and filtering, database-backed dashboard statistics, and an Expo Router client for authentication, dashboard statistics, and student management.
+A college-level Student Management System built with React Native (Expo) on the frontend and Node.js/Express with MongoDB Atlas on the backend. The application supports three user roles — Admin, Faculty, and Student — with role-based authorization, JWT authentication, full student CRUD, department/faculty/course/enrollment management, attendance tracking, results and transcripts, event calendar, leave management, and an Expo Router client with role-aware tabs and screens.
 
 ## Project Status
 
@@ -8,34 +8,37 @@ A college-level Student Management System built with React Native (Expo) on the 
 |---|---|
 | Repository structure (frontend/backend separated) | Implemented |
 | Root documentation and ignore rules | Implemented |
-| Backend package configuration, environment template, health and auth server | Implemented and verified |
-| Expo Router authentication and student management screens | Implemented; Metro bundle and Expo Doctor checks pass |
-| Frontend device interaction and live API session testing | Pending device/emulator and configured backend |
-| MongoDB Atlas connection via Mongoose | Implemented; live connection pending local credentials |
-| User and Student Mongoose models | Implemented and verified |
-| JWT registration, login, and current-user endpoint | Implemented and verified |
-| Student CRUD API | Implemented and verified |
-| Student search, department filtering, and semester filtering | Implemented and verified |
-| Dashboard statistics API | Implemented and verified |
-| Role-based authorization | Implemented for student management APIs and frontend actions |
-| Faculty, department, and course APIs | Planned |
-| Attendance and results features | Planned |
-| Role-specific mobile experiences | Planned |
-| Automated test suites | Backend model, auth, student CRUD, search/filter, dashboard, attendance, results, enrollment, and management API tests implemented; frontend UI tests planned |
+| Backend package configuration, environment template, health and auth server | Implemented |
+| Expo Router authentication and student management screens | Implemented |
+| MongoDB Atlas connection via Mongoose | Implemented |
+| User and Student Mongoose models | Implemented |
+| JWT registration, login, current-user, profile, and password change | Implemented |
+| Role-based authorization middleware | Implemented |
+| Student CRUD API | Implemented |
+| Student search, department filtering, and semester filtering | Implemented |
+| Dashboard statistics API (student + admin) | Implemented |
+| Department, faculty, and course APIs | Implemented |
+| Enrollment management API | Implemented |
+| Attendance tracking API | Implemented |
+| Results and transcripts API | Implemented |
+| Event management and calendar API | Implemented |
+| Leave management API | Implemented |
+| User management API (admin) | Implemented |
+| Frontend: Dashboard, Students, Attendance, Calendar, Results, Profile, Admin tabs | Implemented |
+| Frontend: nested student routes (new, details, edit) | Implemented |
+| Frontend: role-aware tab navigation and dashboard views | Implemented |
 | Android APK via Expo EAS Build | Planned |
+| Automated test suites | Not configured |
 
-Everything marked **Planned** must not be assumed to work. The backend has been installed and checked against its health, authentication, student CRUD, search/filter, and dashboard endpoints. Integration tests run against isolated local MongoDB test databases, which are dropped after each run. The live Atlas connection has not been tested because no local `backend/.env` exists, and no application records have been written to Atlas. Frontend dependencies are installed, and Android Metro export plus Expo Doctor checks pass. The app has not been interaction-tested on an emulator or physical device, and the frontend has not completed a live session against a running backend.
+The backend has been installed and wired against all implemented routes. Startup validates JWT configuration, connects to MongoDB, and only then listens. Frontend dependencies are installed, and Expo static/bundle checks (`expo-doctor`, `expo install --check`, Android Metro export) pass. The app has not been interaction-tested on an emulator or physical device, and the frontend has not completed a live session against a running backend. No automated test suite is configured.
 
 ## Planned Features
 
-- Role-based authorization for Admin, Faculty, and Student accounts. JWT registration and login are implemented, but student CRUD is currently restricted only to authenticated users.
-- Admin management of faculty, departments, courses, and enrollments. Implemented.
-- Faculty attendance marking and marks entry for assigned courses. Implemented.
-- Faculty and student-specific dashboards with profile, attendance, and results. Implemented role-aware dashboard sections.
-- Server-side validation and centralized error handling for all implemented APIs.
 - Android APK delivery through Expo EAS Build.
+- Automated backend and frontend test suites.
+- Pagination for list endpoints (currently returns all matches).
 
-Out of scope for the first release: fees, timetables, file uploads, notifications, and push messaging.
+Out of scope for the first release: fees, timetables, file uploads beyond base64 avatar, notifications, and push messaging.
 
 ## Technology Stack
 
@@ -43,16 +46,17 @@ Out of scope for the first release: fees, timetables, file uploads, notification
 |---|---|---|
 | Mobile | React Native | 0.88.1 |
 | Mobile | React | 19.3.0 |
-| Mobile | Expo SDK | ~58.0.22 |
-| Mobile | Expo Router | ~58.0.29 |
+| Mobile framework | Expo SDK | ~58.0.26 |
+| Mobile routing | Expo Router | ~58.0.32 |
 | Language | JavaScript (no TypeScript source) | - |
-| Backend | Node.js | >= 22.13 |
+| Backend | Node.js | >= 22.13.0 |
 | Backend | Express | ^5.3.0 |
 | Backend | Mongoose | ^9.11.4 |
 | Database | MongoDB Atlas | Cloud (only application database) |
 | Auth | jsonwebtoken, bcryptjs | ^9.0.3, ^3.0.3 |
-| Mobile auth storage | expo-secure-store | ~58.0.2 |
 | Validation | express-validator | ^7.3.2 |
+| Mobile auth storage | expo-secure-store | ~58.0.3 |
+| Mobile image picker | expo-image-picker | ~58.0.10 |
 | Build | Expo EAS Build | eas-cli 25.x |
 
 No SQL database, PostgreSQL, MySQL, or Prisma is used or permitted.
@@ -62,85 +66,149 @@ No SQL database, PostgreSQL, MySQL, or Prisma is used or permitted.
 ```
 student-management-app/
 ├── .gitignore
-├── README.md
 ├── AGENTS.md
+├── PRD.md
+├── README.md
 ├── frontend/
 │   ├── app/
-│   │   ├── _layout.js          root providers and navigation stack
-│   │   ├── index.js            authenticated/guest entry redirect
-│   │   ├── +not-found.js       404 route
+│   │   ├── _layout.js              root providers and navigation stack
+│   │   ├── index.js                authenticated/guest entry redirect
+│   │   ├── +not-found.js           404 route
 │   │   ├── (auth)/
-│   │   │   ├── _layout.js      guest-only auth stack
-│   │   │   ├── login.js        login screen
-│   │   │   └── register.js     registration screen
+│   │   │   ├── _layout.js          guest-only auth stack
+│   │   │   ├── login.js            login screen
+│   │   │   └── register.js         registration screen
 │   │   └── (app)/
-│   │       ├── _layout.js      protected app stack
-│   │       ├── dashboard.js    statistics dashboard
+│   │       ├── _layout.js          protected tab stack (role-aware)
+│   │       ├── dashboard.js        role-aware dashboard
+│   │       ├── attendance.js       attendance marking, history, summary
+│   │       ├── calendar.js         monthly calendar, events, leaves
+│   │       ├── results.js          record marks, results, transcript
+│   │       ├── profile.js          profile, avatar upload, password change, sign-out
+│   │       ├── admin.js            department/faculty/course/enrollment management
 │   │       └── students/
-│   │           ├── index.js    searchable and filterable student list
-│   │           ├── new.js      add-student form
+│   │           ├── index.js        searchable and filterable student list
+│   │           ├── new.js          add-student form
 │   │           └── [id]/
-│   │               ├── index.js student details and deletion
-│   │               └── edit.js  edit-student form
-│   ├── components/             shared forms, cards, states, and controls
+│   │               ├── index.js    student details and deletion
+│   │               └── edit.js     edit-student form
+│   ├── components/                 shared UI (Screen, Card, Button, FormField, etc.)
 │   ├── constants/
-│   │   └── theme.js            colors, spacing, typography, shadows
+│   │   ├── theme.js                colors, spacing, typography, shadows
+│   │   └── eventCategories.js      20 event categories, leave reasons, status colors
 │   ├── contexts/
-│   │   ├── AuthContext.js      secure session lifecycle and auth actions
-│   │   └── NoticeContext.js    global success and error notices
+│   │   ├── AuthContext.js          secure session lifecycle and auth actions
+│   │   └── NoticeContext.js        global success and error notices
 │   ├── hooks/
-│   │   └── useDebouncedValue.js deferred filter input updates
+│   │   └── useDebouncedValue.js    deferred filter input updates
 │   ├── services/
-│   │   ├── api.js              fetch wrapper, timeouts, token, and errors
-│   │   ├── apiConfig.js        development and environment API URL resolution
-│   │   ├── authService.js      registration, login, and current-user calls
-│   │   ├── dashboardService.js dashboard statistics calls
-│   │   ├── studentService.js   student CRUD, search, and filter calls
-│   │   └── tokenStorage.js     SecureStore token and user persistence
-│   ├── assets/                 app images and fonts
+│   │   ├── api.js                  fetch wrapper, timeouts, token, and errors
+│   │   ├── apiConfig.js            development and environment API URL resolution
+│   │   ├── authService.js          registration, login, current-user, profile, password
+│   │   ├── dashboardService.js     student dashboard statistics calls
+│   │   ├── adminDashboardService.js admin dashboard statistics calls
+│   │   ├── studentService.js       student CRUD, search, and filter calls
+│   │   ├── departmentService.js    department CRUD calls
+│   │   ├── facultyService.js       faculty CRUD calls
+│   │   ├── courseService.js        course CRUD calls
+│   │   ├── enrollmentService.js    enrollment CRUD calls
+│   │   ├── attendanceService.js    attendance marking and retrieval calls
+│   │   ├── resultService.js        results recording and transcript calls
+│   │   ├── eventService.js         event CRUD calls
+│   │   ├── leaveService.js         leave application and review calls
+│   │   ├── userService.js          user management calls
+│   │   └── tokenStorage.js         SecureStore token and user persistence
+│   ├── assets/                     app images and fonts
 │   ├── app.json
 │   ├── package.json
 │   └── .env.example
 └── backend/
     ├── src/
-    │   ├── app.js              Express app, health, auth, dashboard, and student route wiring
+    │   ├── app.js                  Express app, health check, and route wiring
     │   ├── config/
-    │   │   ├── database.js      reusable Mongoose connection module
-    │   │   └── env.js           environment loading and exports
+    │   │   ├── database.js         reusable Mongoose connection module
+    │   │   └── env.js              environment loading and exports
     │   ├── controllers/
-    │   │   ├── authController.js registration, login, and current-user responses
-    │   │   ├── dashboardController.js dashboard statistics responses
-    │   │   └── studentController.js student CRUD responses
+    │   │   ├── authController.js          registration, login, me, profile, password
+    │   │   ├── dashboardController.js     student dashboard statistics
+    │   │   ├── adminDashboardController.js admin dashboard statistics
+    │   │   ├── studentController.js       student CRUD
+    │   │   ├── departmentController.js    department CRUD
+    │   │   ├── facultyController.js       faculty CRUD
+    │   │   ├── courseController.js        course CRUD
+    │   │   ├── enrollmentController.js    enrollment CRUD
+    │   │   ├── attendanceController.js    attendance marking and retrieval
+    │   │   ├── resultController.js        results recording and transcript
+    │   │   ├── eventController.js         event CRUD
+    │   │   ├── leaveController.js         leave application and review
+    │   │   └── userController.js          user management
     │   ├── middleware/
-    │   │   ├── auth.js          Bearer token authentication
-    │   │   ├── authValidation.js registration and login validation rules
-    │   │   ├── errorHandler.js duplicate-key, validation, and HTTP error responses
-    │   │   ├── notFound.js     404 responses
+    │   │   ├── auth.js            Bearer token authentication
+    │   │   ├── authorize.js       role-based authorization (403 for unauthorized roles)
+    │   │   ├── authValidation.js  registration, login, profile, password validation
     │   │   ├── studentValidation.js student body, query, and ObjectId validation
-    │   │   └── validation.js   express-validator result handling
+    │   │   ├── departmentValidation.js department validation
+    │   │   ├── facultyValidation.js faculty validation
+    │   │   ├── courseValidation.js course validation
+    │   │   ├── enrollmentValidation.js enrollment validation
+    │   │   ├── attendanceValidation.js attendance validation
+    │   │   ├── resultValidation.js result validation
+    │   │   ├── eventValidation.js event validation
+    │   │   ├── leaveValidation.js leave validation
+    │   │   ├── userValidation.js user validation
+    │   │   ├── validation.js      express-validator result handling
+    │   │   ├── errorHandler.js    duplicate-key, validation, and HTTP error responses
+    │   │   └── notFound.js        404 responses
     │   ├── models/
-    │   │   ├── User.js         user schema (name, email, password hash, role)
-    │   │   └── Student.js      student schema (student profile and enrollment)
+    │   │   ├── User.js         user schema (name, email, password hash, role, avatar)
+    │   │   ├── Student.js      student schema (student profile and enrollment)
+    │   │   ├── Department.js   department schema (name, description)
+    │   │   ├── Faculty.js      faculty schema (name, email, department, designation, phone, user)
+    │   │   ├── Course.js       course schema (name, code, department, faculty, credits, semester)
+    │   │   ├── Enrollment.js   enrollment schema (student, course, status)
+    │   │   ├── Attendance.js   attendance schema (student, course, date, status, markedBy)
+    │   │   ├── Result.js       result schema (student, course, marks, totalMarks, grade, semester, examType, recordedBy)
+    │   │   ├── Event.js        event schema (title, description, category, dates, times, createdBy)
+    │   │   └── Leave.js        leave schema (student, reason, dates, note, status, reviewedBy)
     │   ├── routes/
-    │   │   ├── authRoutes.js   authentication route definitions
-    │   │   ├── dashboardRoutes.js dashboard statistics route definitions
-    │   │   └── studentRoutes.js student CRUD route definitions
+    │   │   ├── authRoutes.js           authentication route definitions
+    │   │   ├── dashboardRoutes.js      dashboard statistics route definitions
+    │   │   ├── adminDashboardRoutes.js admin dashboard route definitions
+    │   │   ├── studentRoutes.js        student CRUD route definitions
+    │   │   ├── departmentRoutes.js     department CRUD route definitions
+    │   │   ├── facultyRoutes.js        faculty CRUD route definitions
+    │   │   ├── courseRoutes.js         course CRUD route definitions
+    │   │   ├── enrollmentRoutes.js     enrollment CRUD route definitions
+    │   │   ├── attendanceRoutes.js     attendance route definitions
+    │   │   ├── resultRoutes.js         results route definitions
+    │   │   ├── eventRoutes.js          event CRUD route definitions
+    │   │   ├── leaveRoutes.js          leave route definitions
+    │   │   └── userRoutes.js           user management route definitions
     │   ├── services/
-    │   │   ├── authService.js  registration, login, hashing, and token issuance
-    │   │   ├── dashboardService.js MongoDB aggregation for dashboard statistics
-    │   │   └── studentService.js student CRUD, search, and filter database operations
+    │   │   ├── authService.js           registration, login, hashing, token issuance
+    │   │   ├── dashboardService.js      MongoDB aggregation for student dashboard statistics
+    │   │   ├── adminDashboardService.js admin dashboard statistics (user counts by role)
+    │   │   ├── studentService.js        student CRUD, search, and filter database operations
+    │   │   ├── departmentService.js     department database operations
+    │   │   ├── facultyService.js        faculty database operations
+    │   │   ├── courseService.js         course database operations
+    │   │   ├── enrollmentService.js     enrollment database operations
+    │   │   ├── attendanceService.js     attendance database operations
+    │   │   ├── resultService.js         results database operations
+    │   │   ├── eventService.js          event database operations
+    │   │   ├── leaveService.js          leave database operations
+    │   │   └── userService.js           user management database operations
+    │   ├── scripts/
+    │   │   └── createAdmin.js           seed an admin user
     │   └── utils/
-    │       ├── HttpError.js    HTTP-aware application errors
+    │       ├── HttpError.js     HTTP-aware application errors
     │       ├── studentFields.js student writable field list
-    │       └── token.js        JWT signing, verification, and config checks
-    ├── test/
-    │   ├── auth.test.js        authentication integration tests
-    │   ├── models.test.js      schema, validation, index, and error tests
-    │   ├── search-dashboard.test.js search, filter, and dashboard integration tests
-    │   └── students.test.js    student CRUD integration tests
-    ├── server.js               HTTP bootstrap (connects to MongoDB before listening)
+    │       └── token.js         JWT signing, verification, and config checks
+    ├── test/                          (reserved; no tests configured yet)
+    ├── server.js              HTTP bootstrap (connects to MongoDB before listening)
     ├── package.json
     ├── package-lock.json
+    ├── .env
     └── .env.example
 ```
 
@@ -234,7 +302,7 @@ If `EXPO_PUBLIC_API_URL` is omitted, the app derives the development host from t
 
 ## Running the Project
 
-Backend (health, authentication, student CRUD/search, and dashboard routes; requires `npm install` and a configured `backend/.env` first):
+Backend (all routes; requires `npm install` and a configured `backend/.env` first):
 
 ```powershell
 cd backend
@@ -243,13 +311,29 @@ npm run dev
 
 The server validates `JWT_SECRET`, connects to MongoDB Atlas, and only then starts listening. Startup aborts if the JWT configuration or database connection fails. Verify with `GET http://localhost:5000/api/v1/health`. An unversioned alias is also available at `GET http://localhost:5000/api/health`.
 
+Seed an initial admin user (optional, for role-based access):
+
+```powershell
+cd backend
+npm run create-admin
+```
+
+Frontend (requires `npm install`, a configured `frontend/.env`, and a running backend):
+
+```powershell
+cd frontend
+npm start
+```
+
+Or launch directly on Android with `npm run android`. Scan the development QR code with Expo Go SDK 58, or use an Android emulator.
+
 ## Authentication API
 
 Base path: `/api/v1/auth`. All responses use the standard success/error envelope.
 
 ### `POST /api/v1/auth/register`
 
-Public. Creates a user with the `student` role. Any client-supplied role is ignored.
+Private. Requires `Authorization: Bearer <token>` with the `admin` role. Creates a user with `name`, `email`, and `password`; any client-supplied role is ignored and defaults to `student`.
 
 ```json
 {
@@ -263,7 +347,7 @@ Public. Creates a user with the `student` role. Any client-supplied role is igno
 - `email`: valid address, normalized to lowercase, unique.
 - `password`: at least 6 characters and no more than 72 bytes.
 
-Returns `201` with `data.user` and `data.token`. Returns `400` for invalid input and `409` when the email is already registered. Passwords are stored only as bcrypt hashes.
+Returns `201` with `data.user` and `data.token`. Returns `400` for invalid input, `401` when unauthenticated, `403` when the caller is not an admin, and `409` when the email is already registered. Passwords are stored only as bcrypt hashes.
 
 ### `POST /api/v1/auth/login`
 
@@ -273,19 +357,35 @@ Public. Accepts `email` and `password`. Returns `200` with `data.user` and `data
 
 Private. Requires `Authorization: Bearer <token>` and returns the authenticated user in `data.user`. Returns `401` when the token is missing, malformed, expired, invalidly signed, or belongs to a deleted user.
 
+### `PATCH /api/v1/auth/profile`
+
+Private. Requires `Authorization: Bearer <token>`. Updates the authenticated user's name, email, and/or avatar (base64 data URI). Returns the updated user in `data.user`.
+
+### `PATCH /api/v1/auth/password`
+
+Private. Requires `Authorization: Bearer <token>`. Changes the authenticated user's password after verifying the current password. Returns `200` on success.
+
 JWTs are signed with HS256, include only the user ID subject, and expire according to `JWT_EXPIRES_IN`. Authorization data such as role is loaded from the database, never trusted from the request body or token.
+
+## Role-Based Authorization
+
+The `authorize(...roles)` middleware enforces role-based access on protected endpoints, returning `403` for unauthorized role access. Three roles are supported: `admin`, `faculty`, and `student`.
+
+- **Admin-only writes:** departments, faculty, courses, enrollments, events, user management, student create/update/delete, admin dashboard stats.
+- **Admin + Faculty writes:** mark attendance, record/delete results, apply/review leaves (leave review is admin only).
+- **All authenticated users:** read operations on students, departments, courses, attendance, results, events, leaves; profile and password management.
 
 ## Student API
 
-Base path: `/api/v1/students`. Every endpoint requires `Authorization: Bearer <token>`. Responses use the standard envelope. Role-based restrictions are not yet applied, so any authenticated user can call these endpoints until role authorization is implemented.
+Base path: `/api/v1/students`. Every endpoint requires `Authorization: Bearer <token>`. Responses use the standard envelope.
 
-| Method | Path | Description |
-|---|---|---|
-| `POST` | `/api/v1/students` | Create a student |
-| `GET` | `/api/v1/students` | Retrieve students, optionally filtered |
-| `GET` | `/api/v1/students/:id` | Retrieve one student |
-| `PATCH` | `/api/v1/students/:id` | Partially update a student |
-| `DELETE` | `/api/v1/students/:id` | Delete a student |
+| Method | Path | Description | Role restriction |
+|---|---|---|---|
+| `POST` | `/api/v1/students` | Create a student | Admin |
+| `GET` | `/api/v1/students` | Retrieve students, optionally filtered | All authenticated |
+| `GET` | `/api/v1/students/:id` | Retrieve one student | All authenticated |
+| `PATCH` | `/api/v1/students/:id` | Partially update a student | Admin |
+| `DELETE` | `/api/v1/students/:id` | Delete a student | Admin |
 
 ### Search and filters
 
@@ -334,76 +434,169 @@ Successful responses use `201` for creation and `200` for reads, updates, and de
 
 ### `GET /api/v1/dashboard/stats`
 
-Private. Requires `Authorization: Bearer <token>`. Calculates all values from student records in MongoDB; no statistics are hardcoded.
+Private. Requires `Authorization: Bearer <token>`. Calculates all values from student records in MongoDB; no statistics are hardcoded. Returns `totalStudents`, `totalDepartments`, `studentsByDepartment[]`, and `studentsBySemester[]`.
 
-```json
-{
-  "success": true,
-  "message": "Dashboard statistics retrieved",
-  "data": {
-    "stats": {
-      "totalStudents": 4,
-      "totalDepartments": 3,
-      "studentsByDepartment": [
-        { "department": "Computer Engineering", "count": 1 },
-        { "department": "Computer Science", "count": 2 },
-        { "department": "Mechanical Engineering", "count": 1 }
-      ],
-      "studentsBySemester": [
-        { "semester": 2, "count": 2 },
-        { "semester": 4, "count": 1 },
-        { "semester": 6, "count": 1 }
-      ]
-    }
-  },
-  "meta": {}
-}
-```
+The endpoint uses one MongoDB aggregation with `$facet` to compute totals in a single round trip. An empty students collection returns zero totals and empty breakdown arrays.
 
-The endpoint uses one MongoDB aggregation with `$facet` to compute totals in a single round trip. An empty students collection returns zero totals and empty breakdown arrays. Database failures flow through the centralized error handler and return `500`. Role-based restrictions are not yet applied, so any authenticated user can access the endpoint.
+### `GET /api/v1/admin/dashboard/stats`
 
-Frontend (requires `npm install`, a configured `frontend/.env`, and a running backend):
+Private. Requires `Authorization: Bearer <token>` with the `admin` role. Returns user counts by role (`totalUsers`, `usersByRole`).
 
-```powershell
-cd frontend
-npm start
-```
+## Department API
 
-Or launch directly on Android with `npm run android`. Scan the development QR code with Expo Go SDK 58, or use an Android emulator.
+Base path: `/api/v1/departments`. Full CRUD. Write operations (create, update, delete) require the `admin` role; read operations are available to all authenticated users.
 
-### Implemented Mobile Screens
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/departments` | List departments |
+| `POST` | `/api/v1/departments` | Create a department (admin) |
+| `GET` | `/api/v1/departments/:id` | Retrieve one department |
+| `PATCH` | `/api/v1/departments/:id` | Update a department (admin) |
+| `DELETE` | `/api/v1/departments/:id` | Delete a department (admin) |
 
-- Route guard redirects authenticated users to the dashboard and guests to login.
+Model fields: `name` (required, 2–100 chars), `description` (optional, max 500 chars).
+
+## Faculty API
+
+Base path: `/api/v1/faculty`. Full CRUD. Write operations require the `admin` role; read operations are available to all authenticated users.
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/faculty` | List faculty |
+| `POST` | `/api/v1/faculty` | Create a faculty member (admin) |
+| `GET` | `/api/v1/faculty/:id` | Retrieve one faculty member |
+| `PATCH` | `/api/v1/faculty/:id` | Update a faculty member (admin) |
+| `DELETE` | `/api/v1/faculty/:id` | Delete a faculty member (admin) |
+
+Model fields: `name`, `email`, `department` (ref), `designation`, `phone`, `user` (optional ref).
+
+## Course API
+
+Base path: `/api/v1/courses`. Full CRUD. Write operations require the `admin` role; read operations are available to all authenticated users.
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/courses` | List courses |
+| `POST` | `/api/v1/courses` | Create a course (admin) |
+| `GET` | `/api/v1/courses/:id` | Retrieve one course |
+| `PATCH` | `/api/v1/courses/:id` | Update a course (admin) |
+| `DELETE` | `/api/v1/courses/:id` | Delete a course (admin) |
+
+Model fields: `name`, `code` (unique), `department` (ref), `faculty` (optional ref), `credits`, `semester`.
+
+## Enrollment API
+
+Base path: `/api/v1/enrollments`. Write operations require the `admin` role; read operations are available to all authenticated users.
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/enrollments` | List enrollments (filterable by student/course) |
+| `POST` | `/api/v1/enrollments` | Create an enrollment (admin) |
+| `PATCH` | `/api/v1/enrollments/:id` | Update an enrollment (admin) |
+| `DELETE` | `/api/v1/enrollments/:id` | Delete an enrollment (admin) |
+
+Model fields: `student` (ref), `course` (ref), `status` (enum: enrolled, completed, dropped, withdrawn).
+
+## Attendance API
+
+Base path: `/api/v1/attendance`.
+
+| Method | Path | Description | Role restriction |
+|---|---|---|---|
+| `POST` | `/api/v1/attendance` | Mark attendance | Admin / Faculty |
+| `GET` | `/api/v1/attendance` | List attendance records (filterable by student, date, course) | All authenticated |
+| `GET` | `/api/v1/attendance/summary` | Per-student attendance summary | All authenticated |
+
+Model fields: `student` (ref), `course` (string), `date`, `status` (enum: present, absent, late), `markedBy` (ref).
+
+## Results API
+
+Base path: `/api/v1/results`.
+
+| Method | Path | Description | Role restriction |
+|---|---|---|---|
+| `POST` | `/api/v1/results` | Record a result | Admin / Faculty |
+| `GET` | `/api/v1/results` | List results (filterable by student, course, semester) | All authenticated |
+| `GET` | `/api/v1/results/transcript` | Student transcript with course-populated results | All authenticated |
+| `DELETE` | `/api/v1/results/:id` | Delete a result | Admin / Faculty |
+
+Model fields: `student` (ref), `course` (ref), `marks`, `totalMarks`, `grade`, `semester`, `examType`, `recordedBy` (ref).
+
+## Events API
+
+Base path: `/api/v1/events`. Write operations require the `admin` role; read operations are available to all authenticated users.
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/events` | List events (filterable by date range, category) |
+| `POST` | `/api/v1/events` | Create an event (admin) |
+| `GET` | `/api/v1/events/:id` | Retrieve one event |
+| `PATCH` | `/api/v1/events/:id` | Update an event (admin) |
+| `DELETE` | `/api/v1/events/:id` | Delete an event (admin) |
+
+Model fields: `title`, `description`, `category` (20 categories), `startDate`, `endDate`, `startTime`, `endTime` (HH:MM), `createdBy` (ref).
+
+## Leave API
+
+Base path: `/api/v1/leaves`.
+
+| Method | Path | Description | Role restriction |
+|---|---|---|---|
+| `GET` | `/api/v1/leaves` | List leaves (filterable by date range, status, student) | All authenticated |
+| `POST` | `/api/v1/leaves` | Apply for leave | All authenticated |
+| `PATCH` | `/api/v1/leaves/:id` | Review/approve/reject leave | Admin |
+
+Model fields: `student` (ref), `reason` (7 reason types), `startDate`, `endDate`, `note`, `status` (enum: pending, approved, rejected), `reviewedBy` (ref).
+
+## User API
+
+Base path: `/api/v1/users`. Admin only.
+
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/api/v1/users` | List all users |
+| `POST` | `/api/v1/users` | Create a user with an assigned role |
+
+## Frontend
+
+Implemented mobile screens:
+
+- Route guard redirects authenticated users to the dashboard and guests to login. Session is restored from SecureStore on launch.
 - Login and registration forms validate input, show API errors, and persist the returned JWT and basic user profile in SecureStore.
-- Dashboard loads totals and department/semester breakdowns from `GET /api/v1/dashboard/stats`, supports pull-to-refresh, and links to student actions.
+- Bottom tab bar with 7 tabs: Dashboard, Students, Attendance, Calendar, Results, Profile, Admin. The Students tab is shown to admin/faculty; the Admin tab is shown only to admins. Nested student routes (new, details, edit) are hidden from the tab bar but accessible via navigation.
+- Dashboard loads totals and department/semester breakdowns from `GET /api/v1/dashboard/stats`, supports pull-to-refresh, and links to student actions. Admin users see user counts by role from `GET /api/v1/admin/dashboard/stats`.
 - Student list calls the real search/filter API with debounced name or enrollment search, department search, and semester filtering.
 - Student details show the full profile and support confirmed deletion.
 - Add and edit screens share client validation and submit to the student CRUD API.
+- Attendance screen: mark attendance form (admin/faculty), attendance history with filters, summary display.
+- Calendar screen: monthly grid view with color-coded event dots, month navigation, selected-day detail panel showing events, leaves, attendance, and assignments sections. Admin can create/edit/delete events; students/faculty can apply for leave.
+- Results screen: record marks form (admin/faculty), result history list, transcript view.
+- Profile screen: view and edit name and email, avatar upload via device image picker (`expo-image-picker`) with base64 encoding and remove option, change password, sign-out button.
+- Admin screen: department, faculty, course, and enrollment management with create forms and delete buttons.
 - Loading, error, empty, and success states are provided across data screens. A global 401 response clears the session and returns the user to login.
-- Authentication is required for all app screens, but role-specific permissions and experiences are not implemented.
+- Authentication is required for all app screens.
+
+## Scripts
+
+Backend (`backend/package.json`):
+
+| Script | Purpose |
+|---|---|
+| `npm start` | Start the production server (`node server.js`) |
+| `npm run dev` | Start with nodemon for development |
+| `npm test` | Run the Node.js built-in test runner (no tests configured yet) |
+| `npm run create-admin` | Seed an initial admin user |
+
+Frontend (`frontend/package.json`):
+
+| Script | Purpose |
+|---|---|
+| `npm start` | Start the Expo development server |
+| `npm run android` | Start and open on Android |
 
 ## Testing
 
-Backend tests use the Node.js built-in test runner:
-
-```powershell
-cd backend
-npm test
-```
-
-The model test suite verifies schema fields, validation rules, unique index declarations, password-hash exclusion, and duplicate-key/validation error responses. It runs without a database connection.
-
-The authentication integration suite starts the Express app and tests registration, duplicate registration, invalid input, valid and invalid login, password hashing, token issuance, token signature/expiry checks, and the protected current-user endpoint.
-
-The student CRUD integration suite tests creation, listing, retrieval, updates, deletion, invalid ObjectIds, nonexistent records, invalid input, forbidden fields, duplicate enrollment numbers and emails, and unauthenticated or invalid-token requests on every route.
-
-The search and dashboard integration suite tests name and enrollment search, case-insensitive matching, regex escaping, department filtering, semester filtering, combined filters, empty results, invalid query parameters, dashboard totals and breakdowns from seeded database records, zeroed statistics for an empty collection, and authentication on the search and dashboard routes.
-
-All integration suites use isolated local MongoDB test databases at `mongodb://127.0.0.1:27017` with unique names and drop only those test databases afterward; local MongoDB must be running. They do not connect to Atlas. The current suite contains 28 tests: 7 model tests, 6 authentication tests, 8 student CRUD tests, and 7 search/dashboard tests.
-
-The live Atlas connection and actual Atlas index creation remain untested because no local `backend/.env` exists. Broader API integration tests will be added with future features.
-
-Frontend automated UI tests are not configured. The following static and bundle checks pass:
+No automated test suite is currently configured. The `backend/test/` directory is reserved for future test files. Frontend automated UI tests are not configured. The following static and bundle checks pass:
 
 ```powershell
 cd frontend
@@ -412,7 +605,7 @@ npx expo-doctor
 npx expo export --platform android
 ```
 
-`expo-doctor` passes all 20 checks, the dependency check reports no version issues, and Metro exports the Android bundle successfully. These checks do not replace interaction testing. Login, secure-session restoration, navigation, forms, deletion confirmation, loading/error rendering, and live API behavior still require an emulator or physical device connected to a configured backend.
+`expo-doctor` passes all checks, the dependency check reports no version issues, and Metro exports the Android bundle successfully. These checks do not replace interaction testing. Login, secure-session restoration, navigation, forms, deletion confirmation, loading/error rendering, role-based actions, and live API behavior still require an emulator or physical device connected to a configured backend.
 
 ## GitHub and Android Delivery Goals
 
@@ -427,4 +620,11 @@ npx expo export --platform android
 - Frontend and backend remain separate directories with separate dependencies.
 - The mobile app never connects to the database directly.
 - All private endpoints require a valid JWT.
+- Role-based authorization is enforced on protected endpoints.
 - All incoming data is validated on the server.
+- All API responses use one envelope: success `{ success, message, data, meta }` or error `{ success, message, errors }`.
+- API base path is `/api/v1`.
+- All errors flow through the centralized error handler.
+- Secrets live only in environment variables; only `.env.example` files are committed.
+- Business logic stays in `backend/src/services`; controllers stay thin.
+- Maintain MVC backend architecture.

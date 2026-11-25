@@ -14,7 +14,7 @@ import FormField from '../../components/FormField';
 import LoadingState from '../../components/LoadingState';
 import Screen from '../../components/Screen';
 import SelectField from '../../components/SelectField';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import { COLORS, FONTS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
@@ -257,7 +257,19 @@ export default function ResultsScreen() {
         {notice ? <Banner message={notice.message} onDismiss={clearNotice} variant={notice.type} /> : null}
         {error ? <Banner message={error} onDismiss={() => setError('')} variant="error" /> : null}
 
-        <Text style={styles.title}>Results</Text>
+        <View style={styles.heroSection}>
+          <View style={styles.eyebrowContainer}>
+            <View style={styles.eyebrowLine} />
+            <Text style={styles.eyebrowText}>ACADEMIC PERFORMANCE</Text>
+            <View style={styles.eyebrowLine} />
+          </View>
+          <Text style={styles.headline}>
+            Semester <Text style={styles.headlineAccent}>Results</Text>
+          </Text>
+          <Text style={styles.subheadline}>
+            Grades, marks, and official academic transcript
+          </Text>
+        </View>
 
         {canRecord ? (
           <Card style={styles.card}>
@@ -458,6 +470,46 @@ const styles = StyleSheet.create({
   content: {
     padding: SPACING.md,
     gap: SPACING.md,
+    paddingBottom: 88,
+  },
+  heroSection: {
+    alignItems: 'center',
+    gap: SPACING.xs,
+    paddingVertical: SPACING.xs,
+  },
+  eyebrowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: SPACING.sm,
+  },
+  eyebrowLine: {
+    width: 24,
+    height: 1,
+    backgroundColor: COLORS.mutedText,
+  },
+  eyebrowText: {
+    color: COLORS.primary,
+    fontSize: 11,
+    fontWeight: '800',
+    letterSpacing: 2,
+  },
+  headline: {
+    fontFamily: FONTS.serif,
+    fontSize: 32,
+    color: COLORS.text,
+    textAlign: 'center',
+    letterSpacing: -0.5,
+  },
+  headlineAccent: {
+    fontFamily: FONTS.serif,
+    fontStyle: 'italic',
+    color: COLORS.primary,
+  },
+  subheadline: {
+    color: COLORS.muted,
+    fontSize: TYPOGRAPHY.body,
+    textAlign: 'center',
   },
   title: {
     color: COLORS.text,

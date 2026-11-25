@@ -5,7 +5,7 @@ import AuthLayout from '../../components/AuthLayout';
 import Banner from '../../components/Banner';
 import Button from '../../components/Button';
 import FormField from '../../components/FormField';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { describeApiError } from '../../services/api';
 
@@ -80,16 +80,12 @@ export default function RegisterScreen() {
 
   return (
     <AuthLayout
-      footer={(
-        <View style={styles.footer}>
-          <Text style={styles.footerText}>Already have an account?</Text>
-          <Link href="/login" style={styles.footerLink}>
-            Sign in
-          </Link>
-        </View>
-      )}
-      subtitle="Create a student account to access the directory and campus statistics."
-      title="Create your account"
+      tag="CREATE ACCOUNT"
+      mainTitle="Join your"
+      accentTitle="campus"
+      subtitle="Create a student account to access records and results."
+      cardTitle="Classy Representative"
+      cardSubtitle="Create new account"
     >
       <View style={styles.form}>
         {formError ? (
@@ -105,7 +101,7 @@ export default function RegisterScreen() {
           maxLength={100}
           onChangeText={(value) => setField('name', value)}
           onSubmitEditing={() => emailRef.current?.focus()}
-          placeholder="Dharmi Patel"
+          placeholder="Aiden Brooks"
           required
           returnKeyType="next"
           textContentType="name"
@@ -155,7 +151,7 @@ export default function RegisterScreen() {
           label="Confirm password"
           onChangeText={(value) => setField('confirmPassword', value)}
           onSubmitEditing={handleSubmit}
-          placeholder="Re-enter your password"
+          placeholder="Re-enter password"
           ref={confirmRef}
           required
           returnKeyType="go"
@@ -170,6 +166,13 @@ export default function RegisterScreen() {
           onPress={handleSubmit}
           style={styles.submit}
         />
+
+        <View style={styles.signinRow}>
+          <Text style={styles.signinPrompt}>Already have an account? </Text>
+          <Link href="/login" style={styles.signinLink}>
+            Sign in
+          </Link>
+        </View>
       </View>
     </AuthLayout>
   );
@@ -180,22 +183,24 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   submit: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADII.button,
+    height: 48,
     marginTop: SPACING.xs,
   },
-  footer: {
+  signinRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SPACING.xs,
-    flexWrap: 'wrap',
+    marginTop: SPACING.xs,
   },
-  footerText: {
-    color: 'rgba(255,255,255,0.78)',
+  signinPrompt: {
+    color: COLORS.muted,
     fontSize: TYPOGRAPHY.caption,
   },
-  footerLink: {
-    color: COLORS.white,
+  signinLink: {
+    color: COLORS.primary,
     fontSize: TYPOGRAPHY.caption,
-    fontWeight: '800',
+    fontWeight: '700',
   },
 });

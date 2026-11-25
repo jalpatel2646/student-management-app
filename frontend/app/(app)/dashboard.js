@@ -18,6 +18,7 @@ import Screen from '../../components/Screen';
 import StatCard from '../../components/StatCard';
 import {
   COLORS,
+  FONTS,
   RADII,
   SPACING,
   TYPOGRAPHY,
@@ -443,6 +444,7 @@ export default function DashboardScreen() {
 const styles = StyleSheet.create({
   stack: {
     gap: SPACING.md,
+    paddingBottom: 88,
   },
   header: {
     flexDirection: 'row',
@@ -488,9 +490,10 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   heroName: {
+    fontFamily: FONTS.serif,
     color: COLORS.text,
-    fontSize: TYPOGRAPHY.heading,
-    fontWeight: '900',
+    fontSize: 26,
+    fontWeight: '700',
   },
   heroEmail: {
     color: COLORS.muted,
@@ -548,9 +551,10 @@ const styles = StyleSheet.create({
     gap: SPACING.md,
   },
   cardTitle: {
+    fontFamily: FONTS.serif,
     color: COLORS.text,
-    fontSize: TYPOGRAPHY.subtitle,
-    fontWeight: '800',
+    fontSize: 20,
+    fontWeight: '700',
   },
   bodyText: {
     color: COLORS.muted,

@@ -19,13 +19,14 @@ export default function Screen({
   refreshControl,
   contentContainerStyle,
   style,
+  edges = ['left', 'right', 'bottom'],
 }) {
   const { width } = useWindowDimensions();
   const horizontalPadding = width >= 720 ? SPACING.xl : 20;
 
   if (!scroll) {
     return (
-      <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.safe, style]}>
+      <SafeAreaView edges={edges} style={[styles.safe, style]}>
         <View style={[styles.frame, { paddingHorizontal: horizontalPadding }]}>
           <View style={[styles.column, styles.flex]}>{children}</View>
         </View>
@@ -34,7 +35,7 @@ export default function Screen({
   }
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={[styles.safe, style]}>
+    <SafeAreaView edges={edges} style={[styles.safe, style]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
