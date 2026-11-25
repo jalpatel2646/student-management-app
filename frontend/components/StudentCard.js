@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { COLORS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../constants/theme';
 
 function getInitials(name) {
   return String(name || '?')
@@ -32,11 +32,19 @@ export default function StudentCard({ student, onPress }) {
           </View>
         </View>
 
-        <Text style={styles.enrollment}>{student.enrollmentNumber}</Text>
-        <Text numberOfLines={1} style={styles.department}>{student.department}</Text>
+        <View style={styles.detailsRow}>
+          <View style={styles.rollBadge}>
+            <Text style={styles.rollText}>{student.enrollmentNumber}</Text>
+          </View>
+          <Text numberOfLines={1} style={styles.department}>
+            • {student.department}
+          </Text>
+        </View>
       </View>
 
-      <Text style={styles.chevron}>View</Text>
+      <View style={styles.actionPill}>
+        <Text style={styles.actionText}>View →</Text>
+      </View>
     </Pressable>
   );
 }
@@ -49,66 +57,87 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADII.lg,
+    borderRadius: 20,
     padding: SPACING.md,
     ...SHADOWS.card,
   },
   pressed: {
-    opacity: 0.84,
+    opacity: 0.88,
     transform: [{ scale: 0.995 }],
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: RADII.md,
+    width: 46,
+    height: 46,
+    borderRadius: 23,
     backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: '#E8C5B5',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     color: COLORS.primaryDark,
-    fontSize: TYPOGRAPHY.body,
-    fontWeight: '900',
+    fontSize: 16,
+    fontWeight: '800',
   },
   content: {
     flex: 1,
-    gap: 2,
+    gap: 4,
   },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.sm,
+    justifyContent: 'space-between',
+    gap: SPACING.xs,
   },
   name: {
     flex: 1,
     color: COLORS.text,
-    fontSize: TYPOGRAPHY.body,
-    fontWeight: '800',
+    fontSize: 15,
+    fontWeight: '700',
   },
   semesterBadge: {
     backgroundColor: COLORS.surfaceMuted,
     borderRadius: RADII.full,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: 3,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
   },
   semesterText: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.small,
+    color: COLORS.mutedText,
+    fontSize: 11,
     fontWeight: '700',
   },
-  enrollment: {
+  detailsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  rollBadge: {
+    backgroundColor: '#F7EDE7',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: RADII.xs,
+  },
+  rollText: {
     color: COLORS.primary,
-    fontSize: TYPOGRAPHY.caption,
+    fontSize: 12,
     fontWeight: '700',
-    letterSpacing: 0.3,
+    fontVariant: ['tabular-nums'],
   },
   department: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
+    color: COLORS.mutedText,
+    fontSize: 12,
+    flex: 1,
   },
-  chevron: {
+  actionPill: {
+    backgroundColor: COLORS.surfaceMuted,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: RADII.full,
+  },
+  actionText: {
+    fontSize: 12,
+    fontWeight: '700',
     color: COLORS.primary,
-    fontSize: TYPOGRAPHY.caption,
-    fontWeight: '800',
   },
 });

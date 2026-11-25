@@ -16,7 +16,7 @@ import Card from '../../components/Card';
 import FormField from '../../components/FormField';
 import LoadingState from '../../components/LoadingState';
 import Screen from '../../components/Screen';
-import { COLORS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import {
   EVENT_CATEGORIES,
   LEAVE_REASONS,
@@ -412,7 +412,20 @@ export default function CalendarScreen() {
         <Banner message={detailsError} onDismiss={() => setDetailsError('')} variant="error" />
       ) : null}
 
-      <Text style={styles.title}>Calendar</Text>
+      {/* Editorial Eyebrow & Headline */}
+      <View style={styles.heroSection}>
+        <View style={styles.eyebrowContainer}>
+          <View style={styles.eyebrowLine} />
+          <Text style={styles.eyebrowText}>ACADEMIC SCHEDULE</Text>
+          <View style={styles.eyebrowLine} />
+        </View>
+        <Text style={styles.headline}>
+          Academic <Text style={styles.headlineAccent}>Calendar</Text>
+        </Text>
+        <Text style={styles.subheadline}>
+          View term schedules, holidays, lecture attendance, and leave requests.
+        </Text>
+      </View>
 
       <View style={[styles.layout, isWide ? styles.layoutWide : null]}>
         <View style={styles.calendarColumn}>
@@ -874,12 +887,48 @@ export default function CalendarScreen() {
 
 const styles = StyleSheet.create({
   content: {
+    padding: SPACING.md,
+    paddingBottom: 110,
     gap: SPACING.md,
   },
-  title: {
+  heroSection: {
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
+  eyebrowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  eyebrowLine: {
+    width: 24,
+    height: 1,
+    backgroundColor: COLORS.mutedText,
+    opacity: 0.5,
+  },
+  eyebrowText: {
+    fontSize: 10,
+    letterSpacing: 2,
+    fontWeight: '700',
+    color: COLORS.mutedText,
+  },
+  headline: {
+    fontFamily: FONTS.serif,
+    fontSize: 28,
+    fontWeight: '400',
     color: COLORS.text,
-    fontSize: TYPOGRAPHY.heading,
-    fontWeight: '900',
+    textAlign: 'center',
+  },
+  headlineAccent: {
+    fontStyle: 'italic',
+    color: COLORS.primary,
+  },
+  subheadline: {
+    fontSize: 13,
+    color: COLORS.mutedText,
+    textAlign: 'center',
+    marginTop: 4,
   },
   layout: {
     gap: SPACING.md,

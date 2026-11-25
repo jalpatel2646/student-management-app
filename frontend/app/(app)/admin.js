@@ -14,7 +14,7 @@ import EmptyState from '../../components/EmptyState';
 import FormField from '../../components/FormField';
 import LoadingState from '../../components/LoadingState';
 import Screen from '../../components/Screen';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
 import { describeApiError } from '../../services/api';
@@ -365,8 +365,20 @@ export default function AdminManagementScreen() {
         {notice ? <Banner message={notice.message} onDismiss={clearNotice} variant={notice.type} /> : null}
         {error ? <Banner message={error} onDismiss={() => setError('')} variant="error" /> : null}
 
-        <Text style={styles.title}>Admin management</Text>
-        <Text style={styles.subtitle}>Manage departments, faculty, courses, enrollments, and user accounts.</Text>
+        {/* Editorial Eyebrow & Headline */}
+        <View style={styles.heroSection}>
+          <View style={styles.eyebrowContainer}>
+            <View style={styles.eyebrowLine} />
+            <Text style={styles.eyebrowText}>SYSTEM ADMINISTRATION</Text>
+            <View style={styles.eyebrowLine} />
+          </View>
+          <Text style={styles.headline}>
+            Control <Text style={styles.headlineAccent}>Console</Text>
+          </Text>
+          <Text style={styles.subheadline}>
+            Manage academic departments, faculty, courses, enrollments, and user roles.
+          </Text>
+        </View>
 
         <View style={styles.sectionRow}>
           {SECTIONS.map((section) => (
@@ -768,16 +780,47 @@ export default function AdminManagementScreen() {
 const styles = StyleSheet.create({
   content: {
     padding: SPACING.md,
+    paddingBottom: 110,
     gap: SPACING.md,
   },
-  title: {
-    color: COLORS.text,
-    fontSize: TYPOGRAPHY.heading,
-    fontWeight: '900',
+  heroSection: {
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
   },
-  subtitle: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.body,
+  eyebrowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  eyebrowLine: {
+    width: 24,
+    height: 1,
+    backgroundColor: COLORS.mutedText,
+    opacity: 0.5,
+  },
+  eyebrowText: {
+    fontSize: 10,
+    letterSpacing: 2,
+    fontWeight: '700',
+    color: COLORS.mutedText,
+  },
+  headline: {
+    fontFamily: FONTS.serif,
+    fontSize: 28,
+    fontWeight: '400',
+    color: COLORS.text,
+    textAlign: 'center',
+  },
+  headlineAccent: {
+    fontStyle: 'italic',
+    color: COLORS.primary,
+  },
+  subheadline: {
+    fontSize: 13,
+    color: COLORS.mutedText,
+    textAlign: 'center',
+    marginTop: 4,
   },
   card: {
     gap: SPACING.md,

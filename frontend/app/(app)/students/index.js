@@ -3,11 +3,14 @@ import { useCallback, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
+  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import Banner from '../../../components/Banner';
 import Button from '../../../components/Button';
 import EmptyState from '../../../components/EmptyState';
@@ -15,21 +18,28 @@ import ErrorState from '../../../components/ErrorState';
 import LoadingState from '../../../components/LoadingState';
 import Screen from '../../../components/Screen';
 import StudentCard from '../../../components/StudentCard';
-import StudentFilters from '../../../components/StudentFilters';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../../constants/theme';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../../constants/theme';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useNotice } from '../../../contexts/NoticeContext';
 import useDebouncedValue from '../../../hooks/useDebouncedValue';
 import { describeApiError } from '../../../services/api';
 import { listStudents } from '../../../services/studentService';
 
+function SearchIcon({ size = 16, color = COLORS.mutedText }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      <Path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+    </Svg>
+  );
+}
+
 export default function StudentsScreen() {
   const router = useRouter();
   const { user } = useAuth();
   const { notice, clearNotice } = useNotice();
   const isAdmin = user?.role === 'admin';
+
   const [search, setSearch] = useState('');
-  const [department, setDepartment] = useState('');
   const [semester, setSemester] = useState(null);
   const [students, setStudents] = useState([]);
   const [count, setCount] = useState(0);
@@ -39,9 +49,8 @@ export default function StudentsScreen() {
   const [error, setError] = useState('');
   const [loadVersion, setLoadVersion] = useState(0);
   const hasLoadedRef = useRef(false);
-  const debouncedSearch = useDebouncedValue(search.trim(), 350);
-  const debouncedDepartment = useDebouncedValue(department.trim(), 350);
-  const isFiltered = Boolean(search.trim() || department.trim() || semester !== null);
+  const debouncedSearch = useDebouncedValue(search.trim(), 300);
+  const isFiltered = Boolean(search.trim() || semester !== null);
 
   useFocusEffect(
     useCallback(() => {
@@ -57,14 +66,10 @@ export default function StudentsScreen() {
 
       listStudents({
         search: debouncedSearch,
-        department: debouncedDepartment,
         semester,
       })
         .then((result) => {
-          if (!isActive) {
-            return;
-          }
-
+          if (!isActive) return;
           hasLoadedRef.current = true;
           setStudents(result.students);
           setCount(result.count);
@@ -85,12 +90,11 @@ export default function StudentsScreen() {
       return () => {
         isActive = false;
       };
-    }, [debouncedSearch, debouncedDepartment, semester, loadVersion]),
+    }, [debouncedSearch, semester, loadVersion]),
   );
 
   function clearFilters() {
     setSearch('');
-    setDepartment('');
     setSemester(null);
   }
 
@@ -99,28 +103,38 @@ export default function StudentsScreen() {
     setLoadVersion((current) => current + 1);
   }
 
-  function handleRetry() {
-    setLoadVersion((current) => current + 1);
-  }
-
-  const countLabel = initialLoading
-    ? 'Loading students...'
-    : `${count} ${count === 1 ? 'student' : 'students'}`;
-
   const listHeader = (
     <View style={styles.headerContent}>
-      <View style={styles.titleRow}>
-        <View style={styles.titleText}>
-          <Text style={styles.title}>Student directory</Text>
-          <Text style={styles.subtitle}>{countLabel}</Text>
+      {/* Top Editorial Eyebrow & Headline */}
+      <View style={styles.heroSection}>
+        <View style={styles.eyebrowContainer}>
+          <View style={styles.eyebrowLine} />
+          <Text style={styles.eyebrowText}>ACADEMIC DIRECTORY</Text>
+          <View style={styles.eyebrowLine} />
+        </View>
+        <Text style={styles.headline}>
+          Student <Text style={styles.headlineAccent}>Directory</Text>
+        </Text>
+        <Text style={styles.subheadline}>
+          Explore enrolled students, enrollment records, and academic profiles.
+        </Text>
+      </View>
+
+      {/* Top Controls Row (Total pill & Add Student button) */}
+      <View style={styles.controlsRow}>
+        <View style={styles.countBadge}>
+          <Text style={styles.countBadgeText}>
+            • {count} {count === 1 ? 'STUDENT' : 'STUDENTS'} ENROLLED
+          </Text>
         </View>
 
         {isAdmin ? (
-          <Button
-            label="Add student"
+          <Pressable
             onPress={() => router.push('/students/new')}
-            style={styles.addButton}
-          />
+            style={({ pressed }) => [styles.addButton, pressed && { opacity: 0.85 }]}
+          >
+            <Text style={styles.addButtonText}>+ New Student</Text>
+          </Pressable>
         ) : null}
       </View>
 
@@ -132,15 +146,46 @@ export default function StudentsScreen() {
         />
       ) : null}
 
-      <StudentFilters
-        department={department}
-        onClear={clearFilters}
-        onDepartmentChange={setDepartment}
-        onSearchChange={setSearch}
-        onSemesterChange={setSemester}
-        search={search}
-        semester={semester}
-      />
+      {/* Warm Editorial Search Bar (Matches Reference Image 1) */}
+      <View style={styles.searchContainer}>
+        <SearchIcon size={16} color={COLORS.mutedText} />
+        <TextInput
+          placeholder="Search by name or enrollment number..."
+          placeholderTextColor={COLORS.mutedText}
+          style={styles.searchInput}
+          value={search}
+          onChangeText={setSearch}
+        />
+        {search ? (
+          <Pressable onPress={() => setSearch('')}>
+            <Text style={styles.clearSearchText}>✕</Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {/* Semester Filter Pills */}
+      <View style={styles.filterPillsRow}>
+        <Pressable
+          onPress={() => setSemester(null)}
+          style={[styles.filterPill, semester === null && styles.filterPillActive]}
+        >
+          <Text style={[styles.filterPillText, semester === null && styles.filterPillTextActive]}>
+            All Semesters
+          </Text>
+        </Pressable>
+
+        {[1, 2, 3, 4, 5, 6].map((sem) => (
+          <Pressable
+            key={sem}
+            onPress={() => setSemester(semester === sem ? null : sem)}
+            style={[styles.filterPill, semester === sem && styles.filterPillActive]}
+          >
+            <Text style={[styles.filterPillText, semester === sem && styles.filterPillTextActive]}>
+              Sem {sem}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
 
       {error && students.length > 0 ? (
         <Banner
@@ -153,28 +198,28 @@ export default function StudentsScreen() {
   );
 
   const emptyComponent = initialLoading ? (
-    <LoadingState message="Loading students..." />
+    <LoadingState message="Loading directory..." />
   ) : error ? (
     <ErrorState
       message={error}
-      onRetry={handleRetry}
+      onRetry={() => setLoadVersion((v) => v + 1)}
       title="Students unavailable"
     />
   ) : (
     <EmptyState
-      actionLabel={isFiltered ? 'Clear filters' : (isAdmin ? 'Add student' : undefined)}
+      actionLabel={isFiltered ? 'Clear search' : (isAdmin ? 'Add student' : undefined)}
       message={isFiltered
-        ? 'Try a different name, enrollment number, department, or semester.'
-        : 'Create the first student record to start building the directory.'}
+        ? 'No students matched your search criteria.'
+        : 'No students have been registered in this semester yet.'}
       onAction={isFiltered ? clearFilters : (isAdmin ? () => router.push('/students/new') : undefined)}
-      title={isFiltered ? 'No matching students' : 'No students yet'}
+      title={isFiltered ? 'No matches found' : 'No students found'}
     />
   );
 
   const listFooter = fetching && students.length > 0 ? (
     <View style={styles.updating}>
-      <ActivityIndicator color={COLORS.primary} />
-      <Text style={styles.updatingText}>Updating results...</Text>
+      <ActivityIndicator color={COLORS.primary} size="small" />
+      <Text style={styles.updatingText}>Searching directory...</Text>
     </View>
   ) : null;
 
@@ -212,49 +257,142 @@ export default function StudentsScreen() {
 
 const styles = StyleSheet.create({
   listContent: {
-    flexGrow: 1,
-    paddingTop: SPACING.md,
-    paddingBottom: SPACING.xxl,
+    padding: SPACING.lg,
+    paddingBottom: 110,
   },
   headerContent: {
     gap: SPACING.md,
     marginBottom: SPACING.md,
   },
-  titleRow: {
+  heroSection: {
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
+  eyebrowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  eyebrowLine: {
+    width: 24,
+    height: 1,
+    backgroundColor: COLORS.mutedText,
+    opacity: 0.5,
+  },
+  eyebrowText: {
+    fontSize: 10,
+    letterSpacing: 2,
+    fontWeight: '700',
+    color: COLORS.mutedText,
+  },
+  headline: {
+    fontFamily: FONTS.serif,
+    fontSize: 28,
+    fontWeight: '400',
+    color: COLORS.text,
+    textAlign: 'center',
+  },
+  headlineAccent: {
+    fontStyle: 'italic',
+    color: COLORS.primary,
+  },
+  subheadline: {
+    fontSize: 13,
+    color: COLORS.mutedText,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: SPACING.md,
+    gap: SPACING.sm,
   },
-  titleText: {
-    flex: 1,
-    gap: 2,
+  countBadge: {
+    backgroundColor: '#F7EDE7',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADII.full,
   },
-  title: {
-    color: COLORS.text,
-    fontSize: TYPOGRAPHY.heading,
-    fontWeight: '900',
-  },
-  subtitle: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
-    fontWeight: '600',
+  countBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.primaryDark,
+    letterSpacing: 0.5,
   },
   addButton: {
-    minWidth: 118,
+    backgroundColor: COLORS.primary,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: RADII.full,
+  },
+  addButtonText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  searchContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderRadius: RADII.full,
+    paddingHorizontal: 14,
+    height: 44,
+    gap: 8,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 14,
+    color: COLORS.text,
+    paddingVertical: 0,
+  },
+  clearSearchText: {
+    fontSize: 13,
+    color: COLORS.mutedText,
+    paddingHorizontal: 4,
+  },
+  filterPillsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  filterPill: {
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADII.full,
+  },
+  filterPillActive: {
+    backgroundColor: COLORS.primary,
+    borderColor: COLORS.primary,
+  },
+  filterPillText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  filterPillTextActive: {
+    color: '#FFFFFF',
+    fontWeight: '700',
   },
   separator: {
-    height: SPACING.sm,
+    height: 10,
   },
   updating: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: SPACING.sm,
-    paddingVertical: SPACING.lg,
+    paddingVertical: SPACING.md,
   },
   updatingText: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
+    color: COLORS.mutedText,
+    fontSize: 12,
   },
 });

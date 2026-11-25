@@ -1,17 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import Banner from '../../components/Banner';
 import Button from '../../components/Button';
-import Card from '../../components/Card';
 import FormField from '../../components/FormField';
 import Screen from '../../components/Screen';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
-import { describeApiError } from '../../services/api';
-import { apiRequest } from '../../services/api';
+import { describeApiError, apiRequest } from '../../services/api';
 import { updateProfile } from '../../services/authService';
 
 function getInitials(name) {
@@ -49,7 +47,6 @@ export default function ProfileScreen() {
         avatar,
       });
       await updateUser(updatedUser);
-
       showNotice('Profile updated successfully.');
     } catch (error) {
       setProfileError(describeApiError(error));
@@ -107,17 +104,45 @@ export default function ProfileScreen() {
 
   return (
     <Screen scroll={false}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {notice ? (
           <Banner message={notice.message} onDismiss={clearNotice} variant={notice.type} />
         ) : null}
 
-        <Text style={styles.title}>Profile</Text>
+        {/* Editorial Eyebrow & Headline */}
+        <View style={styles.heroSection}>
+          <View style={styles.eyebrowContainer}>
+            <View style={styles.eyebrowLine} />
+            <Text style={styles.eyebrowText}>ACCOUNT & PREFERENCES</Text>
+            <View style={styles.eyebrowLine} />
+          </View>
+          <Text style={styles.headline}>
+            Personal <Text style={styles.headlineAccent}>Profile</Text>
+          </Text>
+          <Text style={styles.subheadline}>
+            Manage your personal credentials, identity, and security settings.
+          </Text>
+        </View>
 
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>Account details</Text>
-          {profileError ? <Banner message={profileError} onDismiss={() => setProfileError('')} variant="error" /> : null}
+        {/* Profile Card */}
+        <View style={styles.editorialCard}>
+          <View style={styles.cardHeaderRow}>
+            <Text style={styles.cardTitle}>Identity & Details</Text>
+            <View style={styles.roleChip}>
+              <Text style={styles.roleChipText}>
+                • {user?.role?.toUpperCase() || 'USER'}
+              </Text>
+            </View>
+          </View>
 
+          {profileError ? (
+            <Banner message={profileError} onDismiss={() => setProfileError('')} variant="error" />
+          ) : null}
+
+          {/* Avatar Section */}
           <View style={styles.avatarRow}>
             {avatar ? (
               <Image source={{ uri: avatar }} style={styles.avatarImage} />
@@ -130,54 +155,194 @@ export default function ProfileScreen() {
             )}
 
             <View style={styles.avatarActions}>
-              <Button label="Choose photo" onPress={handlePickAvatar} variant="secondary" />
+              <Pressable
+                onPress={handlePickAvatar}
+                style={({ pressed }) => [styles.avatarButton, pressed && { opacity: 0.8 }]}
+              >
+                <Text style={styles.avatarButtonText}>Change Photo</Text>
+              </Pressable>
+
               {avatar ? (
-                <Button label="Remove photo" onPress={() => setAvatar('')} variant="ghost" />
+                <Pressable
+                  onPress={() => setAvatar('')}
+                  style={({ pressed }) => [styles.removePhotoButton, pressed && { opacity: 0.8 }]}
+                >
+                  <Text style={styles.removePhotoText}>Remove</Text>
+                </Pressable>
               ) : null}
             </View>
           </View>
 
-          <FormField label="Name" onChangeText={setName} value={name} />
-          <FormField label="Email" onChangeText={setEmail} value={email} />
+          <FormField
+            label="Full name"
+            onChangeText={setName}
+            placeholder="Your full name"
+            value={name}
+          />
 
-          <Button label="Save profile" loading={profileSubmitting} onPress={handleProfileSubmit} />
-        </Card>
+          <FormField
+            autoCapitalize="none"
+            keyboardType="email-address"
+            label="Email address"
+            onChangeText={setEmail}
+            placeholder="you@example.com"
+            value={email}
+          />
 
+          <Button
+            label="Save Changes"
+            loading={profileSubmitting}
+            onPress={handleProfileSubmit}
+            style={styles.saveButton}
+          />
+        </View>
+
+        {/* Change Password Card (Faculty & Admin) */}
         {user?.role !== 'student' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Change password</Text>
-            {passwordError ? <Banner message={passwordError} onDismiss={() => setPasswordError('')} variant="error" /> : null}
+          <View style={styles.editorialCard}>
+            <View style={styles.cardHeaderRow}>
+              <Text style={styles.cardTitle}>Security & Password</Text>
+            </View>
 
-            <FormField label="Current password" onChangeText={setCurrentPassword} secureTextEntry value={currentPassword} />
-            <FormField label="New password" onChangeText={setNewPassword} secureTextEntry value={newPassword} />
+            {passwordError ? (
+              <Banner message={passwordError} onDismiss={() => setPasswordError('')} variant="error" />
+            ) : null}
 
-            <Button label="Change password" loading={passwordSubmitting} onPress={handlePasswordSubmit} />
-          </Card>
+            <FormField
+              label="Current password"
+              onChangeText={setCurrentPassword}
+              placeholder="••••••••"
+              secureTextEntry
+              value={currentPassword}
+            />
+
+            <FormField
+              label="New password"
+              onChangeText={setNewPassword}
+              placeholder="••••••••"
+              secureTextEntry
+              value={newPassword}
+            />
+
+            <Button
+              label="Update Password"
+              loading={passwordSubmitting}
+              onPress={handlePasswordSubmit}
+              style={styles.saveButton}
+            />
+          </View>
         ) : null}
 
-        <Button
-          label="Sign out"
-          onPress={async () => {
-            await logout();
-            router.replace('/login');
-          }}
-          variant="ghost"
-        />
+        {/* Sign Out Card */}
+        <View style={styles.signOutSection}>
+          <Pressable
+            onPress={async () => {
+              await logout();
+              router.replace('/login');
+            }}
+            style={({ pressed }) => [
+              styles.signOutButton,
+              pressed && { opacity: 0.8, backgroundColor: '#FBE8E5' },
+            ]}
+          >
+            <Text style={styles.signOutText}>Sign out of account</Text>
+          </Pressable>
+        </View>
       </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  avatarRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
+  content: {
+    padding: SPACING.lg,
+    paddingBottom: 110,
     gap: SPACING.md,
+  },
+  heroSection: {
+    alignItems: 'center',
+    marginBottom: SPACING.xs,
+  },
+  eyebrowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 6,
+  },
+  eyebrowLine: {
+    width: 24,
+    height: 1,
+    backgroundColor: COLORS.mutedText,
+    opacity: 0.5,
+  },
+  eyebrowText: {
+    fontSize: 10,
+    letterSpacing: 2,
+    fontWeight: '700',
+    color: COLORS.mutedText,
+  },
+  headline: {
+    fontFamily: FONTS.serif,
+    fontSize: 28,
+    fontWeight: '400',
+    color: COLORS.text,
+    textAlign: 'center',
+  },
+  headlineAccent: {
+    fontStyle: 'italic',
+    color: COLORS.primary,
+  },
+  subheadline: {
+    fontSize: 13,
+    color: COLORS.mutedText,
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  editorialCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: RADII.card,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    padding: SPACING.lg,
+    gap: SPACING.md,
+    ...SHADOWS.card,
+  },
+  cardHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 2,
+  },
+  cardTitle: {
+    fontFamily: FONTS.serif,
+    fontSize: 19,
+    fontWeight: '600',
+    color: COLORS.text,
+  },
+  roleChip: {
+    backgroundColor: COLORS.primarySoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADII.full,
+  },
+  roleChipText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.primaryDark,
+    letterSpacing: 0.5,
+  },
+  avatarRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.md,
+    paddingVertical: SPACING.xs,
   },
   avatarImage: {
     width: 72,
     height: 72,
     borderRadius: 36,
+    borderWidth: 2,
+    borderColor: COLORS.primary,
   },
   avatarPlaceholder: {
     width: 72,
@@ -186,31 +351,64 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.primarySoft,
+    borderWidth: 1.5,
+    borderColor: '#E8C5B5',
   },
   avatarPlaceholderText: {
     color: COLORS.primaryDark,
-    fontSize: TYPOGRAPHY.subtitle,
-    fontWeight: '900',
+    fontSize: 22,
+    fontWeight: '800',
   },
   avatarActions: {
     flex: 1,
+    flexDirection: 'row',
     gap: SPACING.sm,
+    alignItems: 'center',
   },
-  content: {
-    padding: SPACING.md,
-    gap: SPACING.md,
+  avatarButton: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: RADII.sm,
   },
-  title: {
+  avatarButtonText: {
+    fontSize: 13,
+    fontWeight: '600',
     color: COLORS.text,
-    fontSize: TYPOGRAPHY.heading,
-    fontWeight: '900',
   },
-  card: {
-    gap: SPACING.md,
+  removePhotoButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
   },
-  cardTitle: {
-    color: COLORS.text,
-    fontSize: TYPOGRAPHY.subtitle,
-    fontWeight: '800',
+  removePhotoText: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: COLORS.error,
+  },
+  saveButton: {
+    backgroundColor: COLORS.primary,
+    borderRadius: RADII.button,
+    marginTop: SPACING.xs,
+  },
+  signOutSection: {
+    marginTop: SPACING.xs,
+    alignItems: 'center',
+  },
+  signOutButton: {
+    width: '100%',
+    paddingVertical: 14,
+    borderRadius: RADII.button,
+    borderWidth: 1,
+    borderColor: '#F1CCC6',
+    backgroundColor: '#FFF5F4',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  signOutText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#B83A2E',
   },
 });
