@@ -69,6 +69,15 @@ function phoneRule(optional) {
     .withMessage('Phone number must contain 7 to 15 digits with an optional leading +');
 }
 
+function parentPhoneRule() {
+  return body('parentPhone')
+    .optional({ checkFalsy: true })
+    .isString().withMessage('Parent phone number must be a string').bail()
+    .trim()
+    .matches(PHONE_PATTERN)
+    .withMessage('Parent phone number must contain 7 to 15 digits with an optional leading +');
+}
+
 function departmentRule(optional) {
   let chain = body('department');
 
@@ -166,6 +175,7 @@ const createStudentValidation = [
   enrollmentNumberRule(false),
   emailRule(false),
   phoneRule(false),
+  parentPhoneRule(),
   departmentRule(false),
   semesterRule(false),
   transportRule(false),
@@ -177,6 +187,7 @@ const updateStudentValidation = [
   enrollmentNumberRule(true),
   emailRule(true),
   phoneRule(true),
+  parentPhoneRule(),
   departmentRule(true),
   semesterRule(true),
   transportRule(true),

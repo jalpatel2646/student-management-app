@@ -6,7 +6,10 @@ export async function markAttendance({ course, date, records }) {
     body: { course, date, records },
   });
 
-  return response.data.attendance;
+  return {
+    attendance: response.data?.attendance,
+    absentAlertsSent: response.meta?.absentAlertsSent ?? 0,
+  };
 }
 
 export async function listAttendance({ student, course, date } = {}) {

@@ -299,7 +299,7 @@ export default function AttendanceScreen() {
     setMarkError('');
 
     try {
-      await markAttendance({
+      const result = await markAttendance({
         course,
         date: date.trim(),
         records: students.map((student) => ({
@@ -308,7 +308,11 @@ export default function AttendanceScreen() {
         })),
       });
 
-      showNotice('Attendance saved successfully.');
+      if (result?.absentAlertsSent > 0) {
+        showNotice(`Attendance saved. 📱 ${result.absentAlertsSent} absence SMS alert(s) sent to parents.`);
+      } else {
+        showNotice('Attendance saved successfully.');
+      }
     } catch (error) {
       setMarkError(describeApiError(error));
     } finally {
@@ -450,6 +454,14 @@ export default function AttendanceScreen() {
                   </View>
                   <Text style={styles.totalCounterText}>{counts.total} total</Text>
                 </View>
+
+                {counts.absent > 0 ? (
+                  <View style={styles.smsAlertNotice}>
+                    <Text style={styles.smsAlertNoticeText}>
+                      📱 SMS alerts will be sent to {counts.absent} parent{counts.absent > 1 ? 's' : ''} upon saving
+                    </Text>
+                  </View>
+                ) : null}
 
                 {/* AI Absent Assistant Box (Matching Reference Image 1) */}
                 <View style={styles.aiBox}>
@@ -926,5 +938,20 @@ const styles = StyleSheet.create({
   },
   myAttendanceList: {
     gap: SPACING.sm,
+  },
+  smsAlertNotice: {
+    backgroundColor: '#FFF4EE',
+    borderWidth: 1,
+    borderColor: '#F3D5C5',
+    borderRadius: RADII.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    marginVertical: 4,
+    alignItems: 'center',
+  },
+  smsAlertNoticeText: {
+    color: COLORS.primaryDark,
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

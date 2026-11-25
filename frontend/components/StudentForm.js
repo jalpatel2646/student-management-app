@@ -36,6 +36,10 @@ function validate(values) {
     errors.phone = 'Enter 7 to 15 digits with an optional leading +.';
   }
 
+  if (values.parentPhone && values.parentPhone.trim() && !PHONE_PATTERN.test(values.parentPhone.trim())) {
+    errors.parentPhone = 'Enter 7 to 15 digits with an optional leading +.';
+  }
+
   if (department.length < 2 || department.length > 100) {
     errors.department = 'Department must be between 2 and 100 characters.';
   }
@@ -63,6 +67,7 @@ export default function StudentForm({
     enrollmentNumber: initialValues?.enrollmentNumber || '',
     email: initialValues?.email || '',
     phone: initialValues?.phone || '',
+    parentPhone: initialValues?.parentPhone || '',
     department: initialValues?.department || '',
     semester: initialValues?.semester ?? null,
     transport: initialValues?.transport || 'none',
@@ -94,6 +99,7 @@ export default function StudentForm({
       enrollmentNumber: values.enrollmentNumber.trim().toUpperCase(),
       email: values.email.trim().toLowerCase(),
       phone: values.phone.trim(),
+      parentPhone: values.parentPhone?.trim() || undefined,
       department: values.department.trim(),
       semester: Number(values.semester),
       transport: values.transport,
@@ -164,6 +170,21 @@ export default function StudentForm({
         returnKeyType="next"
         textContentType="telephoneNumber"
         value={values.phone}
+      />
+
+      <FormField
+        autoComplete="tel"
+        editable={!submitting}
+        error={errors.parentPhone}
+        hint="Used for instant SMS absence alerts. Optional (defaults to student phone)."
+        keyboardType="phone-pad"
+        label="Parent / Guardian phone"
+        maxLength={16}
+        onChangeText={(value) => setField('parentPhone', value)}
+        placeholder="+919876543210"
+        returnKeyType="next"
+        textContentType="telephoneNumber"
+        value={values.parentPhone}
       />
 
       <FormField

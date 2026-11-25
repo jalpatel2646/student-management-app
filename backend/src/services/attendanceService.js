@@ -3,6 +3,7 @@ const Attendance = require('../models/Attendance');
 const Student = require('../models/Student');
 const Course = require('../models/Course');
 const HttpError = require('../utils/HttpError');
+const smsService = require('./smsService');
 
 function normalizeDate(value) {
   const parsed = value instanceof Date ? new Date(value) : new Date(value);
@@ -85,6 +86,29 @@ async function markAttendance({ course, date, records, markedBy }) {
   );
 
   const saved = await Promise.all(operations);
+
+  // Trigger SMS absence alerts for any absent students
+  const absentRecords = records.filter((record) => record.status === 'absent');
+  let absentAlertsSent = 0;
+
+  if (absentRecords.length > 0) {
+    try {
+      const absentStudentIds = absentRecords.map((r) => r.student);
+      const absentStudents = await Student.find({ _id: { $in: absentStudentIds } });
+      const courseLabel = courseDoc ? `${courseDoc.name} (${courseDoc.code})` : course;
+
+      const alertSummary = await smsService.sendBulkAbsenceAlerts({
+        course: courseLabel,
+        date: normalizedDate,
+        students: absentStudents,
+      });
+      absentAlertsSent = alertSummary.sent || 0;
+    } catch (smsError) {
+      console.error('[SMS Alert Error]:', smsError.message);
+    }
+  }
+
+  saved.absentAlertsSent = absentAlertsSent;
   return saved;
 }
 

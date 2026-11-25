@@ -3,6 +3,7 @@ const STUDENT_WRITABLE_FIELDS = Object.freeze([
   'enrollmentNumber',
   'email',
   'phone',
+  'parentPhone',
   'department',
   'semester',
   'transport',
