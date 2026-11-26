@@ -230,28 +230,32 @@ export default function DashboardScreen() {
       <View style={styles.stack}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.brand}>Nexora</Text>
-            <Text style={styles.headerSubtitle}>Attendance Portal</Text>
+            <Text style={[styles.brand, { color: colors.text }]}>Nexora</Text>
+            <Text style={[styles.headerSubtitle, { color: colors.muted }]}>Attendance Portal</Text>
           </View>
           {user?.avatar ? (
             <Image source={{ uri: user.avatar }} style={styles.headerAvatarImage} />
           ) : (
-            <View style={styles.headerAvatar}>
-              <Text style={styles.headerAvatarText}>{getInitials(user?.name)}</Text>
+            <View style={[styles.headerAvatar, { backgroundColor: colors.primarySoft }]}>
+              <Text style={[styles.headerAvatarText, { color: isDark ? colors.primary : colors.primaryDark }]}>
+                {getInitials(user?.name)}
+              </Text>
             </View>
           )}
         </View>
 
-        <Card style={styles.heroCard}>
-          <Text style={styles.welcome}>Welcome back</Text>
-          <Text style={styles.heroName}>{user?.name || 'Student'}</Text>
-          <Text style={styles.heroEmail}>{user?.email || ''}</Text>
+        <Card style={[styles.heroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.welcome, { color: colors.muted }]}>Welcome back</Text>
+          <Text style={[styles.heroName, { color: colors.text }]}>{user?.name || user?.email || 'Student'}</Text>
+          <Text style={[styles.heroEmail, { color: colors.muted }]}>{user?.email || ''}</Text>
           <View style={styles.heroMeta}>
-            <View style={styles.heroPill}>
-              <Text style={styles.heroPillText}>{user?.role || 'student'}</Text>
+            <View style={[styles.heroPill, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.primarySoft }]}>
+              <Text style={[styles.heroPillText, { color: isDark ? colors.primary : colors.primaryDark }]}>
+                {user?.role || 'student'}
+              </Text>
             </View>
             {updatedAt ? (
-              <Text style={styles.updatedText}>Updated {updatedAt.toLocaleTimeString()}</Text>
+              <Text style={[styles.updatedText, { color: colors.muted }]}>Updated {updatedAt.toLocaleTimeString()}</Text>
             ) : null}
           </View>
         </Card>
@@ -268,21 +272,21 @@ export default function DashboardScreen() {
 
         {user?.role === 'student' ? (
           <View style={styles.infoGrid}>
-            <Card style={styles.infoCard}>
-              <Text style={styles.infoLabel}>Student UID</Text>
-              <Text style={styles.infoValue}>{studentRecord?.enrollmentNumber || user?.email || '—'}</Text>
+            <Card style={[styles.infoCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.infoLabel, { color: colors.muted }]}>Student UID</Text>
+              <Text style={[styles.infoValue, { color: colors.text }]}>{studentRecord?.enrollmentNumber || user?.email || '—'}</Text>
             </Card>
-            <Card style={styles.infoCard}>
-              <Text style={styles.infoLabel}>Subjects</Text>
-              <Text style={styles.infoValue}>{subjects.length}</Text>
+            <Card style={[styles.infoCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.infoLabel, { color: colors.muted }]}>Subjects</Text>
+              <Text style={[styles.infoValue, { color: colors.text }]}>{subjects.length}</Text>
             </Card>
           </View>
         ) : null}
 
         {user?.role === 'student' && !studentRecord ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>No student record linked</Text>
-            <Text style={styles.bodyText}>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>No student record linked</Text>
+            <Text style={[styles.bodyText, { color: colors.muted }]}>
               Your account is not connected to a student record yet. Please contact your administrator.
             </Text>
           </Card>
@@ -385,11 +389,11 @@ export default function DashboardScreen() {
           </>
         ) : null}
 
-        <Card style={styles.card}>
+        <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.sectionHeader}>
             <View>
-              <Text style={styles.cardTitle}>Today's Schedule</Text>
-              <Text style={styles.bodyText}>Classes scheduled for today</Text>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Today's Schedule</Text>
+              <Text style={[styles.bodyText, { color: colors.muted }]}>Classes scheduled for today</Text>
             </View>
             <Button label="View Full Timetable" onPress={() => {}} variant="ghost" />
           </View>
@@ -399,38 +403,36 @@ export default function DashboardScreen() {
           />
         </Card>
 
-
-
         {user?.role === 'student' ? (
-          <Card style={styles.card}>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.cardTitle}>My Subjects</Text>
-            <Button label="View Attendance" onPress={() => router.push('/attendance')} variant="ghost" />
-          </View>
-
-          {subjects.length === 0 ? (
-            <EmptyState message="No enrolled subjects found." title="No subjects" />
-          ) : (
-            <View style={styles.subjectGrid}>
-              {subjects.map((result) => (
-                <View key={result._id} style={styles.subjectCard}>
-                  <Text style={styles.subjectCode}>{result.course?.code || 'Subject'}</Text>
-                  <Text style={styles.subjectName}>{result.course?.name || 'Course'}</Text>
-                  <Text style={styles.subjectMeta}>
-                    {result.grade ? `Grade ${result.grade}` : ''}
-                    {result.marks !== undefined ? ` · ${result.marks} marks` : ''}
-                  </Text>
-                </View>
-              ))}
+              <Text style={[styles.cardTitle, { color: colors.text }]}>My Subjects</Text>
+              <Button label="View Attendance" onPress={() => router.push('/attendance')} variant="ghost" />
             </View>
-          )}
-        </Card>
+
+            {subjects.length === 0 ? (
+              <EmptyState message="No enrolled subjects found." title="No subjects" />
+            ) : (
+              <View style={styles.subjectGrid}>
+                {subjects.map((result) => (
+                  <View key={result._id} style={[styles.subjectCard, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
+                    <Text style={[styles.subjectCode, { color: colors.primary }]}>{result.course?.code || 'Subject'}</Text>
+                    <Text style={[styles.subjectName, { color: colors.text }]}>{result.course?.name || 'Course'}</Text>
+                    <Text style={[styles.subjectMeta, { color: colors.muted }]}>
+                      {result.grade ? `Grade ${result.grade}` : ''}
+                      {result.marks !== undefined ? ` · ${result.marks} marks` : ''}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            )}
+          </Card>
         ) : null}
 
         {user?.role === 'admin' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Admin overview</Text>
-            <Text style={styles.bodyText}>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>Admin overview</Text>
+            <Text style={[styles.bodyText, { color: colors.text }]}>
               Users: {adminStats?.totalUsers ?? 0} (Admin {adminStats?.usersByRole?.admin ?? 0}, Faculty {adminStats?.usersByRole?.faculty ?? 0}, Student {adminStats?.usersByRole?.student ?? 0})
             </Text>
             <Button label="Manage records" onPress={() => router.push('/admin')} variant="secondary" />
@@ -438,13 +440,13 @@ export default function DashboardScreen() {
         ) : null}
 
         {user?.role === 'faculty' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>My courses</Text>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>My courses</Text>
             {facultyCourses.length === 0 ? (
-              <Text style={styles.bodyText}>No assigned courses found.</Text>
+              <Text style={[styles.bodyText, { color: colors.muted }]}>No assigned courses found.</Text>
             ) : (
               facultyCourses.map((course) => (
-                <Text key={course._id} style={styles.bodyText}>
+                <Text key={course._id} style={[styles.bodyText, { color: colors.text }]}>
                   {course.code} - {course.name}
                 </Text>
               ))
@@ -464,28 +466,30 @@ export default function DashboardScreen() {
         ) : null}
 
         {user?.role !== 'student' ? (
-          <Card style={styles.profileCard}>
+          <Card style={[styles.profileCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.profileRow}>
               {user?.avatar ? (
                 <Image source={{ uri: user.avatar }} style={styles.avatarImage} />
               ) : (
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
+                <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
+                  <Text style={[styles.avatarText, { color: isDark ? colors.primary : colors.primaryDark }]}>
+                    {getInitials(user?.name)}
+                  </Text>
                 </View>
               )}
 
               <View style={styles.profileText}>
-                <Text style={styles.welcome}>Signed in as</Text>
-                <Text numberOfLines={1} style={styles.profileName}>
+                <Text style={[styles.welcome, { color: colors.muted }]}>Signed in as</Text>
+                <Text numberOfLines={1} style={[styles.profileName, { color: colors.text }]}>
                   {user?.name || 'Student user'}
                 </Text>
-                <Text numberOfLines={1} style={styles.profileEmail}>
+                <Text numberOfLines={1} style={[styles.profileEmail, { color: colors.muted }]}>
                   {user?.email || ''}
                 </Text>
               </View>
 
-              <View style={styles.roleBadge}>
-                <Text style={styles.roleText}>{user?.role || 'student'}</Text>
+              <View style={[styles.roleBadge, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.surfaceMuted }]}>
+                <Text style={[styles.roleText, { color: isDark ? colors.primary : colors.primaryDark }]}>{user?.role || 'student'}</Text>
               </View>
             </View>
           </Card>

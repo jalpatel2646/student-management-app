@@ -293,26 +293,26 @@ export default function AttendanceScreen() {
         {isAdminOrFaculty ? (
           <View style={styles.heroSection}>
             <View style={styles.eyebrowContainer}>
-              <View style={styles.eyebrowLine} />
-              <Text style={styles.eyebrowText}>EFFORTLESS ATTENDANCE</Text>
-              <View style={styles.eyebrowLine} />
+              <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
+              <Text style={[styles.eyebrowText, { color: colors.primary }]}>EFFORTLESS ATTENDANCE</Text>
+              <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
             </View>
-            <Text style={styles.headline}>
-              Mark a whole class <Text style={styles.headlineAccent}>in seconds</Text>
+            <Text style={[styles.headline, { color: colors.text }]}>
+              Mark a whole class <Text style={[styles.headlineAccent, { color: colors.primary }]}>in seconds</Text>
             </Text>
-            <Text style={styles.subheadline}>
+            <Text style={[styles.subheadline, { color: colors.muted }]}>
               Tap a name to flip present or absent. That's it.
             </Text>
           </View>
         ) : (
           <View style={styles.heroSection}>
             <View style={styles.eyebrowContainer}>
-              <View style={styles.eyebrowLine} />
-              <Text style={styles.eyebrowText}>TODAY'S ATTENDANCE</Text>
-              <View style={styles.eyebrowLine} />
+              <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
+              <Text style={[styles.eyebrowText, { color: colors.primary }]}>TODAY'S ATTENDANCE</Text>
+              <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
             </View>
-            <Text style={styles.headline}>
-              My Daily <Text style={styles.headlineAccent}>Record</Text>
+            <Text style={[styles.headline, { color: colors.text }]}>
+              My Daily <Text style={[styles.headlineAccent, { color: colors.primary }]}>Record</Text>
             </Text>
           </View>
         )}
@@ -323,11 +323,11 @@ export default function AttendanceScreen() {
             {/* Card Header with Class Chip */}
             <View style={styles.cardHeaderRow}>
               <View>
-                <Text style={styles.cardHeaderTitle}>
+                <Text style={[styles.cardHeaderTitle, { color: colors.text }]}>
                   {course ? `${courseNameByCode[course] || course} (${course})` : 'Classroom Attendance'}
                 </Text>
-                <View style={styles.tagChip}>
-                  <Text style={styles.tagChipText}>• Semester {semester || '3'}</Text>
+                <View style={[styles.tagChip, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.primarySoft }]}>
+                  <Text style={[styles.tagChipText, { color: isDark ? colors.primary : colors.primaryDark }]}>• Semester {semester || '3'}</Text>
                 </View>
               </View>
             </View>

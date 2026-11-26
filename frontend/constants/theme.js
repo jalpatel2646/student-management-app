@@ -9,11 +9,11 @@ export const LIGHT_COLORS = {
   surface: '#FFFFFF',
   surfaceMuted: '#F3EFE7',
   surfaceElevated: '#FFFFFF',
-  text: '#1C1815',
-  muted: '#7D756E',
-  mutedText: '#A89F95',
-  border: '#EBE5DA',
-  borderLight: '#F4EFE6',
+  text: '#1C1815', // Deep rich espresso / dark charcoal
+  muted: '#4A443E', // High-contrast, sharp and readable warm charcoal
+  mutedText: '#5A534C', // High-contrast secondary text
+  border: '#DFD8CC',
+  borderLight: '#ECE6DC',
   borderGold: '#E8C5B5',
   danger: '#C2412D',
   dangerSoft: '#FCECE9',
@@ -50,8 +50,8 @@ export const DARK_COLORS = {
   surfaceMuted: '#131318',
   surfaceElevated: '#22222C',
   text: '#FFFFFF', // Crisp White
-  muted: '#9E9EA7', // Soft Slate Grey
-  mutedText: '#686873',
+  muted: '#B0B0B8', // High-contrast slate grey
+  mutedText: '#8C8C96',
   border: '#282833',
   borderLight: '#1E1E26',
   borderGold: 'rgba(245, 184, 46, 0.3)',
@@ -80,8 +80,8 @@ export const DARK_COLORS = {
   goldGlow: 'rgba(245, 184, 46, 0.35)',
 };
 
-// Default static references
-export const COLORS = DARK_COLORS;
+// Default static fallback references (set to LIGHT_COLORS so any un-themed text defaults to dark readable text)
+export const COLORS = LIGHT_COLORS;
 
 export const FONTS = {
   serif: Platform.OS === 'ios' ? 'Georgia' : 'serif',

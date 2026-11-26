@@ -130,11 +130,11 @@ export default function ProfileScreen() {
         </View>
 
         {/* Profile Card */}
-        <View style={styles.editorialCard}>
+        <View style={[styles.editorialCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <View style={styles.cardHeaderRow}>
-            <Text style={styles.cardTitle}>Identity & Details</Text>
-            <View style={styles.roleChip}>
-              <Text style={styles.roleChipText}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>Identity & Details</Text>
+            <View style={[styles.roleChip, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.primarySoft }]}>
+              <Text style={[styles.roleChipText, { color: isDark ? colors.primary : colors.primaryDark }]}>
                 • {user?.role?.toUpperCase() || 'USER'}
               </Text>
             </View>
@@ -149,8 +149,8 @@ export default function ProfileScreen() {
             {avatar ? (
               <Image source={{ uri: avatar }} style={styles.avatarImage} />
             ) : (
-              <View style={styles.avatarPlaceholder}>
-                <Text style={styles.avatarPlaceholderText}>
+              <View style={[styles.avatarPlaceholder, { backgroundColor: colors.primarySoft }]}>
+                <Text style={[styles.avatarPlaceholderText, { color: isDark ? colors.primary : colors.primaryDark }]}>
                   {getInitials(name || user?.name)}
                 </Text>
               </View>
@@ -161,7 +161,7 @@ export default function ProfileScreen() {
                 onPress={handlePickAvatar}
                 style={({ pressed }) => [styles.avatarButton, pressed && { opacity: 0.8 }]}
               >
-                <Text style={styles.avatarButtonText}>Change Photo</Text>
+                <Text style={[styles.avatarButtonText, { color: colors.primary }]}>Change Photo</Text>
               </Pressable>
 
               {avatar ? (
@@ -169,7 +169,7 @@ export default function ProfileScreen() {
                   onPress={() => setAvatar('')}
                   style={({ pressed }) => [styles.removePhotoButton, pressed && { opacity: 0.8 }]}
                 >
-                  <Text style={styles.removePhotoText}>Remove</Text>
+                  <Text style={[styles.removePhotoText, { color: colors.danger }]}>Remove</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -201,9 +201,9 @@ export default function ProfileScreen() {
 
         {/* Change Password Card (Faculty & Admin) */}
         {user?.role !== 'student' ? (
-          <View style={styles.editorialCard}>
+          <View style={[styles.editorialCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.cardTitle}>Security & Password</Text>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Security & Password</Text>
             </View>
 
             {passwordError ? (

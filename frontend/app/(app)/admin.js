@@ -17,6 +17,7 @@ import Screen from '../../components/Screen';
 import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { describeApiError } from '../../services/api';
 import * as courseService from '../../services/courseService';
 import * as enrollmentService from '../../services/enrollmentService';
@@ -35,6 +36,7 @@ function capitalize(value) {
 
 export default function AdminManagementScreen() {
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const { notice, showNotice, clearNotice } = useNotice();
   const isAdmin = user?.role === 'admin';
 
@@ -368,14 +370,14 @@ export default function AdminManagementScreen() {
         {/* Editorial Eyebrow & Headline */}
         <View style={styles.heroSection}>
           <View style={styles.eyebrowContainer}>
-            <View style={styles.eyebrowLine} />
-            <Text style={styles.eyebrowText}>SYSTEM ADMINISTRATION</Text>
-            <View style={styles.eyebrowLine} />
+            <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.eyebrowText, { color: colors.primary }]}>SYSTEM ADMINISTRATION</Text>
+            <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
           </View>
-          <Text style={styles.headline}>
-            Control <Text style={styles.headlineAccent}>Console</Text>
+          <Text style={[styles.headline, { color: colors.text }]}>
+            Control <Text style={[styles.headlineAccent, { color: colors.primary }]}>Console</Text>
           </Text>
-          <Text style={styles.subheadline}>
+          <Text style={[styles.subheadline, { color: colors.muted }]}>
             Manage academic departments, faculty, courses, enrollments, and user roles.
           </Text>
         </View>
