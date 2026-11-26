@@ -80,12 +80,12 @@ export default function LoginScreen() {
 
   return (
     <AuthLayout
-      tag="SIGN IN"
-      mainTitle="Sign in"
-      accentTitle="your way"
-      subtitle="Email, Google, or campus ID — your choice."
-      cardTitle="Classy Representative"
-      cardSubtitle="Welcome back"
+      tag="NEXORA"
+      mainTitle="Welcome to"
+      accentTitle="Nexora"
+      subtitle="Attendance & Student Management Portal"
+      cardTitle="Sign In"
+      cardSubtitle="Enter your credentials to continue"
     >
       <View style={styles.form}>
         {formError ? (

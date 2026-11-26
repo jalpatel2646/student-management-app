@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import {
   Animated,
   Dimensions,
+  Image,
   Modal,
   Pressable,
   ScrollView,
@@ -365,7 +366,14 @@ export default function NavDrawer({ visible, onClose }) {
               </View>
               <Text style={styles.logoutText}>Sign Out</Text>
             </Pressable>
-            <Text style={styles.footerBrand}>Student Management Portal • v1.0</Text>
+            <View style={styles.footerBranding}>
+              <Image
+                source={require('../assets/nexora-logo.jpg')}
+                style={styles.footerLogo}
+                resizeMode="contain"
+              />
+              <Text style={styles.footerBrand}>NEXORA • Attendance Portal</Text>
+            </View>
           </View>
         </Animated.View>
       </View>
@@ -558,12 +566,22 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 0.2,
   },
+  footerBranding: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 6,
+    gap: 2,
+  },
+  footerLogo: {
+    width: 120,
+    height: 38,
+    borderRadius: 6,
+  },
   footerBrand: {
     color: COLORS.mutedText,
     fontSize: 11,
-    fontWeight: '500',
+    fontWeight: '600',
     textAlign: 'center',
-    marginTop: 8,
     letterSpacing: 0.3,
   },
 });

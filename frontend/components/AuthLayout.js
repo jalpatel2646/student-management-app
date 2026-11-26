@@ -1,4 +1,5 @@
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -68,16 +69,18 @@ export default function AuthLayout({
 
             {/* White Rounded Card (Exact match of reference image 2) */}
             <View style={styles.card}>
-              {/* Floating Graduation Cap Icon */}
-              <View style={styles.iconContainer}>
-                <View style={styles.iconBox}>
-                  <GraduationCapIcon color={COLORS.primary} size={26} />
-                </View>
+              {/* Brand Logo */}
+              <View style={styles.logoContainer}>
+                <Image
+                  source={require('../assets/nexora-logo.jpg')}
+                  style={styles.logoImage}
+                  resizeMode="contain"
+                />
               </View>
 
               {/* Card Title & Subtitle */}
-              <Text style={styles.cardHeading}>{cardTitle}</Text>
-              <Text style={styles.cardSubheading}>{cardSubtitle}</Text>
+              {cardTitle ? <Text style={styles.cardHeading}>{cardTitle}</Text> : null}
+              {cardSubtitle ? <Text style={styles.cardSubheading}>{cardSubtitle}</Text> : null}
 
               {/* Form Content */}
               <View style={styles.formContainer}>{children}</View>
@@ -89,9 +92,9 @@ export default function AuthLayout({
             ) : (
               <View style={styles.defaultFooter}>
                 <Text style={styles.footerNote}>
-                  Designed & developed for <Text style={styles.footerAccent}>Campus Portal</Text>
+                  Nexora <Text style={styles.footerAccent}>• Attendance Portal</Text>
                 </Text>
-                <Text style={styles.footerPrivacy}>Privacy Policy</Text>
+                <Text style={styles.footerPrivacy}>Secure Campus System</Text>
               </View>
             )}
           </View>
@@ -175,16 +178,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     ...SHADOWS.card,
   },
-  iconContainer: {
-    marginBottom: SPACING.sm,
-  },
-  iconBox: {
-    width: 52,
-    height: 52,
-    borderRadius: RADII.md,
-    backgroundColor: COLORS.primarySoft,
+  logoContainer: {
     alignItems: 'center',
     justifyContent: 'center',
+    marginBottom: SPACING.md,
+    backgroundColor: '#FAF7F2',
+    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    borderWidth: 1,
+    borderColor: '#EFE9DE',
+  },
+  logoImage: {
+    width: 200,
+    height: 120,
+    borderRadius: 12,
   },
   cardHeading: {
     fontFamily: FONTS.serif,

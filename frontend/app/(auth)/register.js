@@ -80,12 +80,12 @@ export default function RegisterScreen() {
 
   return (
     <AuthLayout
-      tag="CREATE ACCOUNT"
-      mainTitle="Join your"
-      accentTitle="campus"
-      subtitle="Create a student account to access records and results."
-      cardTitle="Classy Representative"
-      cardSubtitle="Create new account"
+      tag="NEXORA"
+      mainTitle="Create your"
+      accentTitle="account"
+      subtitle="Join Nexora Attendance Portal to access records and results."
+      cardTitle="Register"
+      cardSubtitle="Enter your details to create an account"
     >
       <View style={styles.form}>
         {formError ? (

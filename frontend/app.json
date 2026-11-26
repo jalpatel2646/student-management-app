@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Student Management System",
-    "slug": "student-management-app",
+    "name": "Nexora Attendance Portal",
+    "slug": "nexora-attendance",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
