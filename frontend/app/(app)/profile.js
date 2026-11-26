@@ -117,14 +117,14 @@ export default function ProfileScreen() {
         {/* Editorial Eyebrow & Headline */}
         <View style={styles.heroSection}>
           <View style={styles.eyebrowContainer}>
-            <View style={styles.eyebrowLine} />
-            <Text style={styles.eyebrowText}>ACCOUNT & PREFERENCES</Text>
-            <View style={styles.eyebrowLine} />
+            <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.eyebrowText, { color: colors.primary }]}>ACCOUNT & PREFERENCES</Text>
+            <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
           </View>
-          <Text style={styles.headline}>
-            Personal <Text style={styles.headlineAccent}>Profile</Text>
+          <Text style={[styles.headline, { color: colors.text }]}>
+            Personal <Text style={[styles.headlineAccent, { color: colors.primary }]}>Profile</Text>
           </Text>
-          <Text style={styles.subheadline}>
+          <Text style={[styles.subheadline, { color: colors.muted }]}>
             Manage your personal credentials, identity, and security settings.
           </Text>
         </View>

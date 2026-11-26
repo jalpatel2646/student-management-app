@@ -49,7 +49,7 @@ const FormField = forwardRef(function FormField({
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={[styles.label, { color: colors.muted }]}>
+      <Text style={[styles.label, { color: colors.text }]}>
         {label}
         {required ? <Text style={[styles.required, { color: colors.danger }]}> *</Text> : null}
       </Text>
@@ -96,7 +96,7 @@ const FormField = forwardRef(function FormField({
             onPress={() => setIsSecretVisible((visible) => !visible)}
             style={styles.secretButton}
           >
-            <Text style={styles.secretButtonText}>
+            <Text style={[styles.secretButtonText, { color: colors.primary }]}>
               {isSecretVisible ? 'Hide' : 'Show'}
             </Text>
           </Pressable>
