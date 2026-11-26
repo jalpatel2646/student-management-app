@@ -468,7 +468,11 @@ export default function AttendanceScreen() {
                     })),
                   ...(dayType === 'holiday'
                     ? INDUSTRY_READINESS_SUBJECTS
-                        .filter((item) => Number(item.semester) === Number(semester))
+                        .filter(
+                          (item) =>
+                            Number(item.semester) === Number(semester) &&
+                            !courses.some((c) => c.code === item.code),
+                        )
                         .map((item) => ({
                           value: item.code,
                           label: `${item.name} (${item.code})`,
