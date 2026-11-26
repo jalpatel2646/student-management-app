@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 const SEMESTERS = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -12,6 +13,7 @@ export default function SemesterPicker({
   required = false,
   accessibilityLabel,
 }) {
+  const { colors, isDark } = useTheme();
   const options = includeAll ? [null, ...SEMESTERS] : SEMESTERS;
 
   return (
@@ -20,9 +22,9 @@ export default function SemesterPicker({
       accessibilityRole="radiogroup"
       style={styles.container}
     >
-      <Text style={styles.label}>
+      <Text style={[styles.label, { color: colors.text }]}>
         {label}
-        {required ? <Text style={styles.required}> *</Text> : null}
+        {required ? <Text style={[styles.required, { color: colors.danger }]}> *</Text> : null}
       </Text>
 
       <View style={styles.options}>
@@ -39,11 +41,19 @@ export default function SemesterPicker({
               onPress={() => onChange(option)}
               style={({ pressed }) => [
                 styles.chip,
-                isSelected ? styles.chipSelected : null,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                },
+                isSelected ? [styles.chipSelected, { backgroundColor: colors.primary, borderColor: colors.primary }] : null,
                 pressed ? styles.chipPressed : null,
               ]}
             >
-              <Text style={[styles.chipText, isSelected ? styles.chipTextSelected : null]}>
+              <Text style={[
+                styles.chipText,
+                { color: colors.text },
+                isSelected ? [styles.chipTextSelected, { color: isDark ? '#0D0D12' : '#FFFFFF' }] : null,
+              ]}>
                 {option === null ? 'All' : option}
               </Text>
             </Pressable>
@@ -52,7 +62,7 @@ export default function SemesterPicker({
       </View>
 
       {error ? (
-        <Text accessibilityLiveRegion="polite" style={styles.error}>
+        <Text accessibilityLiveRegion="polite" style={[styles.error, { color: colors.danger }]}>
           {error}
         </Text>
       ) : null}

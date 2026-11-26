@@ -399,8 +399,8 @@ export default function AdminManagementScreen() {
         {loading ? <LoadingState message="Loading management data..." /> : null}
 
         {activeSection === 'departments' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>{editing.departments ? 'Edit department' : 'Add department'}</Text>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{editing.departments ? 'Edit department' : 'Add department'}</Text>
             <FormField
               label="Name"
               onChangeText={(value) => setDepartmentForm((current) => ({ ...current, name: value }))}
@@ -425,10 +425,10 @@ export default function AdminManagementScreen() {
               <EmptyState title="No departments" message="Create the first department." />
             ) : null}
             {departments.map((item) => (
-              <View key={item._id} style={styles.row}>
+              <View key={item._id} style={[styles.row, { borderTopColor: colors.border }]}>
                 <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>{item.name}</Text>
-                  {item.description ? <Text style={styles.rowMeta}>{item.description}</Text> : null}
+                  <Text style={[styles.rowTitle, { color: colors.text }]}>{item.name}</Text>
+                  {item.description ? <Text style={[styles.rowMeta, { color: colors.muted }]}>{item.description}</Text> : null}
                 </View>
                 <View style={styles.rowActions}>
                   <Button label="Edit" onPress={() => startEditDepartment(item)} variant="secondary" />
@@ -450,8 +450,8 @@ export default function AdminManagementScreen() {
         ) : null}
 
         {activeSection === 'faculty' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>{editing.faculty ? 'Edit faculty member' : 'Add faculty member'}</Text>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{editing.faculty ? 'Edit faculty member' : 'Add faculty member'}</Text>
             <FormField
               label="Name"
               onChangeText={(value) => setFacultyForm((current) => ({ ...current, name: value }))}
@@ -462,9 +462,9 @@ export default function AdminManagementScreen() {
               onChangeText={(value) => setFacultyForm((current) => ({ ...current, email: value }))}
               value={facultyForm.email}
             />
-            <Text style={styles.fieldLabel}>Department</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Department</Text>
             {departments.length === 0 ? (
-              <Text style={styles.helperText}>Create a department before adding faculty.</Text>
+              <Text style={[styles.helperText, { color: colors.muted }]}>Create a department before adding faculty.</Text>
             ) : null}
             <View style={styles.chipRow}>
               {departments.map((department) => (
@@ -500,10 +500,10 @@ export default function AdminManagementScreen() {
               <EmptyState title="No faculty" message="Create the first faculty member." />
             ) : null}
             {faculty.map((item) => (
-              <View key={item._id} style={styles.row}>
+              <View key={item._id} style={[styles.row, { borderTopColor: colors.border }]}>
                 <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>{item.name}</Text>
-                  <Text style={styles.rowMeta}>
+                  <Text style={[styles.rowTitle, { color: colors.text }]}>{item.name}</Text>
+                  <Text style={[styles.rowMeta, { color: colors.muted }]}>
                     {[item.designation, item.department?.name, item.email].filter(Boolean).join(' · ')}
                   </Text>
                 </View>
@@ -527,8 +527,8 @@ export default function AdminManagementScreen() {
         ) : null}
 
         {activeSection === 'courses' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>{editing.courses ? 'Edit course' : 'Add course'}</Text>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{editing.courses ? 'Edit course' : 'Add course'}</Text>
             <FormField
               label="Name"
               onChangeText={(value) => setCourseForm((current) => ({ ...current, name: value }))}
@@ -540,9 +540,9 @@ export default function AdminManagementScreen() {
               value={courseForm.code}
             />
 
-            <Text style={styles.fieldLabel}>Department</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Department</Text>
             {departments.length === 0 ? (
-              <Text style={styles.helperText}>Create a department before adding a course.</Text>
+              <Text style={[styles.helperText, { color: colors.muted }]}>Create a department before adding a course.</Text>
             ) : null}
             <View style={styles.chipRow}>
               {departments.map((department) => (
@@ -555,7 +555,7 @@ export default function AdminManagementScreen() {
               ))}
             </View>
 
-            <Text style={styles.fieldLabel}>Faculty (optional)</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Faculty (optional)</Text>
             <View style={styles.chipRow}>
               {faculty.map((member) => (
                 <Button
@@ -596,10 +596,10 @@ export default function AdminManagementScreen() {
               <EmptyState title="No courses" message="Create the first course." />
             ) : null}
             {courses.map((item) => (
-              <View key={item._id} style={styles.row}>
+              <View key={item._id} style={[styles.row, { borderTopColor: colors.border }]}>
                 <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>{item.code} - {item.name}</Text>
-                  <Text style={styles.rowMeta}>
+                  <Text style={[styles.rowTitle, { color: colors.text }]}>{item.code} - {item.name}</Text>
+                  <Text style={[styles.rowMeta, { color: colors.muted }]}>
                     Semester {item.semester} · {item.credits} credits
                     {item.department?.name ? ` · ${item.department.name}` : ''}
                   </Text>
@@ -624,17 +624,17 @@ export default function AdminManagementScreen() {
         ) : null}
 
         {activeSection === 'enrollments' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>{editing.enrollments ? 'Edit enrollment' : 'Create enrollment'}</Text>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>{editing.enrollments ? 'Edit enrollment' : 'Create enrollment'}</Text>
             {editing.enrollments ? (
-              <Text style={styles.helperText}>
+              <Text style={[styles.helperText, { color: colors.muted }]}>
                 Student and course cannot be changed after creation. Update the status below.
               </Text>
             ) : null}
 
-            <Text style={styles.fieldLabel}>Student</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Student</Text>
             {students.length === 0 ? (
-              <Text style={styles.helperText}>No student records yet. Add a student first.</Text>
+              <Text style={[styles.helperText, { color: colors.muted }]}>No student records yet. Add a student first.</Text>
             ) : null}
             <View style={styles.chipRow}>
               {students.map((item) => (
@@ -648,9 +648,9 @@ export default function AdminManagementScreen() {
               ))}
             </View>
 
-            <Text style={styles.fieldLabel}>Course</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Course</Text>
             {courses.length === 0 ? (
-              <Text style={styles.helperText}>No courses yet. Create a course first.</Text>
+              <Text style={[styles.helperText, { color: colors.muted }]}>No courses yet. Create a course first.</Text>
             ) : null}
             <View style={styles.chipRow}>
               {courses.map((item) => (
@@ -664,7 +664,7 @@ export default function AdminManagementScreen() {
               ))}
             </View>
 
-            <Text style={styles.fieldLabel}>Status</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Status</Text>
             <View style={styles.chipRow}>
               {ENROLLMENT_STATUSES.map((status) => (
                 <Button
@@ -691,12 +691,12 @@ export default function AdminManagementScreen() {
               <EmptyState title="No enrollments" message="Enroll a student in a course to get started." />
             ) : null}
             {enrollments.map((item) => (
-              <View key={item._id} style={styles.row}>
+              <View key={item._id} style={[styles.row, { borderTopColor: colors.border }]}>
                 <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>
+                  <Text style={[styles.rowTitle, { color: colors.text }]}>
                     {item.student?.name || 'Student'} - {item.course?.code || 'Course'}
                   </Text>
-                  <Text style={styles.rowMeta}>
+                  <Text style={[styles.rowMeta, { color: colors.muted }]}>
                     {item.course?.name || 'Course'} · {capitalize(item.status)}
                   </Text>
                 </View>
@@ -719,9 +719,9 @@ export default function AdminManagementScreen() {
           </Card>
         ) : null}
         {activeSection === 'users' ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>User accounts</Text>
-            <Text style={styles.helperText}>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>User accounts</Text>
+            <Text style={[styles.helperText, { color: colors.muted }]}>
               Create sign-in accounts for administrators or faculty. Student sign-ins are created automatically with a student record; a manually created student account is linked to that record by email. Passwords are hashed on the server.
             </Text>
             <FormField
@@ -743,7 +743,7 @@ export default function AdminManagementScreen() {
               value={userForm.password}
             />
 
-            <Text style={styles.fieldLabel}>Role</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Role</Text>
             <View style={styles.chipRow}>
               {USER_ROLES.map((role) => (
                 <Button
@@ -765,10 +765,10 @@ export default function AdminManagementScreen() {
               <EmptyState title="No user accounts" message="Create the first account to get started." />
             ) : null}
             {users.map((item) => (
-              <View key={item._id} style={styles.row}>
+              <View key={item._id} style={[styles.row, { borderTopColor: colors.border }]}>
                 <View style={styles.rowText}>
-                  <Text style={styles.rowTitle}>{item.name}</Text>
-                  <Text style={styles.rowMeta}>{item.email} · {capitalize(item.role)}</Text>
+                  <Text style={[styles.rowTitle, { color: colors.text }]}>{item.name}</Text>
+                  <Text style={[styles.rowMeta, { color: colors.muted }]}>{item.email} · {capitalize(item.role)}</Text>
                 </View>
               </View>
             ))}

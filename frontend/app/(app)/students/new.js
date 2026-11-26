@@ -7,11 +7,13 @@ import Screen from '../../../components/Screen';
 import StudentForm from '../../../components/StudentForm';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../../constants/theme';
 import { useNotice } from '../../../contexts/NoticeContext';
+import { useTheme } from '../../../contexts/ThemeContext';
 import { describeApiError } from '../../../services/api';
 import { createStudent } from '../../../services/studentService';
 
 export default function NewStudentScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { showNotice } = useNotice();
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -35,8 +37,8 @@ export default function NewStudentScreen() {
     <Screen>
       <View style={styles.stack}>
         <View style={styles.heading}>
-          <Text style={styles.title}>New student record</Text>
-          <Text style={styles.subtitle}>
+          <Text style={[styles.title, { color: colors.text }]}>New student record</Text>
+          <Text style={[styles.subtitle, { color: colors.muted }]}>
             Enter the student profile details below. The server validates and normalizes every field.
           </Text>
         </View>

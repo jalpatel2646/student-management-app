@@ -21,6 +21,7 @@ import StudentCard from '../../../components/StudentCard';
 import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../../constants/theme';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useNotice } from '../../../contexts/NoticeContext';
+import { useTheme } from '../../../contexts/ThemeContext';
 import useDebouncedValue from '../../../hooks/useDebouncedValue';
 import { describeApiError } from '../../../services/api';
 import { listStudents } from '../../../services/studentService';
@@ -36,6 +37,7 @@ function SearchIcon({ size = 16, color = COLORS.mutedText }) {
 export default function StudentsScreen() {
   const router = useRouter();
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const { notice, clearNotice } = useNotice();
   const isAdmin = user?.role === 'admin';
 
@@ -108,22 +110,22 @@ export default function StudentsScreen() {
       {/* Top Editorial Eyebrow & Headline */}
       <View style={styles.heroSection}>
         <View style={styles.eyebrowContainer}>
-          <View style={styles.eyebrowLine} />
-          <Text style={styles.eyebrowText}>ACADEMIC DIRECTORY</Text>
-          <View style={styles.eyebrowLine} />
+          <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
+          <Text style={[styles.eyebrowText, { color: colors.primary }]}>ACADEMIC DIRECTORY</Text>
+          <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
         </View>
-        <Text style={styles.headline}>
-          Student <Text style={styles.headlineAccent}>Directory</Text>
+        <Text style={[styles.headline, { color: colors.text }]}>
+          Student <Text style={[styles.headlineAccent, { color: colors.primary }]}>Directory</Text>
         </Text>
-        <Text style={styles.subheadline}>
+        <Text style={[styles.subheadline, { color: colors.muted }]}>
           Explore enrolled students, enrollment records, and academic profiles.
         </Text>
       </View>
 
       {/* Top Controls Row (Total pill & Add Student button) */}
       <View style={styles.controlsRow}>
-        <View style={styles.countBadge}>
-          <Text style={styles.countBadgeText}>
+        <View style={[styles.countBadge, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.primarySoft, borderColor: colors.borderGold }]}>
+          <Text style={[styles.countBadgeText, { color: isDark ? colors.primary : colors.primaryDark }]}>
             • {count} {count === 1 ? 'STUDENT' : 'STUDENTS'} ENROLLED
           </Text>
         </View>
@@ -131,9 +133,9 @@ export default function StudentsScreen() {
         {isAdmin ? (
           <Pressable
             onPress={() => router.push('/students/new')}
-            style={({ pressed }) => [styles.addButton, pressed && { opacity: 0.85 }]}
+            style={({ pressed }) => [styles.addButton, { backgroundColor: colors.primary }, pressed && { opacity: 0.85 }]}
           >
-            <Text style={styles.addButtonText}>+ New Student</Text>
+            <Text style={[styles.addButtonText, { color: isDark ? '#0D0D12' : '#FFFFFF' }]}>+ New Student</Text>
           </Pressable>
         ) : null}
       </View>
@@ -147,18 +149,18 @@ export default function StudentsScreen() {
       ) : null}
 
       {/* Warm Editorial Search Bar (Matches Reference Image 1) */}
-      <View style={styles.searchContainer}>
-        <SearchIcon size={16} color={COLORS.mutedText} />
+      <View style={[styles.searchContainer, { backgroundColor: isDark ? '#131319' : colors.surface, borderColor: colors.border }]}>
+        <SearchIcon size={16} color={colors.mutedText} />
         <TextInput
           placeholder="Search by name or enrollment number..."
-          placeholderTextColor={COLORS.mutedText}
-          style={styles.searchInput}
+          placeholderTextColor={colors.mutedText}
+          style={[styles.searchInput, { color: colors.text }]}
           value={search}
           onChangeText={setSearch}
         />
         {search ? (
           <Pressable onPress={() => setSearch('')}>
-            <Text style={styles.clearSearchText}>✕</Text>
+            <Text style={[styles.clearSearchText, { color: colors.mutedText }]}>✕</Text>
           </Pressable>
         ) : null}
       </View>
@@ -167,9 +169,17 @@ export default function StudentsScreen() {
       <View style={styles.filterPillsRow}>
         <Pressable
           onPress={() => setSemester(null)}
-          style={[styles.filterPill, semester === null && styles.filterPillActive]}
+          style={[
+            styles.filterPill,
+            { backgroundColor: isDark ? '#1C1C24' : colors.surfaceMuted, borderColor: colors.border },
+            semester === null && [styles.filterPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+          ]}
         >
-          <Text style={[styles.filterPillText, semester === null && styles.filterPillTextActive]}>
+          <Text style={[
+            styles.filterPillText,
+            { color: colors.mutedText },
+            semester === null && [styles.filterPillTextActive, { color: isDark ? '#0D0D12' : '#FFFFFF' }],
+          ]}>
             All Semesters
           </Text>
         </Pressable>
@@ -178,9 +188,17 @@ export default function StudentsScreen() {
           <Pressable
             key={sem}
             onPress={() => setSemester(semester === sem ? null : sem)}
-            style={[styles.filterPill, semester === sem && styles.filterPillActive]}
+            style={[
+              styles.filterPill,
+              { backgroundColor: isDark ? '#1C1C24' : colors.surfaceMuted, borderColor: colors.border },
+              semester === sem && [styles.filterPillActive, { backgroundColor: colors.primary, borderColor: colors.primary }],
+            ]}
           >
-            <Text style={[styles.filterPillText, semester === sem && styles.filterPillTextActive]}>
+            <Text style={[
+              styles.filterPillText,
+              { color: colors.mutedText },
+              semester === sem && [styles.filterPillTextActive, { color: isDark ? '#0D0D12' : '#FFFFFF' }],
+            ]}>
               Sem {sem}
             </Text>
           </Pressable>

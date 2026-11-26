@@ -17,6 +17,7 @@ import SelectField from '../../components/SelectField';
 import { COLORS, FONTS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { describeApiError } from '../../services/api';
 import { listCourses } from '../../services/courseService';
 import { listEnrollments } from '../../services/enrollmentService';
@@ -27,6 +28,7 @@ const REMARK_OPTIONS = ['Excellent', 'Good', 'Average', 'Below average', 'Poor',
 
 export default function ResultsScreen() {
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const { notice, clearNotice } = useNotice();
   const canRecord = user?.role === 'admin' || user?.role === 'faculty';
 
@@ -259,21 +261,21 @@ export default function ResultsScreen() {
 
         <View style={styles.heroSection}>
           <View style={styles.eyebrowContainer}>
-            <View style={styles.eyebrowLine} />
-            <Text style={styles.eyebrowText}>ACADEMIC PERFORMANCE</Text>
-            <View style={styles.eyebrowLine} />
+            <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.eyebrowText, { color: colors.primary }]}>ACADEMIC PERFORMANCE</Text>
+            <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
           </View>
-          <Text style={styles.headline}>
-            Semester <Text style={styles.headlineAccent}>Results</Text>
+          <Text style={[styles.headline, { color: colors.text }]}>
+            Semester <Text style={[styles.headlineAccent, { color: colors.primary }]}>Results</Text>
           </Text>
-          <Text style={styles.subheadline}>
+          <Text style={[styles.subheadline, { color: colors.muted }]}>
             Grades, marks, and official academic transcript
           </Text>
         </View>
 
         {canRecord ? (
-          <Card style={styles.card}>
-            <Text style={styles.cardTitle}>Record marks</Text>
+          <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.cardTitle, { color: colors.text }]}>Record marks</Text>
             {formError ? <Banner message={formError} onDismiss={() => setFormError('')} variant="error" /> : null}
             <SelectField
               label="Semester"
@@ -348,7 +350,7 @@ export default function ResultsScreen() {
               value={marks}
             />
 
-            <Text style={styles.fieldLabel}>Remarks</Text>
+            <Text style={[styles.fieldLabel, { color: colors.text }]}>Remarks</Text>
             <View style={styles.chipRow}>
               {REMARK_OPTIONS.map((option) => (
                 <Button
@@ -363,8 +365,8 @@ export default function ResultsScreen() {
           </Card>
         ) : null}
 
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>{user?.role === 'student' ? 'My results' : 'Result history'}</Text>
+        <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>{user?.role === 'student' ? 'My results' : 'Result history'}</Text>
           {user?.role !== 'student' ? (
             <>
               <SelectField
@@ -413,11 +415,11 @@ export default function ResultsScreen() {
           {!loading && results.length > 0 ? (
             <View style={styles.list}>
               {results.map((result) => (
-                <View key={result._id} style={styles.row}>
-                  <Text style={styles.rowTitle}>
+                <View key={result._id} style={[styles.row, { borderBottomColor: colors.border }]}>
+                  <Text style={[styles.rowTitle, { color: colors.text }]}>
                     {result.student?.name || 'Student'} - {result.course?.code || 'Course'}
                   </Text>
-                  <Text style={styles.rowMeta}>
+                  <Text style={[styles.rowMeta, { color: colors.muted }]}>
                     Marks: {result.marks} | Grade: {result.grade}
                   </Text>
                 </View>
@@ -426,8 +428,8 @@ export default function ResultsScreen() {
           ) : null}
         </Card>
 
-        <Card style={styles.card}>
-          <Text style={styles.cardTitle}>{user?.role === 'student' ? 'My Transcript' : 'Transcript'}</Text>
+        <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>{user?.role === 'student' ? 'My Transcript' : 'Transcript'}</Text>
           {user?.role !== 'student' ? (
             <SelectField
               emptyMessage="No students yet."
@@ -449,12 +451,12 @@ export default function ResultsScreen() {
 
           {transcript ? (
             <View style={styles.transcript}>
-              <Text style={styles.rowTitle}>{transcript.student?.name}</Text>
-              <Text style={styles.rowMeta}>
+              <Text style={[styles.rowTitle, { color: colors.text }]}>{transcript.student?.name}</Text>
+              <Text style={[styles.rowMeta, { color: colors.muted }]}>
                 Courses: {transcript.summary.totalCourses} | Average: {transcript.summary.averageMarks}
               </Text>
               {transcript.results.map((result) => (
-                <Text key={result._id} style={styles.rowMeta}>
+                <Text key={result._id} style={[styles.rowMeta, { color: colors.muted }]}>
                   {result.course?.code}: {result.marks} ({result.grade})
                 </Text>
               ))}

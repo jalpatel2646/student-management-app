@@ -26,6 +26,7 @@ import {
   leaveReasonLabel,
 } from '../../constants/eventCategories';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { describeApiError } from '../../services/api';
 import { listAttendance } from '../../services/attendanceService';
 import { createEvent, deleteEvent, listEvents, updateEvent } from '../../services/eventService';
@@ -98,6 +99,7 @@ function buildGrid(monthCursor) {
 
 export default function CalendarScreen() {
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const { width } = useWindowDimensions();
   const isAdmin = user?.role === 'admin';
   const isWide = width >= 900;
@@ -415,40 +417,40 @@ export default function CalendarScreen() {
       {/* Editorial Eyebrow & Headline */}
       <View style={styles.heroSection}>
         <View style={styles.eyebrowContainer}>
-          <View style={styles.eyebrowLine} />
-          <Text style={styles.eyebrowText}>ACADEMIC SCHEDULE</Text>
-          <View style={styles.eyebrowLine} />
+          <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
+          <Text style={[styles.eyebrowText, { color: colors.primary }]}>ACADEMIC SCHEDULE</Text>
+          <View style={[styles.eyebrowLine, { backgroundColor: colors.border }]} />
         </View>
-        <Text style={styles.headline}>
-          Academic <Text style={styles.headlineAccent}>Calendar</Text>
+        <Text style={[styles.headline, { color: colors.text }]}>
+          Academic <Text style={[styles.headlineAccent, { color: colors.primary }]}>Calendar</Text>
         </Text>
-        <Text style={styles.subheadline}>
+        <Text style={[styles.subheadline, { color: colors.muted }]}>
           View term schedules, holidays, lecture attendance, and leave requests.
         </Text>
       </View>
 
       <View style={[styles.layout, isWide ? styles.layoutWide : null]}>
         <View style={styles.calendarColumn}>
-          <Card style={styles.panel}>
+          <Card style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.monthRow}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Previous month"
                 onPress={() => navigateMonth(-1)}
-                style={styles.navButton}
+                style={[styles.navButton, { borderColor: colors.border }]}
               >
-                <Text style={styles.navButtonText}>‹</Text>
+                <Text style={[styles.navButtonText, { color: colors.text }]}>‹</Text>
               </Pressable>
 
-              <Text style={styles.monthLabel}>{monthLabel}</Text>
+              <Text style={[styles.monthLabel, { color: colors.text }]}>{monthLabel}</Text>
 
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Next month"
                 onPress={() => navigateMonth(1)}
-                style={styles.navButton}
+                style={[styles.navButton, { borderColor: colors.border }]}
               >
-                <Text style={styles.navButtonText}>›</Text>
+                <Text style={[styles.navButtonText, { color: colors.text }]}>›</Text>
               </Pressable>
             </View>
 
@@ -456,15 +458,15 @@ export default function CalendarScreen() {
               accessibilityRole="button"
               accessibilityLabel="Go to today"
               onPress={goToday}
-              style={styles.todayButton}
+              style={[styles.todayButton, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.primarySoft }]}
             >
-              <Text style={styles.todayButtonText}>Today</Text>
+              <Text style={[styles.todayButtonText, { color: isDark ? colors.primary : colors.primaryDark }]}>Today</Text>
             </Pressable>
 
             <View style={styles.weekdayRow}>
               {WEEKDAY_LABELS.map((label, index) => (
                 <View key={`${label}-${index}`} style={styles.weekdayCell}>
-                  <Text style={styles.weekdayText}>{label}</Text>
+                  <Text style={[styles.weekdayText, { color: colors.muted }]}>{label}</Text>
                 </View>
               ))}
             </View>
@@ -497,7 +499,7 @@ export default function CalendarScreen() {
                       <Text
                         style={[
                           styles.dayNumber,
-                          !cell.inMonth ? styles.dayNumberOutside : null,
+                          { color: isSelected ? '#FFFFFF' : cell.inMonth ? colors.text : colors.mutedText },
                           isSunday && !isSelected && !isToday ? styles.dayNumberSunday : null,
                           isSelected ? styles.dayNumberSelected : null,
                           isToday && !isSelected ? styles.dayNumberToday : null,
@@ -522,12 +524,12 @@ export default function CalendarScreen() {
         </View>
 
         <View style={styles.detailsColumn}>
-          <Card style={styles.panel}>
-            <Text style={styles.selectedDateLabel}>{formatLongDate(selectedDate)}</Text>
+          <Card style={[styles.panel, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <Text style={[styles.selectedDateLabel, { color: colors.text }]}>{formatLongDate(selectedDate)}</Text>
 
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Events</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Events</Text>
                 {isAdmin ? (
                   <Pressable
                     accessibilityRole="button"
@@ -541,26 +543,26 @@ export default function CalendarScreen() {
               </View>
 
               {selectedEvents.length === 0 ? (
-                <Text style={styles.empty}>No events.</Text>
+                <Text style={[styles.empty, { color: colors.muted }]}>No events.</Text>
               ) : (
                 selectedEvents.map((event) => (
                   <Pressable
                     key={event._id}
                     accessibilityRole={isAdmin ? 'button' : undefined}
                     onPress={isAdmin ? () => openEditEvent(event) : undefined}
-                    style={styles.itemRow}
+                    style={[styles.itemRow, { borderBottomColor: colors.border }]}
                   >
                     <View style={[styles.eventBar, { backgroundColor: categoryColor(event.category) }]} />
                     <View style={styles.itemInfo}>
-                      <Text style={styles.itemTitle}>{event.title}</Text>
-                      <Text style={styles.itemMeta}>
+                      <Text style={[styles.itemTitle, { color: colors.text }]}>{event.title}</Text>
+                      <Text style={[styles.itemMeta, { color: colors.muted }]}>
                         {categoryLabel(event.category)}
                         {event.startTime
                           ? ` · ${event.startTime}${event.endTime ? `–${event.endTime}` : ''}`
                           : ''}
                       </Text>
                       {event.description ? (
-                        <Text style={styles.itemDescription}>{event.description}</Text>
+                        <Text style={[styles.itemDescription, { color: colors.muted }]}>{event.description}</Text>
                       ) : null}
                     </View>
                   </Pressable>
@@ -570,7 +572,7 @@ export default function CalendarScreen() {
 
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Leaves</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Leaves</Text>
                 {!isAdmin && !isPastDate ? (
                   <Pressable
                     accessibilityRole="button"
@@ -584,36 +586,36 @@ export default function CalendarScreen() {
               </View>
 
               {!isAdmin && isPastDate ? (
-                <Text style={styles.empty}>Leave cannot be applied for past dates.</Text>
+                <Text style={[styles.empty, { color: colors.muted }]}>Leave cannot be applied for past dates.</Text>
               ) : null}
 
               {selectedLeaves.length === 0 ? (
-                <Text style={styles.empty}>No leaves.</Text>
+                <Text style={[styles.empty, { color: colors.muted }]}>No leaves.</Text>
               ) : (
                 selectedLeaves.map((leave) => (
-                  <View key={leave._id} style={styles.leaveRow}>
+                  <View key={leave._id} style={[styles.leaveRow, { borderBottomColor: colors.border }]}>
                     <View style={styles.itemInfo}>
-                      <Text style={styles.itemTitle}>{leaveReasonLabel(leave.reason)}</Text>
-                      <Text style={styles.itemMeta}>
+                      <Text style={[styles.itemTitle, { color: colors.text }]}>{leaveReasonLabel(leave.reason)}</Text>
+                      <Text style={[styles.itemMeta, { color: colors.muted }]}>
                         {leave.student?.name ? `${leave.student.name} · ` : ''}
                         {leave.startDate.slice(0, 10)}
                         {leave.endDate.slice(0, 10) !== leave.startDate.slice(0, 10)
                           ? ` → ${leave.endDate.slice(0, 10)}`
                           : ''}
                       </Text>
-                      {leave.note ? <Text style={styles.itemDescription}>{leave.note}</Text> : null}
+                      {leave.note ? <Text style={[styles.itemDescription, { color: colors.muted }]}>{leave.note}</Text> : null}
                     </View>
 
                     <View
                       style={[
                         styles.statusChip,
-                        { borderColor: LEAVE_STATUS_COLORS[leave.status] || COLORS.muted },
+                        { borderColor: LEAVE_STATUS_COLORS[leave.status] || colors.muted },
                       ]}
                     >
                       <Text
                         style={[
                           styles.statusText,
-                          { color: LEAVE_STATUS_COLORS[leave.status] || COLORS.muted },
+                          { color: LEAVE_STATUS_COLORS[leave.status] || colors.muted },
                         ]}
                       >
                         {leave.status}
@@ -647,32 +649,32 @@ export default function CalendarScreen() {
 
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Attendance</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Attendance</Text>
               </View>
 
               {loadingAttendance ? (
                 <LoadingState message="Loading attendance..." />
               ) : attendance.length === 0 ? (
-                <Text style={styles.empty}>No subject entries.</Text>
+                <Text style={[styles.empty, { color: colors.muted }]}>No subject entries.</Text>
               ) : (
                 attendance.map((record) => (
-                  <View key={record._id} style={styles.itemRow}>
+                  <View key={record._id} style={[styles.itemRow, { borderBottomColor: colors.border }]}>
                     <View style={styles.itemInfo}>
-                      <Text style={styles.itemTitle}>
+                      <Text style={[styles.itemTitle, { color: colors.text }]}>
                         {record.student?.name || 'Student'}
                       </Text>
-                      <Text style={styles.itemMeta}>{record.course}</Text>
+                      <Text style={[styles.itemMeta, { color: colors.muted }]}>{record.course}</Text>
                     </View>
                     <View
                       style={[
                         styles.statusChip,
-                        { borderColor: ATTENDANCE_STATUS_COLORS[record.status] || COLORS.muted },
+                        { borderColor: ATTENDANCE_STATUS_COLORS[record.status] || colors.muted },
                       ]}
                     >
                       <Text
                         style={[
                           styles.statusText,
-                          { color: ATTENDANCE_STATUS_COLORS[record.status] || COLORS.muted },
+                          { color: ATTENDANCE_STATUS_COLORS[record.status] || colors.muted },
                         ]}
                       >
                         {record.status}
@@ -685,9 +687,9 @@ export default function CalendarScreen() {
 
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>Assignments</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>Assignments</Text>
               </View>
-              <Text style={styles.empty}>None due.</Text>
+              <Text style={[styles.empty, { color: colors.muted }]}>None due.</Text>
             </View>
           </Card>
         </View>

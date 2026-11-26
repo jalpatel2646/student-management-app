@@ -25,6 +25,7 @@ import {
 } from '../../../../constants/theme';
 import { useAuth } from '../../../../contexts/AuthContext';
 import { useNotice } from '../../../../contexts/NoticeContext';
+import { useTheme } from '../../../../contexts/ThemeContext';
 import { describeApiError } from '../../../../services/api';
 import {
   deleteStudent,
@@ -53,15 +54,15 @@ function formatDate(value) {
   return new Date(value).toLocaleString();
 }
 
-function DetailRow({ label, value }) {
+function DetailRow({ label, value, colors }) {
   return (
     <View
       accessible
       accessibilityLabel={`${label}: ${value}`}
-      style={styles.detailRow}
+      style={[styles.detailRow, colors ? { borderBottomColor: colors.border } : null]}
     >
-      <Text style={styles.detailLabel}>{label}</Text>
-      <Text style={styles.detailValue}>{value}</Text>
+      <Text style={[styles.detailLabel, colors ? { color: colors.muted } : null]}>{label}</Text>
+      <Text style={[styles.detailValue, colors ? { color: colors.text } : null]}>{value}</Text>
     </View>
   );
 }
@@ -71,6 +72,7 @@ export default function StudentDetailScreen() {
   const params = useLocalSearchParams();
   const id = normalizeParam(params.id);
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const { notice, clearNotice, showNotice } = useNotice();
   const isAdmin = user?.role === 'admin';
   const studentRef = useRef(null);
@@ -209,41 +211,41 @@ export default function StudentDetailScreen() {
               />
             ) : null}
 
-            <Card style={styles.profileCard}>
+            <Card style={[styles.profileCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.profileRow}>
-                <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{getInitials(student.name)}</Text>
+                <View style={[styles.avatar, { backgroundColor: colors.primarySoft }]}>
+                  <Text style={[styles.avatarText, { color: isDark ? colors.primary : colors.primaryDark }]}>{getInitials(student.name)}</Text>
                 </View>
 
                 <View style={styles.profileText}>
-                  <Text style={styles.name}>{student.name}</Text>
-                  <Text style={styles.enrollment}>{student.enrollmentNumber}</Text>
-                  <Text style={styles.department}>{student.department}</Text>
+                  <Text style={[styles.name, { color: colors.text }]}>{student.name}</Text>
+                  <Text style={[styles.enrollment, { color: colors.muted }]}>{student.enrollmentNumber}</Text>
+                  <Text style={[styles.department, { color: colors.muted }]}>{student.department}</Text>
                 </View>
 
-                <View style={styles.semesterBadge}>
-                  <Text style={styles.semesterText}>Semester {student.semester}</Text>
+                <View style={[styles.semesterBadge, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.surfaceMuted }]}>
+                  <Text style={[styles.semesterText, { color: isDark ? colors.primary : colors.primaryDark }]}>Semester {student.semester}</Text>
                 </View>
               </View>
             </Card>
 
-            <Card style={styles.detailCard}>
-              <Text style={styles.cardTitle}>Contact information</Text>
-              <DetailRow label="Email" value={student.email} />
-              <DetailRow label="Phone" value={student.phone} />
-              <DetailRow label="Department" value={student.department} />
-              <DetailRow label="Semester" value={String(student.semester)} />
-              <DetailRow label="Created" value={formatDate(student.createdAt)} />
-              <DetailRow label="Last updated" value={formatDate(student.updatedAt)} />
+            <Card style={[styles.detailCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+              <Text style={[styles.cardTitle, { color: colors.text }]}>Contact information</Text>
+              <DetailRow colors={colors} label="Email" value={student.email} />
+              <DetailRow colors={colors} label="Phone" value={student.phone} />
+              <DetailRow colors={colors} label="Department" value={student.department} />
+              <DetailRow colors={colors} label="Semester" value={String(student.semester)} />
+              <DetailRow colors={colors} label="Created" value={formatDate(student.createdAt)} />
+              <DetailRow colors={colors} label="Last updated" value={formatDate(student.updatedAt)} />
             </Card>
 
             {attendanceSummary ? (
-              <Card style={styles.detailCard}>
-                <Text style={styles.cardTitle}>Attendance summary</Text>
-                <DetailRow label="Total" value={String(attendanceSummary.total)} />
-                <DetailRow label="Present" value={String(attendanceSummary.present)} />
-                <DetailRow label="Absent" value={String(attendanceSummary.absent)} />
-                <DetailRow label="Late" value={String(attendanceSummary.late)} />
+              <Card style={[styles.detailCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                <Text style={[styles.cardTitle, { color: colors.text }]}>Attendance summary</Text>
+                <DetailRow colors={colors} label="Total" value={String(attendanceSummary.total)} />
+                <DetailRow colors={colors} label="Present" value={String(attendanceSummary.present)} />
+                <DetailRow colors={colors} label="Absent" value={String(attendanceSummary.absent)} />
+                <DetailRow colors={colors} label="Late" value={String(attendanceSummary.late)} />
               </Card>
             ) : null}
 

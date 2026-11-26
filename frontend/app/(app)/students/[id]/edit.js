@@ -9,6 +9,7 @@ import Screen from '../../../../components/Screen';
 import StudentForm from '../../../../components/StudentForm';
 import { COLORS, SPACING, TYPOGRAPHY } from '../../../../constants/theme';
 import { useNotice } from '../../../../contexts/NoticeContext';
+import { useTheme } from '../../../../contexts/ThemeContext';
 import { describeApiError } from '../../../../services/api';
 import { getStudentById, updateStudent } from '../../../../services/studentService';
 
@@ -18,6 +19,7 @@ function normalizeParam(value) {
 
 export default function EditStudentScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const params = useLocalSearchParams();
   const id = normalizeParam(params.id);
   const { showNotice } = useNotice();
@@ -97,8 +99,8 @@ export default function EditStudentScreen() {
         {!loading && !error && student ? (
           <>
             <View style={styles.heading}>
-              <Text style={styles.title}>Update student details</Text>
-              <Text style={styles.subtitle}>
+              <Text style={[styles.title, { color: colors.text }]}>Update student details</Text>
+              <Text style={[styles.subtitle, { color: colors.muted }]}>
                 Changes are saved to the backend immediately after validation.
               </Text>
             </View>
