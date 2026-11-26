@@ -4,31 +4,31 @@ import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
 const VARIANT_STYLES = {
   success: {
     container: {
-      backgroundColor: COLORS.successSoft,
-      borderColor: '#BBF7D0',
+      backgroundColor: 'rgba(16, 185, 129, 0.15)',
+      borderColor: 'rgba(16, 185, 129, 0.3)',
     },
-    text: COLORS.success,
+    text: '#34D399',
   },
   error: {
     container: {
-      backgroundColor: COLORS.dangerSoft,
-      borderColor: '#FECACA',
+      backgroundColor: 'rgba(239, 68, 68, 0.15)',
+      borderColor: 'rgba(239, 68, 68, 0.3)',
     },
-    text: COLORS.danger,
+    text: '#F87171',
   },
   info: {
     container: {
-      backgroundColor: COLORS.primarySoft,
-      borderColor: '#BFDBFE',
+      backgroundColor: 'rgba(245, 184, 46, 0.15)',
+      borderColor: 'rgba(245, 184, 46, 0.3)',
     },
-    text: COLORS.primaryDark,
+    text: '#F5B82E',
   },
   warning: {
     container: {
-      backgroundColor: COLORS.warningSoft,
-      borderColor: '#FDE68A',
+      backgroundColor: 'rgba(245, 158, 11, 0.15)',
+      borderColor: 'rgba(245, 158, 11, 0.3)',
     },
-    text: COLORS.warning,
+    text: '#FBBF24',
   },
 };
 

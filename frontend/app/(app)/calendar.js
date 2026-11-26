@@ -1241,6 +1241,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   chipTextSelected: {
-    color: COLORS.white,
+    color: COLORS.darkText,
+    fontWeight: '800',
   },
 });

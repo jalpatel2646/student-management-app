@@ -122,12 +122,12 @@ const styles = StyleSheet.create({
   capsule: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#16161E',
     borderRadius: RADII.full,
     paddingHorizontal: 8,
     paddingVertical: 6,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: '#2A2A38',
     gap: 4,
     ...SHADOWS.floating,
   },
@@ -140,7 +140,9 @@ const styles = StyleSheet.create({
     borderRadius: RADII.full,
   },
   tabItemActive: {
-    backgroundColor: COLORS.primarySoft, // Soft terracotta pill highlight
+    backgroundColor: 'rgba(245, 184, 46, 0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 184, 46, 0.35)',
   },
   tabLabel: {
     color: COLORS.muted,
@@ -148,7 +150,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   tabLabelActive: {
-    color: COLORS.primary,
+    color: '#F5B82E',
     fontWeight: '800',
   },
 });

@@ -4,7 +4,7 @@
     "slug": "nexora-attendance",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "scheme": "studentmanagement",
     "plugins": [
       "expo-router",

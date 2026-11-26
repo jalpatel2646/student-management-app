@@ -242,7 +242,7 @@ export default function ProfileScreen() {
             }}
             style={({ pressed }) => [
               styles.signOutButton,
-              pressed && { opacity: 0.8, backgroundColor: '#FBE8E5' },
+              pressed && { opacity: 0.8, backgroundColor: 'rgba(239, 68, 68, 0.2)' },
             ]}
           >
             <Text style={styles.signOutText}>Sign out of account</Text>
@@ -320,15 +320,17 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   roleChip: {
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: 'rgba(245, 184, 46, 0.15)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADII.full,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 184, 46, 0.3)',
   },
   roleChipText: {
     fontSize: 11,
-    fontWeight: '700',
-    color: COLORS.primaryDark,
+    fontWeight: '800',
+    color: '#F5B82E',
     letterSpacing: 0.5,
   },
   avatarRow: {
@@ -342,7 +344,7 @@ const styles = StyleSheet.create({
     height: 72,
     borderRadius: 36,
     borderWidth: 2,
-    borderColor: COLORS.primary,
+    borderColor: '#F5B82E',
   },
   avatarPlaceholder: {
     width: 72,
@@ -350,12 +352,12 @@ const styles = StyleSheet.create({
     borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: COLORS.primarySoft,
-    borderWidth: 1.5,
-    borderColor: '#E8C5B5',
+    backgroundColor: 'rgba(245, 184, 46, 0.15)',
+    borderWidth: 2,
+    borderColor: '#F5B82E',
   },
   avatarPlaceholderText: {
-    color: COLORS.primaryDark,
+    color: '#F5B82E',
     fontSize: 22,
     fontWeight: '800',
   },
@@ -366,17 +368,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#20202A',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: '#2E2E3A',
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: RADII.sm,
+    borderRadius: RADII.button,
   },
   avatarButtonText: {
     fontSize: 13,
     fontWeight: '600',
-    color: COLORS.text,
+    color: '#FFFFFF',
   },
   removePhotoButton: {
     paddingHorizontal: 12,
@@ -391,6 +393,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primary,
     borderRadius: RADII.button,
     marginTop: SPACING.xs,
+    ...SHADOWS.goldGlow,
   },
   signOutSection: {
     marginTop: SPACING.xs,
@@ -401,14 +404,14 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: RADII.button,
     borderWidth: 1,
-    borderColor: '#F1CCC6',
-    backgroundColor: '#FFF5F4',
+    borderColor: 'rgba(239, 68, 68, 0.25)',
+    backgroundColor: 'rgba(239, 68, 68, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   signOutText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#B83A2E',
+    color: '#EF4444',
   },
 });

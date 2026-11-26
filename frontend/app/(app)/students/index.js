@@ -310,15 +310,17 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   countBadge: {
-    backgroundColor: '#F7EDE7',
+    backgroundColor: 'rgba(245, 184, 46, 0.15)',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADII.full,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 184, 46, 0.3)',
   },
   countBadgeText: {
     fontSize: 11,
     fontWeight: '800',
-    color: COLORS.primaryDark,
+    color: '#F5B82E',
     letterSpacing: 0.5,
   },
   addButton: {
@@ -328,16 +330,16 @@ const styles = StyleSheet.create({
     borderRadius: RADII.full,
   },
   addButtonText: {
-    color: '#FFFFFF',
+    color: '#0D0D12',
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.surface,
+    backgroundColor: '#131319',
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: '#262632',
     borderRadius: RADII.full,
     paddingHorizontal: 14,
     height: 44,
@@ -378,8 +380,8 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   filterPillTextActive: {
-    color: '#FFFFFF',
-    fontWeight: '700',
+    color: '#0D0D12',
+    fontWeight: '800',
   },
   separator: {
     height: 10,

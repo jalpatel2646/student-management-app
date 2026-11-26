@@ -68,7 +68,7 @@ export default function AppHeader({ title = 'Student Portal', onOpenDrawer }) {
 
 const styles = StyleSheet.create({
   safe: {
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.background,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
     zIndex: 10,
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,
-    backgroundColor: COLORS.surface,
+    backgroundColor: COLORS.background,
   },
   menuButton: {
     width: 40,
@@ -114,8 +114,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    color: COLORS.white,
+    color: COLORS.darkText,
     fontSize: 13,
-    fontWeight: '800',
+    fontWeight: '900',
   },
 });

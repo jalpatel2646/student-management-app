@@ -695,35 +695,41 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   presentPill: {
-    backgroundColor: '#E6F5EA', // Soft Mint from Reference Image 1
+    backgroundColor: 'rgba(16, 185, 129, 0.16)',
     paddingHorizontal: SPACING.sm,
     paddingVertical: 4,
     borderRadius: RADII.full,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.3)',
   },
   presentPillText: {
-    color: '#2D7D46',
+    color: '#34D399',
     fontSize: 11,
     fontWeight: '800',
   },
   absentPill: {
-    backgroundColor: '#FCECE9', // Soft Blush from Reference Image 1
+    backgroundColor: 'rgba(239, 68, 68, 0.16)',
     paddingHorizontal: SPACING.sm,
     paddingVertical: 4,
     borderRadius: RADII.full,
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.3)',
   },
   absentPillText: {
-    color: '#C2412D',
+    color: '#F87171',
     fontSize: 11,
     fontWeight: '800',
   },
   latePill: {
-    backgroundColor: '#FEF6E4',
+    backgroundColor: 'rgba(245, 158, 11, 0.16)',
     paddingHorizontal: SPACING.sm,
     paddingVertical: 4,
     borderRadius: RADII.full,
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.3)',
   },
   latePillText: {
-    color: '#C27803',
+    color: '#FBBF24',
     fontSize: 11,
     fontWeight: '800',
   },
@@ -735,7 +741,9 @@ const styles = StyleSheet.create({
   aiBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: '#131319',
+    borderWidth: 1,
+    borderColor: '#262632',
     borderRadius: RADII.button,
     paddingHorizontal: SPACING.sm,
     height: 44,
@@ -747,15 +755,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   processButton: {
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: COLORS.primary,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 6,
     borderRadius: RADII.button,
   },
   processButtonText: {
-    color: COLORS.primary,
+    color: COLORS.darkText,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '800',
   },
   searchBar: {
     flexDirection: 'row',
@@ -815,13 +823,19 @@ const styles = StyleSheet.create({
     borderRadius: RADII.sm,
   },
   rowPresent: {
-    backgroundColor: '#E6F5EA', // Soft Mint row from Reference Image 1
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.22)',
   },
   rowAbsent: {
-    backgroundColor: '#FCECE9', // Soft Blush coral row
+    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(239, 68, 68, 0.22)',
   },
   rowLate: {
-    backgroundColor: '#FEF6E4', // Soft Amber row
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.22)',
   },
   tdIndex: {
     width: 32,
@@ -830,10 +844,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   textPresentIndex: {
-    color: '#2D7D46',
+    color: '#34D399',
   },
   textAbsent: {
-    color: '#C2412D',
+    color: '#F87171',
   },
   nameColumn: {
     flex: 1,
@@ -844,7 +858,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   textAbsentName: {
-    color: '#9C3A2C',
+    color: '#FCA5A5',
   },
   rollBadge: {
     width: 60,
@@ -857,16 +871,17 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   textPresentRoll: {
-    color: '#2D7D46',
+    color: '#34D399',
   },
   textAbsentRoll: {
-    color: '#C2412D',
+    color: '#F87171',
   },
   saveButton: {
     backgroundColor: COLORS.primary,
     borderRadius: RADII.button,
     height: 48,
     marginTop: SPACING.sm,
+    ...SHADOWS.goldGlow,
   },
   statusBadge: {
     paddingHorizontal: SPACING.sm,

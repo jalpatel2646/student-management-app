@@ -5,10 +5,11 @@ const VARIANT_STYLES = {
   primary: {
     backgroundColor: COLORS.primary,
     borderColor: COLORS.primary,
+    ...SHADOWS.goldGlow,
   },
   secondary: {
-    backgroundColor: COLORS.surface,
-    borderColor: COLORS.border,
+    backgroundColor: '#202028',
+    borderColor: '#30303E',
   },
   danger: {
     backgroundColor: COLORS.danger,
@@ -21,10 +22,10 @@ const VARIANT_STYLES = {
 };
 
 const LABEL_STYLES = {
-  primary: { color: COLORS.white },
-  secondary: { color: COLORS.text },
-  danger: { color: COLORS.white },
-  ghost: { color: COLORS.primary },
+  primary: { color: COLORS.darkText, fontWeight: '800' },
+  secondary: { color: COLORS.text, fontWeight: '700' },
+  danger: { color: COLORS.white, fontWeight: '700' },
+  ghost: { color: COLORS.primary, fontWeight: '700' },
 };
 
 export default function Button({
@@ -68,9 +69,9 @@ export default function Button({
 const styles = StyleSheet.create({
   base: {
     minHeight: LAYOUT.minTouchTarget,
-    borderRadius: RADII.md,
+    borderRadius: RADII.button,
     borderWidth: 1,
-    paddingHorizontal: SPACING.md,
+    paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     alignItems: 'center',
     justifyContent: 'center',

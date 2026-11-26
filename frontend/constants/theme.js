@@ -1,42 +1,51 @@
 import { Platform } from 'react-native';
 
 export const COLORS = {
-  // Warm Terracotta & Clay Palette (from reference images)
-  primary: '#B85D36',
-  primaryDark: '#9C4A26',
-  primarySoft: '#FBECE5',
+  // Luxury Dark Obsidian & Radiant Gold Palette
+  primary: '#F5B82E', // Radiant Warm Gold
+  primaryDark: '#D49A1B',
+  primarySoft: 'rgba(245, 184, 46, 0.15)',
   
-  // Warm Ivory / Parchment Backgrounds
-  background: '#F8F5EE',
-  surface: '#FFFFFF',
-  surfaceMuted: '#F3EFE7',
+  // Obsidian & Deep Charcoal Backgrounds
+  background: '#0D0D12', // Deep Obsidian Black
+  surface: '#18181F', // Dark Glass Card Surface
+  surfaceMuted: '#131318', // Deep Charcoal
+  surfaceElevated: '#22222C', // Hover / elevated surface
   
   // Typography Colors
-  text: '#1C1815',
-  muted: '#7D756E',
-  mutedText: '#A89F95',
-  border: '#EBE5DA',
-  borderLight: '#F4EFE6',
+  text: '#FFFFFF', // Crisp White
+  muted: '#9E9EA7', // Soft Slate Grey
+  mutedText: '#686873',
+  border: '#282833', // Subtle Dark Card Border
+  borderLight: '#1E1E26',
+  borderGold: 'rgba(245, 184, 46, 0.3)',
   
-  // Status Colors (Matching Reference Image 1)
-  danger: '#C2412D',
-  dangerSoft: '#FCECE9',
-  success: '#2D7D46',
-  successSoft: '#E6F5EA', // Soft mint green for present row & pill
-  warning: '#C27803',
-  warningSoft: '#FEF6E4',
-  info: '#B85D36',
-  infoSoft: '#FBECE5',
+  // Status Colors (Matching Reference Image)
+  danger: '#EF4444',
+  dangerSoft: 'rgba(239, 68, 68, 0.16)',
+  success: '#10B981',
+  successSoft: 'rgba(16, 185, 129, 0.16)',
+  warning: '#F59E0B',
+  warningSoft: 'rgba(245, 158, 11, 0.16)',
+  info: '#F5B82E',
+  infoSoft: 'rgba(245, 184, 46, 0.15)',
   white: '#FFFFFF',
-  overlay: 'rgba(28, 24, 21, 0.45)',
+  black: '#000000',
+  darkText: '#0D0D12', // Dark text on gold buttons
+  overlay: 'rgba(0, 0, 0, 0.75)',
   
-  // Custom Reference Tags
-  pillGreen: '#E6F5EA',
-  pillGreenText: '#2D7D46',
-  pillRed: '#FCECE9',
-  pillRedText: '#C2412D',
-  pillOrange: '#FBECE5',
-  pillOrangeText: '#B85D36',
+  // Custom Reference Tags & Pills
+  pillGreen: 'rgba(16, 185, 129, 0.16)',
+  pillGreenText: '#34D399',
+  pillRed: 'rgba(239, 68, 68, 0.16)',
+  pillRedText: '#F87171',
+  pillOrange: 'rgba(245, 158, 11, 0.16)',
+  pillOrangeText: '#FBBF24',
+  pillGold: 'rgba(245, 184, 46, 0.16)',
+  pillGoldText: '#F5B82E',
+  gold: '#F5B82E',
+  goldDark: '#D49A1B',
+  goldGlow: 'rgba(245, 184, 46, 0.35)',
 };
 
 export const FONTS = {
@@ -58,8 +67,8 @@ export const RADII = {
   md: 12,
   lg: 16,
   xl: 24,
-  card: 24,
-  button: 14,
+  card: 20,
+  button: 999, // Pill buttons matching reference
   full: 999,
 };
 
@@ -75,17 +84,24 @@ export const TYPOGRAPHY = {
 
 export const SHADOWS = {
   card: {
-    shadowColor: '#1C1815',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.04,
-    shadowRadius: 12,
-    elevation: 2,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 14,
+    elevation: 4,
   },
   floating: {
-    shadowColor: '#1C1815',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.08,
-    shadowRadius: 20,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.6,
+    shadowRadius: 24,
+    elevation: 8,
+  },
+  goldGlow: {
+    shadowColor: '#F5B82E',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 14,
     elevation: 6,
   },
 };

@@ -127,21 +127,23 @@ const styles = StyleSheet.create({
     minHeight: LAYOUT.minTouchTarget,
     borderWidth: 1,
     borderColor: COLORS.border,
-    borderRadius: RADII.md,
-    backgroundColor: COLORS.surface,
+    borderRadius: RADII.lg,
+    backgroundColor: '#131319',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
   },
   inputShellFocused: {
     borderColor: COLORS.primary,
-    backgroundColor: COLORS.white,
+    backgroundColor: '#1A1A22',
   },
   inputShellError: {
     borderColor: COLORS.danger,
+    backgroundColor: '#1E1214',
   },
   inputShellDisabled: {
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: '#0F0F14',
+    opacity: 0.6,
   },
   input: {
     flex: 1,

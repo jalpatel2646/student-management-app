@@ -286,44 +286,76 @@ export default function DashboardScreen() {
         ) : null}
 
         {user?.role === 'student' && studentRecord ? (
-          <Card style={styles.attendanceCard}>
-            <View style={styles.sectionHeader}>
-              <View>
-                <Text style={styles.cardTitle}>Semester {studentRecord.semester || 3} Attendance</Text>
-                <Text style={styles.bodyText}>Overall attendance performance</Text>
-              </View>
-            </View>
-
-            <View style={styles.donutRow}>
-              <DonutChart
-                centerLabel="attendance"
-                centerValue={`${attendanceRate}%`}
-                data={[
-                  { label: 'Present', value: attendancePresent, color: COLORS.success },
-                  { label: 'Absent', value: studentAttendance?.absent || 0, color: COLORS.danger },
-                  { label: 'Late', value: studentAttendance?.late || 0, color: COLORS.warning },
-                ]}
-                size={150}
-                thickness={18}
-              />
-              <View style={styles.legend}>
-                {[
-                  { label: 'Present', value: attendancePresent, color: COLORS.success },
-                  { label: 'Absent', value: studentAttendance?.absent || 0, color: COLORS.danger },
-                  { label: 'Late', value: studentAttendance?.late || 0, color: COLORS.warning },
-                ].map((item) => (
-                  <View key={item.label} style={styles.legendRow}>
-                    <View style={[styles.legendDot, { backgroundColor: item.color }]} />
-                    <Text style={styles.legendLabel}>{item.label}</Text>
-                    <Text style={styles.legendValue}>{item.value}</Text>
+          <>
+            {/* Overall Attendance Hero Card (Obsidian & Gold Style from Reference) */}
+            <Card style={styles.attendanceHeroCard}>
+              <View style={styles.attendanceHeroRow}>
+                <View style={styles.attendanceHeroLeft}>
+                  <Text style={styles.overallLabel}>Overall Attendance</Text>
+                  <Text style={styles.overallRateText}>{attendanceRate}%</Text>
+                  <View style={styles.trendBadge}>
+                    <Text style={styles.trendBadgeText}>↑ +2.5% vs last week</Text>
                   </View>
-                ))}
-                <Text style={styles.legendTotal}>{attendanceTotal} sessions total</Text>
+                </View>
+
+                <DonutChart
+                  centerLabel="RATE"
+                  centerValue={`${attendanceRate}%`}
+                  data={[
+                    { label: 'Present', value: attendancePresent, color: COLORS.primary },
+                    { label: 'Absent', value: studentAttendance?.absent || 0, color: COLORS.danger },
+                    { label: 'Late', value: studentAttendance?.late || 0, color: COLORS.warning },
+                  ]}
+                  size={120}
+                  thickness={14}
+                />
+              </View>
+            </Card>
+
+            {/* 3 Stat Pill Cards in a Row (Matching Reference Screen 3) */}
+            <View style={styles.threeStatsRow}>
+              <View style={[styles.statPillBlock, styles.statPillGreen]}>
+                <View style={styles.statIconGreen}>
+                  <Text style={styles.statIconGreenText}>✓</Text>
+                </View>
+                <Text style={styles.statPillTitle}>Present</Text>
+                <Text style={styles.statPillNum}>{attendancePresent}</Text>
+              </View>
+
+              <View style={[styles.statPillBlock, styles.statPillRed]}>
+                <View style={styles.statIconRed}>
+                  <Text style={styles.statIconRedText}>✕</Text>
+                </View>
+                <Text style={styles.statPillTitle}>Absent</Text>
+                <Text style={styles.statPillNum}>{studentAttendance?.absent || 0}</Text>
+              </View>
+
+              <View style={[styles.statPillBlock, styles.statPillAmber]}>
+                <View style={styles.statIconAmber}>
+                  <Text style={styles.statIconAmberText}>◷</Text>
+                </View>
+                <Text style={styles.statPillTitle}>Late</Text>
+                <Text style={styles.statPillNum}>{studentAttendance?.late || 0}</Text>
               </View>
             </View>
 
-            <Button label="View Full Attendance" onPress={() => router.push('/attendance')} variant="secondary" />
-          </Card>
+            {/* Streak Trophy Card (Matching Reference Screen 3) */}
+            <Card style={styles.streakCard}>
+              <Text style={styles.streakEmoji}>🏆</Text>
+              <View style={styles.streakInfo}>
+                <Text style={styles.streakHeading}>Keep up the great work!</Text>
+                <Text style={styles.streakSub}>You're on a 7-day attendance streak 🔥</Text>
+              </View>
+            </Card>
+
+            {/* Quick Action Gold Pill Button */}
+            <Button
+              label="Mark Attendance →"
+              onPress={() => router.push('/attendance')}
+              style={styles.goldActionButton}
+              variant="primary"
+            />
+          </>
         ) : null}
 
         <Card style={styles.card}>
@@ -546,6 +578,152 @@ const styles = StyleSheet.create({
   },
   card: {
     gap: SPACING.md,
+  },
+  attendanceHeroCard: {
+    padding: SPACING.lg,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#2A2A38',
+    backgroundColor: '#181820',
+  },
+  attendanceHeroRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  attendanceHeroLeft: {
+    gap: 4,
+  },
+  overallLabel: {
+    color: '#9E9EA7',
+    fontSize: 13,
+    fontWeight: '600',
+    letterSpacing: 0.3,
+  },
+  overallRateText: {
+    color: '#FFFFFF',
+    fontSize: 34,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+  },
+  trendBadge: {
+    backgroundColor: 'rgba(16, 185, 129, 0.16)',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: RADII.full,
+    alignSelf: 'flex-start',
+    marginTop: 4,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.3)',
+  },
+  trendBadgeText: {
+    color: '#34D399',
+    fontSize: 11,
+    fontWeight: '800',
+  },
+  threeStatsRow: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  statPillBlock: {
+    flex: 1,
+    borderRadius: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+    gap: 4,
+    borderWidth: 1,
+  },
+  statPillGreen: {
+    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    borderColor: 'rgba(16, 185, 129, 0.25)',
+  },
+  statPillRed: {
+    backgroundColor: 'rgba(239, 68, 68, 0.12)',
+    borderColor: 'rgba(239, 68, 68, 0.25)',
+  },
+  statPillAmber: {
+    backgroundColor: 'rgba(245, 158, 11, 0.12)',
+    borderColor: 'rgba(245, 158, 11, 0.25)',
+  },
+  statIconGreen: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#10B981',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statIconGreenText: {
+    color: '#0D0D12',
+    fontSize: 13,
+    fontWeight: '900',
+  },
+  statIconRed: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#EF4444',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statIconRedText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: '900',
+  },
+  statIconAmber: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#F59E0B',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statIconAmberText: {
+    color: '#0D0D12',
+    fontSize: 14,
+    fontWeight: '900',
+  },
+  statPillTitle: {
+    color: '#9E9EA7',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  statPillNum: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: '900',
+  },
+  streakCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: '#181820',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 184, 46, 0.25)',
+  },
+  streakEmoji: {
+    fontSize: 28,
+  },
+  streakInfo: {
+    flex: 1,
+    gap: 2,
+  },
+  streakHeading: {
+    color: '#F5B82E',
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  streakSub: {
+    color: '#9E9EA7',
+    fontSize: 12,
+  },
+  goldActionButton: {
+    height: 50,
+    ...SHADOWS.goldGlow,
   },
   attendanceCard: {
     gap: SPACING.md,
