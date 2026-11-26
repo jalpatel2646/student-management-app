@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 import { usePathname, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -75,7 +76,7 @@ function DrawerIcon({ name, color = COLORS.muted, size = 20 }) {
       );
     case 'logout':
       return (
-        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
           <Path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
           <Polyline points="16 17 21 12 16 7" />
           <Line x1="21" y1="12" x2="9" y2="12" />
@@ -106,6 +107,7 @@ export default function NavDrawer({ visible, onClose }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const insets = useSafeAreaInsets();
   const animSlide = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const animFade = useRef(new Animated.Value(0)).current;
 
@@ -216,10 +218,10 @@ export default function NavDrawer({ visible, onClose }) {
 
   const roleBadgeColor =
     user?.role === 'admin'
-      ? { bg: COLORS.dangerSoft, text: COLORS.danger }
+      ? { bg: '#FCECE9', text: '#C2412D' }
       : user?.role === 'faculty'
-        ? { bg: COLORS.infoSoft, text: COLORS.info }
-        : { bg: COLORS.successSoft, text: COLORS.success };
+        ? { bg: '#EAF2FA', text: '#2A6F97' }
+        : { bg: '#E6F5EA', text: '#2D7D46' };
 
   return (
     <Modal
@@ -241,8 +243,13 @@ export default function NavDrawer({ visible, onClose }) {
             { transform: [{ translateX: animSlide }] },
           ]}
         >
-          {/* Header */}
-          <View style={styles.header}>
+          {/* Header - safe area padded so user name and email are brought cleanly down */}
+          <View
+            style={[
+              styles.header,
+              { paddingTop: Math.max(insets.top + 16, 56) },
+            ]}
+          >
             <View style={styles.profileRow}>
               <View style={styles.avatar}>
                 <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
@@ -266,7 +273,7 @@ export default function NavDrawer({ visible, onClose }) {
                       { color: roleBadgeColor.text },
                     ]}
                   >
-                    {user?.role?.toUpperCase() || 'STUDENT'}
+                    • {user?.role?.toUpperCase() || 'STUDENT'}
                   </Text>
                 </View>
               </View>
@@ -302,10 +309,15 @@ export default function NavDrawer({ visible, onClose }) {
                     style={({ pressed }) => [
                       styles.navItem,
                       isSelected && styles.navItemActive,
-                      pressed && { opacity: 0.75 },
+                      pressed && { opacity: 0.8 },
                     ]}
                   >
-                    <View style={styles.navIconContainer}>
+                    <View
+                      style={[
+                        styles.navIconContainer,
+                        isSelected && styles.navIconContainerActive,
+                      ]}
+                    >
                       <DrawerIcon
                         name={item.icon}
                         color={isSelected ? COLORS.primary : COLORS.muted}
@@ -320,25 +332,40 @@ export default function NavDrawer({ visible, onClose }) {
                     >
                       {item.label}
                     </Text>
-                    {isSelected ? <View style={styles.activeBar} /> : null}
+
+                    {/* Modern subtle chevron indicator instead of dark block */}
+                    {isSelected ? (
+                      <View style={styles.activeChevronContainer}>
+                        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={COLORS.primary} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+                          <Path d="M9 18l6-6-6-6" />
+                        </Svg>
+                      </View>
+                    ) : null}
                   </Pressable>
                 );
               })}
           </ScrollView>
 
-          {/* Footer / Logout */}
-          <View style={styles.footer}>
+          {/* Modernized Bottom Footer & Sign Out */}
+          <View
+            style={[
+              styles.footer,
+              { paddingBottom: Math.max(insets.bottom + 12, 24) },
+            ]}
+          >
             <Pressable
               onPress={handleLogout}
               style={({ pressed }) => [
                 styles.logoutButton,
-                pressed && { opacity: 0.75 },
+                pressed && { opacity: 0.85, backgroundColor: '#FDECE9' },
               ]}
             >
-              <DrawerIcon name="logout" color={COLORS.danger} size={20} />
+              <View style={styles.logoutIconBadge}>
+                <DrawerIcon name="logout" color="#C2412D" size={16} />
+              </View>
               <Text style={styles.logoutText}>Sign Out</Text>
             </Pressable>
-            <Text style={styles.footerBrand}>Student Management System</Text>
+            <Text style={styles.footerBrand}>Student Management Portal • v1.0</Text>
           </View>
         </Animated.View>
       </View>
@@ -374,14 +401,13 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: SPACING.md,
-    paddingTop: SPACING.xl,
     paddingBottom: SPACING.md,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
+    borderBottomColor: '#EDE7DC',
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: COLORS.surfaceMuted,
+    backgroundColor: '#FAF7F2',
   },
   profileRow: {
     flex: 1,
@@ -395,33 +421,36 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: RADII.full,
     backgroundColor: COLORS.primary,
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     color: COLORS.white,
-    fontSize: TYPOGRAPHY.heading,
+    fontSize: 18,
     fontWeight: '800',
   },
   profileInfo: {
     flex: 1,
-    gap: 2,
+    gap: 1,
   },
   profileName: {
     color: COLORS.text,
-    fontSize: TYPOGRAPHY.subtitle,
+    fontSize: 16,
     fontWeight: '800',
+    letterSpacing: -0.2,
   },
   profileEmail: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.small,
+    color: COLORS.mutedText,
+    fontSize: 12,
   },
   roleBadge: {
     alignSelf: 'flex-start',
-    paddingHorizontal: SPACING.xs,
+    paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: RADII.sm,
-    marginTop: 4,
+    borderRadius: RADII.full,
+    marginTop: 3,
   },
   roleText: {
     fontSize: 10,
@@ -429,8 +458,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   closeButton: {
-    padding: SPACING.xs,
-    borderRadius: RADII.sm,
+    padding: 6,
+    borderRadius: RADII.full,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -454,64 +486,84 @@ const styles = StyleSheet.create({
   navItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
-    borderRadius: RADII.lg,
-    gap: SPACING.sm,
-    position: 'relative',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    gap: 12,
   },
   navItemActive: {
-    backgroundColor: COLORS.primarySoft,
+    backgroundColor: '#F8EFE9',
+    borderWidth: 1,
+    borderColor: '#EBD8CE',
   },
   navIconContainer: {
     width: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  navIconContainerActive: {
+    transform: [{ scale: 1.05 }],
+  },
   navLabel: {
     flex: 1,
     color: COLORS.muted,
-    fontSize: TYPOGRAPHY.body,
+    fontSize: 14,
     fontWeight: '600',
   },
   navLabelActive: {
-    color: COLORS.primary,
+    color: COLORS.primaryDark,
     fontWeight: '800',
   },
-  activeBar: {
-    position: 'absolute',
-    right: 0,
-    top: 8,
-    bottom: 8,
-    width: 4,
-    backgroundColor: COLORS.primary,
-    borderTopLeftRadius: 2,
-    borderBottomLeftRadius: 2,
+  activeChevronContainer: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#EBD8CE',
   },
   footer: {
-    padding: SPACING.md,
+    paddingHorizontal: SPACING.md,
+    paddingTop: 14,
     borderTopWidth: 1,
-    borderTopColor: COLORS.border,
-    backgroundColor: COLORS.surfaceMuted,
+    borderTopColor: '#ECE7DE',
+    backgroundColor: COLORS.surface,
     gap: SPACING.xs,
   },
   logoutButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.sm,
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.sm,
-    borderRadius: RADII.md,
+    justifyContent: 'center',
+    gap: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    borderRadius: 14,
+    backgroundColor: '#FFF5F4',
+    borderWidth: 1,
+    borderColor: '#F8D7D2',
+  },
+  logoutIconBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#FDECE9',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   logoutText: {
-    color: COLORS.danger,
-    fontSize: TYPOGRAPHY.body,
+    color: '#C2412D',
+    fontSize: 14,
     fontWeight: '700',
+    letterSpacing: 0.2,
   },
   footerBrand: {
     color: COLORS.mutedText,
     fontSize: 11,
+    fontWeight: '500',
     textAlign: 'center',
-    marginTop: 4,
+    marginTop: 8,
+    letterSpacing: 0.3,
   },
 });
