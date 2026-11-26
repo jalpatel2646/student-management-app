@@ -2,6 +2,7 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,6 +19,7 @@ import {
   SPACING,
   TYPOGRAPHY,
 } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 function GraduationCapIcon({ size = 28, color = COLORS.primary }) {
   return (
@@ -38,8 +40,10 @@ export default function AuthLayout({
   children,
   footer,
 }) {
+  const { colors, isDark, shadows, toggleTheme } = useTheme();
+
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.safe}>
+    <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={[styles.safe, { backgroundColor: colors.background }]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.flex}
@@ -51,24 +55,40 @@ export default function AuthLayout({
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.column}>
+            {/* Top Row with Theme Switcher */}
+            <View style={styles.topControlRow}>
+              <View style={{ flex: 1 }} />
+              <Pressable
+                onPress={toggleTheme}
+                style={[
+                  styles.themeTogglePill,
+                  { backgroundColor: isDark ? '#1C1C24' : '#EFEAE1', borderColor: colors.border },
+                ]}
+              >
+                <Text style={styles.themeToggleText}>
+                  {isDark ? '🌙 Dark Gold' : '☀️ Light'}
+                </Text>
+              </Pressable>
+            </View>
+
             {/* Top Eyebrow Tag */}
             <View style={styles.eyebrowContainer}>
-              <View style={styles.eyebrowLine} />
-              <Text style={styles.eyebrowText}>{tag}</Text>
-              <View style={styles.eyebrowLine} />
+              <View style={[styles.eyebrowLine, { backgroundColor: colors.mutedText }]} />
+              <Text style={[styles.eyebrowText, { color: colors.primary }]}>{tag}</Text>
+              <View style={[styles.eyebrowLine, { backgroundColor: colors.mutedText }]} />
             </View>
 
             {/* Editorial Header */}
             <View style={styles.headerBlock}>
-              <Text style={styles.editorialHeadline}>
+              <Text style={[styles.editorialHeadline, { color: colors.text }]}>
                 {mainTitle}{' '}
-                <Text style={styles.editorialAccent}>{accentTitle}</Text>
+                <Text style={[styles.editorialAccent, { color: colors.primary }]}>{accentTitle}</Text>
               </Text>
-              <Text style={styles.editorialSubtitle}>{subtitle}</Text>
+              <Text style={[styles.editorialSubtitle, { color: colors.muted }]}>{subtitle}</Text>
             </View>
 
-            {/* White Rounded Card (Exact match of reference image 2) */}
-            <View style={styles.card}>
+            {/* Rounded Card */}
+            <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
               {/* Brand Logo */}
               <View style={styles.logoContainer}>
                 <Image
@@ -79,8 +99,8 @@ export default function AuthLayout({
               </View>
 
               {/* Card Title & Subtitle */}
-              {cardTitle ? <Text style={styles.cardHeading}>{cardTitle}</Text> : null}
-              {cardSubtitle ? <Text style={styles.cardSubheading}>{cardSubtitle}</Text> : null}
+              {cardTitle ? <Text style={[styles.cardHeading, { color: colors.text }]}>{cardTitle}</Text> : null}
+              {cardSubtitle ? <Text style={[styles.cardSubheading, { color: colors.muted }]}>{cardSubtitle}</Text> : null}
 
               {/* Form Content */}
               <View style={styles.formContainer}>{children}</View>
@@ -91,10 +111,10 @@ export default function AuthLayout({
               <View style={styles.footerContainer}>{footer}</View>
             ) : (
               <View style={styles.defaultFooter}>
-                <Text style={styles.footerNote}>
-                  Nexora <Text style={styles.footerAccent}>• Attendance Portal</Text>
+                <Text style={[styles.footerNote, { color: colors.mutedText }]}>
+                  Nexora <Text style={[styles.footerAccent, { color: colors.primary }]}>• Attendance Portal</Text>
                 </Text>
-                <Text style={styles.footerPrivacy}>Secure Campus System</Text>
+                <Text style={[styles.footerPrivacy, { color: colors.mutedText }]}>Secure Campus System</Text>
               </View>
             )}
           </View>
@@ -123,6 +143,24 @@ const styles = StyleSheet.create({
     maxWidth: LAYOUT.maxAuthWidth,
     alignSelf: 'center',
     gap: SPACING.md,
+  },
+  topControlRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    marginBottom: -SPACING.xs,
+  },
+  themeTogglePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADII.full,
+    borderWidth: 1,
+  },
+  themeToggleText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   eyebrowContainer: {
     flexDirection: 'row',

@@ -3,16 +3,28 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AuthProvider } from '../contexts/AuthContext';
 import { NoticeProvider } from '../contexts/NoticeContext';
+import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+
+function RootContent() {
+  const { isDark } = useTheme();
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Stack screenOptions={{ headerShown: false }} />
+    </>
+  );
+}
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <NoticeProvider>
-          <StatusBar style="dark" />
-          <Stack screenOptions={{ headerShown: false }} />
-        </NoticeProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <NoticeProvider>
+            <RootContent />
+          </NoticeProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

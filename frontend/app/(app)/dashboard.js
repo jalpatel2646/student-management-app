@@ -26,6 +26,7 @@ import {
 } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { describeApiError } from '../../services/api';
 import { getAdminDashboardStats } from '../../services/adminDashboardService';
 import { getAttendanceSummary, listAttendance } from '../../services/attendanceService';
@@ -82,6 +83,7 @@ function buildAttendanceTrend(records) {
 export default function DashboardScreen() {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { colors, isDark } = useTheme();
   const { notice, clearNotice } = useNotice();
   const statsRef = useRef(null);
   const [stats, setStats] = useState(null);
@@ -288,14 +290,14 @@ export default function DashboardScreen() {
 
         {user?.role === 'student' && studentRecord ? (
           <>
-            {/* Overall Attendance Hero Card (Obsidian & Gold Style from Reference) */}
-            <Card style={styles.attendanceHeroCard}>
+            {/* Overall Attendance Hero Card */}
+            <Card style={[styles.attendanceHeroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <View style={styles.attendanceHeroRow}>
                 <View style={styles.attendanceHeroLeft}>
-                  <Text style={styles.overallLabel}>Overall Attendance</Text>
-                  <Text style={styles.overallRateText}>{attendanceRate}%</Text>
-                  <View style={styles.trendBadge}>
-                    <Text style={styles.trendBadgeText}>↑ +2.5% vs last week</Text>
+                  <Text style={[styles.overallLabel, { color: colors.muted }]}>Overall Attendance</Text>
+                  <Text style={[styles.overallRateText, { color: colors.text }]}>{attendanceRate}%</Text>
+                  <View style={[styles.trendBadge, { backgroundColor: colors.pillGreen, borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : '#A3E6B4' }]}>
+                    <Text style={[styles.trendBadgeText, { color: colors.pillGreenText }]}>↑ +2.5% vs last week</Text>
                   </View>
                 </View>
 
@@ -303,9 +305,9 @@ export default function DashboardScreen() {
                   centerLabel="RATE"
                   centerValue={`${attendanceRate}%`}
                   data={[
-                    { label: 'Present', value: attendancePresent, color: COLORS.primary },
-                    { label: 'Absent', value: studentAttendance?.absent || 0, color: COLORS.danger },
-                    { label: 'Late', value: studentAttendance?.late || 0, color: COLORS.warning },
+                    { label: 'Present', value: attendancePresent, color: colors.primary },
+                    { label: 'Absent', value: studentAttendance?.absent || 0, color: colors.danger },
+                    { label: 'Late', value: studentAttendance?.late || 0, color: colors.warning },
                   ]}
                   size={120}
                   thickness={14}
@@ -313,43 +315,67 @@ export default function DashboardScreen() {
               </View>
             </Card>
 
-            {/* 3 Stat Pill Cards in a Row (Matching Reference Screen 3) */}
+            {/* 3 Stat Pill Cards in a Row */}
             <View style={styles.threeStatsRow}>
-              <View style={[styles.statPillBlock, styles.statPillGreen]}>
-                <View style={styles.statIconGreen}>
-                  <Text style={styles.statIconGreenText}>✓</Text>
+              <View
+                style={[
+                  styles.statPillBlock,
+                  {
+                    backgroundColor: colors.pillGreen,
+                    borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A3E6B4',
+                  },
+                ]}
+              >
+                <View style={[styles.statIconGreen, { backgroundColor: colors.success }]}>
+                  <Text style={[styles.statIconGreenText, { color: isDark ? '#0D0D12' : '#FFFFFF' }]}>✓</Text>
                 </View>
-                <Text style={styles.statPillTitle}>Present</Text>
-                <Text style={styles.statPillNum}>{attendancePresent}</Text>
+                <Text style={[styles.statPillTitle, { color: colors.muted }]}>Present</Text>
+                <Text style={[styles.statPillNum, { color: colors.text }]}>{attendancePresent}</Text>
               </View>
 
-              <View style={[styles.statPillBlock, styles.statPillRed]}>
-                <View style={styles.statIconRed}>
+              <View
+                style={[
+                  styles.statPillBlock,
+                  {
+                    backgroundColor: colors.pillRed,
+                    borderColor: isDark ? 'rgba(239, 68, 68, 0.25)' : '#FCA5A5',
+                  },
+                ]}
+              >
+                <View style={[styles.statIconRed, { backgroundColor: colors.danger }]}>
                   <Text style={styles.statIconRedText}>✕</Text>
                 </View>
-                <Text style={styles.statPillTitle}>Absent</Text>
-                <Text style={styles.statPillNum}>{studentAttendance?.absent || 0}</Text>
+                <Text style={[styles.statPillTitle, { color: colors.muted }]}>Absent</Text>
+                <Text style={[styles.statPillNum, { color: colors.text }]}>{studentAttendance?.absent || 0}</Text>
               </View>
 
-              <View style={[styles.statPillBlock, styles.statPillAmber]}>
-                <View style={styles.statIconAmber}>
-                  <Text style={styles.statIconAmberText}>◷</Text>
+              <View
+                style={[
+                  styles.statPillBlock,
+                  {
+                    backgroundColor: colors.pillOrange,
+                    borderColor: isDark ? 'rgba(245, 158, 11, 0.25)' : '#FDE68A',
+                  },
+                ]}
+              >
+                <View style={[styles.statIconAmber, { backgroundColor: colors.warning }]}>
+                  <Text style={[styles.statIconAmberText, { color: isDark ? '#0D0D12' : '#FFFFFF' }]}>◷</Text>
                 </View>
-                <Text style={styles.statPillTitle}>Late</Text>
-                <Text style={styles.statPillNum}>{studentAttendance?.late || 0}</Text>
+                <Text style={[styles.statPillTitle, { color: colors.muted }]}>Late</Text>
+                <Text style={[styles.statPillNum, { color: colors.text }]}>{studentAttendance?.late || 0}</Text>
               </View>
             </View>
 
-            {/* Streak Trophy Card (Matching Reference Screen 3) */}
-            <Card style={styles.streakCard}>
+            {/* Streak Trophy Card */}
+            <Card style={[styles.streakCard, { backgroundColor: colors.surface, borderColor: isDark ? 'rgba(245, 184, 46, 0.25)' : colors.border }]}>
               <Text style={styles.streakEmoji}>🏆</Text>
               <View style={styles.streakInfo}>
-                <Text style={styles.streakHeading}>Keep up the great work!</Text>
-                <Text style={styles.streakSub}>You're on a 7-day attendance streak 🔥</Text>
+                <Text style={[styles.streakHeading, { color: colors.primary }]}>Keep up the great work!</Text>
+                <Text style={[styles.streakSub, { color: colors.muted }]}>You're on a 7-day attendance streak 🔥</Text>
               </View>
             </Card>
 
-            {/* Quick Action Gold Pill Button */}
+            {/* Quick Action Gold / Primary Pill Button */}
             <Button
               label="Mark Attendance →"
               onPress={() => router.push('/attendance')}

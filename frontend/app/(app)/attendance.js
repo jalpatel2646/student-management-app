@@ -24,6 +24,7 @@ import {
 } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { describeApiError } from '../../services/api';
 import { listAttendance, markAttendance } from '../../services/attendanceService';
 import { listCourses } from '../../services/courseService';
@@ -60,6 +61,7 @@ function SparklesIcon({ size = 16, color = COLORS.primary }) {
 
 export default function AttendanceScreen() {
   const { user } = useAuth();
+  const { colors, isDark } = useTheme();
   const { notice, showNotice, clearNotice } = useNotice();
   const isAdminOrFaculty = user?.role === 'admin' || user?.role === 'faculty';
 
@@ -317,7 +319,7 @@ export default function AttendanceScreen() {
 
         {/* Main Card (Matching Image 1 Container) */}
         {isAdminOrFaculty ? (
-          <View style={styles.classyCard}>
+          <View style={[styles.classyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             {/* Card Header with Class Chip */}
             <View style={styles.cardHeaderRow}>
               <View>
@@ -529,7 +531,7 @@ export default function AttendanceScreen() {
 
         {/* Student View (Daily Record) */}
         {!isAdminOrFaculty ? (
-          <View style={styles.classyCard}>
+          <View style={[styles.classyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
               <Text style={styles.cardHeaderTitle}>Today's Lectures</Text>
               <View style={styles.tagChip}>

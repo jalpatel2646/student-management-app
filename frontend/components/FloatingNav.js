@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { usePathname, useRouter } from 'expo-router';
 import { COLORS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
-function NavIcon({ name, color = COLORS.muted, size = 18 }) {
+function NavIcon({ name, color, size = 18 }) {
   switch (name) {
     case 'home':
       return (
@@ -41,6 +42,7 @@ function NavIcon({ name, color = COLORS.muted, size = 18 }) {
 export default function FloatingNav() {
   const router = useRouter();
   const pathname = usePathname();
+  const { colors, shadows } = useTheme();
 
   const tabs = [
     {
@@ -75,7 +77,16 @@ export default function FloatingNav() {
 
   return (
     <View style={styles.floatingContainer} pointerEvents="box-none">
-      <View style={styles.capsule}>
+      <View
+        style={[
+          styles.capsule,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            ...shadows.floating,
+          },
+        ]}
+      >
         {tabs.map((tab) => {
           const active = tab.isActive;
           return (
@@ -84,19 +95,26 @@ export default function FloatingNav() {
               onPress={() => router.push(tab.route)}
               style={({ pressed }) => [
                 styles.tabItem,
-                active && styles.tabItemActive,
+                active && [
+                  styles.tabItemActive,
+                  {
+                    backgroundColor: colors.pillGold,
+                    borderColor: colors.borderGold,
+                  },
+                ],
                 pressed && { opacity: 0.8 },
               ]}
             >
               <NavIcon
                 name={tab.icon}
-                color={active ? COLORS.primary : COLORS.muted}
+                color={active ? colors.primary : colors.muted}
                 size={18}
               />
               <Text
                 style={[
                   styles.tabLabel,
-                  active && styles.tabLabelActive,
+                  { color: colors.muted },
+                  active && [styles.tabLabelActive, { color: colors.primary }],
                 ]}
               >
                 {tab.label}

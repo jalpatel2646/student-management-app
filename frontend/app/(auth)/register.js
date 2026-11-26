@@ -8,12 +8,14 @@ import FormField from '../../components/FormField';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { describeApiError } from '../../services/api';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterScreen() {
   const router = useRouter();
   const { register } = useAuth();
+  const { colors } = useTheme();
   const emailRef = useRef(null);
   const passwordRef = useRef(null);
   const confirmRef = useRef(null);
@@ -168,8 +170,8 @@ export default function RegisterScreen() {
         />
 
         <View style={styles.signinRow}>
-          <Text style={styles.signinPrompt}>Already have an account? </Text>
-          <Link href="/login" style={styles.signinLink}>
+          <Text style={[styles.signinPrompt, { color: colors.muted }]}>Already have an account? </Text>
+          <Link href="/login" style={[styles.signinLink, { color: colors.primary }]}>
             Sign in
           </Link>
         </View>

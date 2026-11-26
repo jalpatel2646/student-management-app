@@ -8,6 +8,7 @@ import Button from '../../components/Button';
 import FormField from '../../components/FormField';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { describeApiError } from '../../services/api';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -34,6 +35,7 @@ function AppleIcon({ size = 18, color = COLORS.text }) {
 export default function LoginScreen() {
   const router = useRouter();
   const { login } = useAuth();
+  const { colors, isDark } = useTheme();
   const passwordRef = useRef(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -151,7 +153,8 @@ export default function LoginScreen() {
         <Pressable
           style={({ pressed }) => [
             styles.socialButton,
-            pressed && { backgroundColor: COLORS.surfaceMuted },
+            { backgroundColor: isDark ? '#16161D' : colors.surface, borderColor: colors.border },
+            pressed && { backgroundColor: colors.surfaceMuted },
           ]}
           onPress={() => {
             setEmail('108647@gmail.com');
@@ -159,12 +162,13 @@ export default function LoginScreen() {
           }}
         >
           <GoogleIcon size={18} />
-          <Text style={styles.socialButtonText}>Continue with Google</Text>
+          <Text style={[styles.socialButtonText, { color: colors.text }]}>Continue with Google</Text>
         </Pressable>
 
         <Pressable
           style={({ pressed }) => [
             styles.appleButton,
+            { backgroundColor: isDark ? '#16161D' : '#1C1815', borderColor: colors.border },
             pressed && { opacity: 0.9 },
           ]}
           onPress={() => {
@@ -172,20 +176,20 @@ export default function LoginScreen() {
             setPassword('Admin@123');
           }}
         >
-          <AppleIcon size={18} color={COLORS.white} />
+          <AppleIcon size={18} color="#FFFFFF" />
           <Text style={styles.appleButtonText}>Continue with Apple</Text>
         </Pressable>
 
         {/* Links */}
         <View style={styles.linksRow}>
           <Pressable onPress={() => {}}>
-            <Text style={styles.forgotText}>Forgot password?</Text>
+            <Text style={[styles.forgotText, { color: colors.muted }]}>Forgot password?</Text>
           </Pressable>
         </View>
 
         <View style={styles.signupRow}>
-          <Text style={styles.signupPrompt}>Don't have an account? </Text>
-          <Link href="/register" style={styles.signupLink}>
+          <Text style={[styles.signupPrompt, { color: colors.muted }]}>Don't have an account? </Text>
+          <Link href="/register" style={[styles.signupLink, { color: colors.primary }]}>
             Sign up
           </Link>
         </View>

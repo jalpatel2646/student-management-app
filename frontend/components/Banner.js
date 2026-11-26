@@ -1,36 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
-
-const VARIANT_STYLES = {
-  success: {
-    container: {
-      backgroundColor: 'rgba(16, 185, 129, 0.15)',
-      borderColor: 'rgba(16, 185, 129, 0.3)',
-    },
-    text: '#34D399',
-  },
-  error: {
-    container: {
-      backgroundColor: 'rgba(239, 68, 68, 0.15)',
-      borderColor: 'rgba(239, 68, 68, 0.3)',
-    },
-    text: '#F87171',
-  },
-  info: {
-    container: {
-      backgroundColor: 'rgba(245, 184, 46, 0.15)',
-      borderColor: 'rgba(245, 184, 46, 0.3)',
-    },
-    text: '#F5B82E',
-  },
-  warning: {
-    container: {
-      backgroundColor: 'rgba(245, 158, 11, 0.15)',
-      borderColor: 'rgba(245, 158, 11, 0.3)',
-    },
-    text: '#FBBF24',
-  },
-};
+import { RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function Banner({
   message,
@@ -38,11 +8,44 @@ export default function Banner({
   onDismiss,
   style,
 }) {
+  const { colors } = useTheme();
+
   if (!message) {
     return null;
   }
 
-  const variantStyle = VARIANT_STYLES[variant] || VARIANT_STYLES.info;
+  const variantStyles = {
+    success: {
+      container: {
+        backgroundColor: colors.pillGreen,
+        borderColor: colors.success,
+      },
+      text: colors.pillGreenText,
+    },
+    error: {
+      container: {
+        backgroundColor: colors.pillRed,
+        borderColor: colors.danger,
+      },
+      text: colors.pillRedText,
+    },
+    info: {
+      container: {
+        backgroundColor: colors.pillGold,
+        borderColor: colors.primary,
+      },
+      text: colors.primary,
+    },
+    warning: {
+      container: {
+        backgroundColor: colors.pillOrange,
+        borderColor: colors.warning,
+      },
+      text: colors.pillOrangeText,
+    },
+  };
+
+  const variantStyle = variantStyles[variant] || variantStyles.info;
 
   return (
     <View

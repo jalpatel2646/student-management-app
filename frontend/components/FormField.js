@@ -13,6 +13,7 @@ import {
   SPACING,
   TYPOGRAPHY,
 } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 const FormField = forwardRef(function FormField({
   label,
@@ -31,6 +32,7 @@ const FormField = forwardRef(function FormField({
   accessibilityLabel,
   ...inputProps
 }, ref) {
+  const { colors, isDark } = useTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [isSecretVisible, setIsSecretVisible] = useState(false);
   const hasError = Boolean(error);
@@ -47,15 +49,19 @@ const FormField = forwardRef(function FormField({
 
   return (
     <View style={[styles.container, style]}>
-      <Text style={styles.label}>
+      <Text style={[styles.label, { color: colors.muted }]}>
         {label}
-        {required ? <Text style={styles.required}> *</Text> : null}
+        {required ? <Text style={[styles.required, { color: colors.danger }]}> *</Text> : null}
       </Text>
 
       <View
         style={[
           styles.inputShell,
-          isFocused ? styles.inputShellFocused : null,
+          {
+            backgroundColor: isDark ? '#131319' : colors.surface,
+            borderColor: isFocused ? colors.primary : colors.border,
+          },
+          isFocused ? (isDark ? styles.inputShellFocusedDark : styles.inputShellFocusedLight) : null,
           hasError ? styles.inputShellError : null,
           !editable ? styles.inputShellDisabled : null,
         ]}
@@ -72,10 +78,11 @@ const FormField = forwardRef(function FormField({
           onChangeText={onChangeText}
           onFocus={handleFocus}
           placeholder={placeholder}
-          placeholderTextColor={COLORS.muted}
+          placeholderTextColor={colors.mutedText}
           secureTextEntry={secureTextEntry && !isSecretVisible}
           style={[
             styles.input,
+            { color: colors.text },
             multiline ? styles.multilineInput : null,
           ]}
           value={value}
@@ -133,16 +140,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: SPACING.md,
   },
-  inputShellFocused: {
-    borderColor: COLORS.primary,
+  inputShellFocusedDark: {
     backgroundColor: '#1A1A22',
   },
+  inputShellFocusedLight: {
+    backgroundColor: '#FFFFFF',
+  },
   inputShellError: {
-    borderColor: COLORS.danger,
-    backgroundColor: '#1E1214',
+    borderColor: '#EF4444',
   },
   inputShellDisabled: {
-    backgroundColor: '#0F0F14',
     opacity: 0.6,
   },
   input: {

@@ -15,6 +15,7 @@ import {
   SPACING,
   TYPOGRAPHY,
 } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function SelectField({
   label,
@@ -28,6 +29,7 @@ export default function SelectField({
   emptyMessage = 'No options available',
   accessibilityLabel,
 }) {
+  const { colors, shadows, isDark } = useTheme();
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value) || null;
 
@@ -38,9 +40,9 @@ export default function SelectField({
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>
+      <Text style={[styles.label, { color: colors.text }]}>
         {label}
-        {required ? <Text style={styles.required}> *</Text> : null}
+        {required ? <Text style={[styles.required, { color: colors.danger }]}> *</Text> : null}
       </Text>
 
       <Pressable
@@ -49,18 +51,28 @@ export default function SelectField({
         accessibilityState={{ disabled, expanded: open }}
         disabled={disabled}
         onPress={() => setOpen(true)}
-        style={[styles.shell, disabled ? styles.shellDisabled : null]}
+        style={[
+          styles.shell,
+          {
+            backgroundColor: isDark ? '#131319' : colors.surface,
+            borderColor: colors.border,
+          },
+          disabled ? [styles.shellDisabled, { backgroundColor: colors.surfaceMuted }] : null,
+        ]}
       >
         <Text
           numberOfLines={1}
-          style={[styles.value, !selected ? styles.placeholder : null]}
+          style={[
+            styles.value,
+            { color: selected ? colors.text : colors.mutedText },
+          ]}
         >
           {selected ? selected.label : placeholder}
         </Text>
-        <Text style={styles.chevron}>{'\u25BE'}</Text>
+        <Text style={[styles.chevron, { color: colors.mutedText }]}>{'\u25BE'}</Text>
       </Pressable>
 
-      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
+      {hint ? <Text style={[styles.hint, { color: colors.mutedText }]}>{hint}</Text> : null}
 
       <Modal
         animationType="fade"
@@ -69,10 +81,10 @@ export default function SelectField({
         visible={open}
       >
         <Pressable onPress={() => setOpen(false)} style={styles.backdrop}>
-          <View style={styles.sheet}>
-            <Text style={styles.sheetTitle}>{label}</Text>
+          <View style={[styles.sheet, { backgroundColor: colors.surface, borderColor: colors.border }, shadows.floating]}>
+            <Text style={[styles.sheetTitle, { color: colors.text }]}>{label}</Text>
             {options.length === 0 ? (
-              <Text style={styles.emptyMessage}>{emptyMessage}</Text>
+              <Text style={[styles.emptyMessage, { color: colors.mutedText }]}>{emptyMessage}</Text>
             ) : (
               <ScrollView style={styles.optionList}>
                 {options.map((option) => {
@@ -83,14 +95,26 @@ export default function SelectField({
                       accessibilityState={{ selected: isSelected }}
                       key={option.value}
                       onPress={() => handleSelect(option)}
-                      style={[styles.optionRow, isSelected ? styles.optionRowSelected : null]}
+                      style={[
+                        styles.optionRow,
+                        { borderBottomColor: colors.border },
+                        isSelected ? [styles.optionRowSelected, { backgroundColor: colors.pillGold }] : null,
+                      ]}
                     >
                       <Text
-                        style={[styles.optionText, isSelected ? styles.optionTextSelected : null]}
+                        style={[
+                          styles.optionText,
+                          { color: colors.text },
+                          isSelected ? [styles.optionTextSelected, { color: colors.primary }] : null,
+                        ]}
                       >
                         {option.label}
                       </Text>
-                      {isSelected ? <Text style={styles.checkmark}>{'\u2713'}</Text> : null}
+                      {isSelected ? (
+                        <Text style={[styles.checkmark, { color: colors.primary }]}>
+                          {'\u2713'}
+                        </Text>
+                      ) : null}
                     </Pressable>
                   );
                 })}
@@ -99,9 +123,12 @@ export default function SelectField({
             <Pressable
               accessibilityRole="button"
               onPress={() => setOpen(false)}
-              style={styles.closeButton}
+              style={[
+                styles.closeButton,
+                { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
+              ]}
             >
-              <Text style={styles.closeButtonText}>Close</Text>
+              <Text style={[styles.closeButtonText, { color: colors.text }]}>Close</Text>
             </Pressable>
           </View>
         </Pressable>

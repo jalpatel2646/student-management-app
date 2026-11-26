@@ -5,8 +5,9 @@ import AppHeader from '../../components/AppHeader';
 import FloatingNav from '../../components/FloatingNav';
 import LoadingState from '../../components/LoadingState';
 import NavDrawer from '../../components/NavDrawer';
-import { COLORS } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
+import { useTheme } from '../../contexts/ThemeContext';
+import { COLORS } from '../../constants/theme';
 
 function getTitle(pathname) {
   if (!pathname || pathname === '/' || pathname === '/dashboard') return 'Dashboard';
@@ -24,6 +25,7 @@ function getTitle(pathname) {
 
 export default function AppLayout() {
   const { status, user } = useAuth();
+  const { colors } = useTheme();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const pathname = usePathname();
 
@@ -38,7 +40,7 @@ export default function AppLayout() {
   const currentTitle = getTitle(pathname);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <AppHeader
         title={currentTitle}
         onOpenDrawer={() => setDrawerOpen(true)}
@@ -49,7 +51,7 @@ export default function AppLayout() {
           headerShown: false,
           tabBarStyle: { display: 'none' },
           sceneStyle: {
-            backgroundColor: COLORS.background,
+            backgroundColor: colors.background,
           },
         }}
       >

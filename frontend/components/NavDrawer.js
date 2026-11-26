@@ -15,6 +15,7 @@ import { usePathname, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const DRAWER_WIDTH = Math.min(320, SCREEN_WIDTH * 0.82);
@@ -108,6 +109,7 @@ export default function NavDrawer({ visible, onClose }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, logout } = useAuth();
+  const { theme, isDark, colors, setTheme } = useTheme();
   const insets = useSafeAreaInsets();
   const animSlide = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const animFade = useRef(new Animated.Value(0)).current;
@@ -241,25 +243,33 @@ export default function NavDrawer({ visible, onClose }) {
         <Animated.View
           style={[
             styles.drawer,
-            { transform: [{ translateX: animSlide }] },
+            {
+              backgroundColor: colors.background,
+              borderRightColor: colors.border,
+              transform: [{ translateX: animSlide }],
+            },
           ]}
         >
-          {/* Header - safe area padded so user name and email are brought cleanly down */}
+          {/* Header */}
           <View
             style={[
               styles.header,
-              { paddingTop: Math.max(insets.top + 16, 56) },
+              {
+                backgroundColor: colors.surface,
+                borderBottomColor: colors.border,
+                paddingTop: Math.max(insets.top + 16, 56),
+              },
             ]}
           >
             <View style={styles.profileRow}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
+              <View style={[styles.avatar, { backgroundColor: colors.primary, borderColor: colors.primary }]}>
+                <Text style={[styles.avatarText, { color: isDark ? '#0D0D12' : '#FFFFFF' }]}>{getInitials(user?.name)}</Text>
               </View>
               <View style={styles.profileInfo}>
-                <Text style={styles.profileName} numberOfLines={1}>
+                <Text style={[styles.profileName, { color: colors.text }]} numberOfLines={1}>
                   {user?.name || 'User'}
                 </Text>
-                <Text style={styles.profileEmail} numberOfLines={1}>
+                <Text style={[styles.profileEmail, { color: colors.muted }]} numberOfLines={1}>
                   {user?.email || ''}
                 </Text>
                 <View
@@ -285,20 +295,21 @@ export default function NavDrawer({ visible, onClose }) {
               onPress={onClose}
               style={({ pressed }) => [
                 styles.closeButton,
+                { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
                 pressed && { opacity: 0.6 },
               ]}
             >
-              <DrawerIcon name="close" size={20} color={COLORS.muted} />
+              <DrawerIcon name="close" size={20} color={colors.muted} />
             </Pressable>
           </View>
 
           {/* Navigation Items */}
           <ScrollView
-            style={styles.navScroll}
+            style={[styles.navScroll, { backgroundColor: colors.background }]}
             contentContainerStyle={styles.navList}
             showsVerticalScrollIndicator={false}
           >
-            <Text style={styles.sectionHeader}>NAVIGATION</Text>
+            <Text style={[styles.sectionHeader, { color: colors.mutedText }]}>NAVIGATION</Text>
             {navItems
               .filter((item) => item.show)
               .map((item) => {
@@ -309,7 +320,10 @@ export default function NavDrawer({ visible, onClose }) {
                     onPress={() => handleNavigate(item.route)}
                     style={({ pressed }) => [
                       styles.navItem,
-                      isSelected && styles.navItemActive,
+                      isSelected && [
+                        styles.navItemActive,
+                        { backgroundColor: colors.pillGold, borderColor: colors.borderGold },
+                      ],
                       pressed && { opacity: 0.8 },
                     ]}
                   >
@@ -321,23 +335,23 @@ export default function NavDrawer({ visible, onClose }) {
                     >
                       <DrawerIcon
                         name={item.icon}
-                        color={isSelected ? COLORS.primary : COLORS.muted}
+                        color={isSelected ? colors.primary : colors.muted}
                         size={20}
                       />
                     </View>
                     <Text
                       style={[
                         styles.navLabel,
-                        isSelected && styles.navLabelActive,
+                        { color: colors.muted },
+                        isSelected && [styles.navLabelActive, { color: colors.primary }],
                       ]}
                     >
                       {item.label}
                     </Text>
 
-                    {/* Modern subtle chevron indicator instead of dark block */}
                     {isSelected ? (
-                      <View style={styles.activeChevronContainer}>
-                        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={COLORS.primary} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
+                      <View style={[styles.activeChevronContainer, { backgroundColor: colors.pillGold, borderColor: colors.primary }]}>
+                        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke={colors.primary} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round">
                           <Path d="M9 18l6-6-6-6" />
                         </Svg>
                       </View>
@@ -351,9 +365,43 @@ export default function NavDrawer({ visible, onClose }) {
           <View
             style={[
               styles.footer,
-              { paddingBottom: Math.max(insets.bottom + 12, 24) },
+              {
+                backgroundColor: colors.surface,
+                borderTopColor: colors.border,
+                paddingBottom: Math.max(insets.bottom + 12, 24),
+              },
             ]}
           >
+            {/* Theme Switcher Card */}
+            <View style={[styles.themeSwitcherCard, { backgroundColor: isDark ? '#14141A' : '#F5EFE7', borderColor: colors.border }]}>
+              <Text style={[styles.themeSwitcherLabel, { color: colors.mutedText }]}>THEME</Text>
+              <View style={[styles.themeTogglePill, { backgroundColor: isDark ? '#0D0D12' : '#ECE5DB' }]}>
+                <Pressable
+                  onPress={() => setTheme('light')}
+                  style={[
+                    styles.themeToggleOption,
+                    !isDark && [styles.themeToggleOptionActive, { backgroundColor: '#FFFFFF' }],
+                  ]}
+                >
+                  <Text style={[styles.themeOptionText, !isDark ? { color: '#B85D36', fontWeight: '800' } : { color: colors.muted }]}>
+                    ☀️ Light
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  onPress={() => setTheme('dark')}
+                  style={[
+                    styles.themeToggleOption,
+                    isDark && [styles.themeToggleOptionActive, { backgroundColor: '#F5B82E' }],
+                  ]}
+                >
+                  <Text style={[styles.themeOptionText, isDark ? { color: '#0D0D12', fontWeight: '900' } : { color: colors.muted }]}>
+                    🌙 Dark Gold
+                  </Text>
+                </Pressable>
+              </View>
+            </View>
+
             <Pressable
               onPress={handleLogout}
               style={({ pressed }) => [
@@ -372,7 +420,7 @@ export default function NavDrawer({ visible, onClose }) {
                 style={styles.footerLogo}
                 resizeMode="contain"
               />
-              <Text style={styles.footerBrand}>NEXORA • Attendance Portal</Text>
+              <Text style={[styles.footerBrand, { color: colors.primary }]}>NEXORA • Attendance Portal</Text>
             </View>
           </View>
         </Animated.View>
@@ -537,11 +585,45 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: SPACING.md,
-    paddingTop: 14,
+    paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: '#20202A',
-    backgroundColor: '#16161E',
-    gap: SPACING.xs,
+    gap: SPACING.sm,
+  },
+  themeSwitcherCard: {
+    padding: 8,
+    borderRadius: 14,
+    borderWidth: 1,
+    gap: 6,
+  },
+  themeSwitcherLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1,
+    textAlign: 'center',
+  },
+  themeTogglePill: {
+    flexDirection: 'row',
+    borderRadius: RADII.full,
+    padding: 3,
+    gap: 4,
+  },
+  themeToggleOption: {
+    flex: 1,
+    paddingVertical: 7,
+    borderRadius: RADII.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeToggleOptionActive: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  themeOptionText: {
+    fontSize: 12,
+    fontWeight: '600',
   },
   logoutButton: {
     flexDirection: 'row',

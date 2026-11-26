@@ -9,6 +9,7 @@ import Screen from '../../components/Screen';
 import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
 import { useAuth } from '../../contexts/AuthContext';
 import { useNotice } from '../../contexts/NoticeContext';
+import { useTheme } from '../../contexts/ThemeContext';
 import { describeApiError, apiRequest } from '../../services/api';
 import { updateProfile } from '../../services/authService';
 
@@ -24,6 +25,7 @@ function getInitials(name) {
 export default function ProfileScreen() {
   const router = useRouter();
   const { user, logout, updateUser } = useAuth();
+  const { theme, isDark, colors, setTheme } = useTheme();
   const { notice, showNotice, clearNotice } = useNotice();
 
   const [name, setName] = useState(user?.name || '');
@@ -233,6 +235,44 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
+        {/* Appearance & Theme Selector Card */}
+        <View style={[styles.editorialCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+          <Text style={[styles.cardTitle, { color: colors.text }]}>Appearance & Theme</Text>
+          <Text style={[styles.themeDescription, { color: colors.muted }]}>Choose your preferred visual theme for the portal.</Text>
+
+          <View style={styles.themeSelectorRow}>
+            <Pressable
+              onPress={() => setTheme('light')}
+              style={[
+                styles.themeCardButton,
+                { backgroundColor: !isDark ? (isDark ? '#22222E' : '#F7F3EB') : (isDark ? '#16161D' : '#FAF8F4') },
+                !isDark && { borderColor: colors.primary, borderWidth: 2 },
+              ]}
+            >
+              <Text style={styles.themeCardEmoji}>☀️</Text>
+              <Text style={[styles.themeCardTitle, { color: colors.text }, !isDark && { color: colors.primary, fontWeight: '800' }]}>
+                Warm Editorial
+              </Text>
+              <Text style={[styles.themeCardSub, { color: colors.muted }]}>Parchment & Terracotta</Text>
+            </Pressable>
+
+            <Pressable
+              onPress={() => setTheme('dark')}
+              style={[
+                styles.themeCardButton,
+                { backgroundColor: isDark ? '#1C1C26' : (isDark ? '#16161D' : '#FAF8F4') },
+                isDark && { borderColor: colors.primary, borderWidth: 2 },
+              ]}
+            >
+              <Text style={styles.themeCardEmoji}>🌙</Text>
+              <Text style={[styles.themeCardTitle, { color: colors.text }, isDark && { color: colors.primary, fontWeight: '800' }]}>
+                Obsidian & Gold
+              </Text>
+              <Text style={[styles.themeCardSub, { color: colors.muted }]}>Luxury Dark Mode</Text>
+            </Pressable>
+          </View>
+        </View>
+
         {/* Sign Out Card */}
         <View style={styles.signOutSection}>
           <Pressable
@@ -318,6 +358,38 @@ const styles = StyleSheet.create({
     fontSize: 19,
     fontWeight: '600',
     color: COLORS.text,
+  },
+  themeDescription: {
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: -4,
+  },
+  themeSelectorRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 4,
+  },
+  themeCardButton: {
+    flex: 1,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#2E2E3A',
+    alignItems: 'center',
+    gap: 4,
+  },
+  themeCardEmoji: {
+    fontSize: 24,
+    marginBottom: 2,
+  },
+  themeCardTitle: {
+    fontSize: 13,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
+  themeCardSub: {
+    fontSize: 11,
+    textAlign: 'center',
   },
   roleChip: {
     backgroundColor: 'rgba(245, 184, 46, 0.15)',

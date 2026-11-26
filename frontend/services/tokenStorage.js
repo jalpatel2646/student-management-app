@@ -3,6 +3,7 @@ import * as SecureStore from 'expo-secure-store';
 
 const TOKEN_KEY = 'sms.auth.token';
 const USER_KEY = 'sms.auth.user';
+const THEME_KEY = 'sms.theme.mode';
 const isWeb = Platform.OS === 'web';
 
 // expo-secure-store has no web implementation (its web module is an empty
@@ -99,4 +100,12 @@ export async function clearStoredSession() {
     removeItem(TOKEN_KEY),
     removeItem(USER_KEY),
   ]);
+}
+
+export async function getStoredTheme() {
+  return readItem(THEME_KEY);
+}
+
+export async function storeTheme(mode) {
+  return writeItem(THEME_KEY, mode);
 }

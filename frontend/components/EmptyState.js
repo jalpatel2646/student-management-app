@@ -1,5 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 import Button from './Button';
 import Card from './Card';
 
@@ -9,10 +10,12 @@ export default function EmptyState({
   actionLabel,
   onAction,
 }) {
+  const { colors } = useTheme();
+
   return (
     <Card style={styles.card}>
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+      <Text style={[styles.message, { color: colors.muted }]}>{message}</Text>
 
       {actionLabel && onAction ? (
         <Button

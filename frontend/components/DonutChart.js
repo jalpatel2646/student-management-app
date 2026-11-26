@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
-import { COLORS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function DonutChart({
   data,
@@ -9,6 +10,7 @@ export default function DonutChart({
   centerValue,
   centerLabel,
 }) {
+  const { colors } = useTheme();
   const total = data.reduce((sum, segment) => sum + segment.value, 0);
   const radius = (size - thickness) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -27,7 +29,7 @@ export default function DonutChart({
           cy={size / 2}
           fill="none"
           r={radius}
-          stroke={COLORS.surfaceMuted}
+          stroke={colors.surfaceMuted}
           strokeWidth={thickness}
         />
         {total > 0
@@ -55,10 +57,10 @@ export default function DonutChart({
       </Svg>
       <View pointerEvents="none" style={styles.center}>
         {centerValue ? (
-          <Text style={styles.centerValue}>{centerValue}</Text>
+          <Text style={[styles.centerValue, { color: colors.text }]}>{centerValue}</Text>
         ) : null}
         {centerLabel ? (
-          <Text style={styles.centerLabel}>{centerLabel}</Text>
+          <Text style={[styles.centerLabel, { color: colors.muted }]}>{centerLabel}</Text>
         ) : null}
       </View>
     </View>
@@ -79,12 +81,10 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   centerValue: {
-    color: COLORS.text,
     fontSize: TYPOGRAPHY.title,
     fontWeight: '900',
   },
   centerLabel: {
-    color: COLORS.muted,
     fontSize: TYPOGRAPHY.caption,
     fontWeight: '700',
     textTransform: 'uppercase',

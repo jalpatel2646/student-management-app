@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { COLORS, RADII, SHADOWS, SPACING } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 function getInitials(name) {
   return String(name || '?')
@@ -11,6 +12,7 @@ function getInitials(name) {
 }
 
 export default function StudentCard({ student, onPress }) {
+  const { colors, shadows } = useTheme();
   const initials = getInitials(student.name);
 
   return (
@@ -18,32 +20,40 @@ export default function StudentCard({ student, onPress }) {
       accessibilityLabel={`View ${student.name}, enrollment ${student.enrollmentNumber}`}
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed ? styles.pressed : null]}
+      style={({ pressed }) => [
+        styles.card,
+        {
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          ...shadows.card,
+        },
+        pressed ? styles.pressed : null,
+      ]}
     >
-      <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{initials}</Text>
+      <View style={[styles.avatar, { backgroundColor: colors.primarySoft, borderColor: colors.primary }]}>
+        <Text style={[styles.avatarText, { color: colors.primary }]}>{initials}</Text>
       </View>
 
       <View style={styles.content}>
         <View style={styles.titleRow}>
-          <Text numberOfLines={1} style={styles.name}>{student.name}</Text>
-          <View style={styles.semesterBadge}>
-            <Text style={styles.semesterText}>Sem {student.semester}</Text>
+          <Text numberOfLines={1} style={[styles.name, { color: colors.text }]}>{student.name}</Text>
+          <View style={[styles.semesterBadge, { backgroundColor: colors.surfaceMuted }]}>
+            <Text style={[styles.semesterText, { color: colors.mutedText }]}>Sem {student.semester}</Text>
           </View>
         </View>
 
         <View style={styles.detailsRow}>
-          <View style={styles.rollBadge}>
-            <Text style={styles.rollText}>{student.enrollmentNumber}</Text>
+          <View style={[styles.rollBadge, { backgroundColor: colors.pillGold, borderColor: colors.borderGold }]}>
+            <Text style={[styles.rollText, { color: colors.primary }]}>{student.enrollmentNumber}</Text>
           </View>
-          <Text numberOfLines={1} style={styles.department}>
+          <Text numberOfLines={1} style={[styles.department, { color: colors.mutedText }]}>
             • {student.department}
           </Text>
         </View>
       </View>
 
-      <View style={styles.actionPill}>
-        <Text style={styles.actionText}>View →</Text>
+      <View style={[styles.actionPill, { backgroundColor: colors.pillGold, borderColor: colors.borderGold }]}>
+        <Text style={[styles.actionText, { color: colors.primary }]}>View →</Text>
       </View>
     </Pressable>
   );

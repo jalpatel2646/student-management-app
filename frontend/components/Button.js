@@ -1,32 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { COLORS, LAYOUT, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../constants/theme';
-
-const VARIANT_STYLES = {
-  primary: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-    ...SHADOWS.goldGlow,
-  },
-  secondary: {
-    backgroundColor: '#202028',
-    borderColor: '#30303E',
-  },
-  danger: {
-    backgroundColor: COLORS.danger,
-    borderColor: COLORS.danger,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-    borderColor: 'transparent',
-  },
-};
-
-const LABEL_STYLES = {
-  primary: { color: COLORS.darkText, fontWeight: '800' },
-  secondary: { color: COLORS.text, fontWeight: '700' },
-  danger: { color: COLORS.white, fontWeight: '700' },
-  ghost: { color: COLORS.primary, fontWeight: '700' },
-};
+import { LAYOUT, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { useTheme } from '../contexts/ThemeContext';
 
 export default function Button({
   label,
@@ -37,10 +11,38 @@ export default function Button({
   style,
   accessibilityLabel,
 }) {
+  const { colors, isDark, shadows } = useTheme();
   const isDisabled = disabled || loading;
   const indicatorColor = variant === 'secondary' || variant === 'ghost'
-    ? COLORS.primary
-    : COLORS.white;
+    ? colors.primary
+    : (variant === 'primary' && isDark ? '#0D0D12' : '#FFFFFF');
+
+  const variantStyles = {
+    primary: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+      ...shadows.goldGlow,
+    },
+    secondary: {
+      backgroundColor: isDark ? '#202028' : colors.surface,
+      borderColor: isDark ? '#30303E' : colors.border,
+    },
+    danger: {
+      backgroundColor: colors.danger,
+      borderColor: colors.danger,
+    },
+    ghost: {
+      backgroundColor: 'transparent',
+      borderColor: 'transparent',
+    },
+  };
+
+  const labelStyles = {
+    primary: { color: isDark ? '#0D0D12' : '#FFFFFF', fontWeight: '800' },
+    secondary: { color: colors.text, fontWeight: '700' },
+    danger: { color: '#FFFFFF', fontWeight: '700' },
+    ghost: { color: colors.primary, fontWeight: '700' },
+  };
 
   return (
     <Pressable
@@ -51,7 +53,7 @@ export default function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
-        VARIANT_STYLES[variant],
+        variantStyles[variant],
         pressed && !isDisabled ? styles.pressed : null,
         isDisabled ? styles.disabled : null,
         style,
@@ -60,7 +62,7 @@ export default function Button({
       {loading ? (
         <ActivityIndicator color={indicatorColor} />
       ) : (
-        <Text style={[styles.label, LABEL_STYLES[variant]]}>{label}</Text>
+        <Text style={[styles.label, labelStyles[variant]]}>{label}</Text>
       )}
     </Pressable>
   );

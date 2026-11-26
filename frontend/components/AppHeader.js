@@ -2,10 +2,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 
-function HamburgerIcon({ size = 24, color = COLORS.text }) {
+function HamburgerIcon({ size = 24, color }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
       <Path d="M4 6h16M4 12h16M4 18h16" />
@@ -25,28 +26,42 @@ function getInitials(name) {
 export default function AppHeader({ title = 'Student Portal', onOpenDrawer }) {
   const router = useRouter();
   const { user } = useAuth();
+  const { colors, isDark, toggleTheme } = useTheme();
 
   return (
-    <SafeAreaView edges={['top']} style={styles.safe}>
-      <View style={styles.header}>
+    <SafeAreaView edges={['top']} style={[styles.safe, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+      <View style={[styles.header, { backgroundColor: colors.background }]}>
         {/* Hamburger Menu Button */}
         <Pressable
           hitSlop={12}
           onPress={onOpenDrawer}
           style={({ pressed }) => [
             styles.menuButton,
-            pressed && { backgroundColor: COLORS.surfaceMuted },
+            pressed && { backgroundColor: colors.surfaceMuted },
           ]}
         >
-          <HamburgerIcon color={COLORS.text} size={22} />
+          <HamburgerIcon color={colors.text} size={22} />
         </Pressable>
 
         {/* Screen / App Title */}
         <View style={styles.titleContainer}>
-          <Text numberOfLines={1} style={styles.title}>
+          <Text numberOfLines={1} style={[styles.title, { color: colors.text }]}>
             {title}
           </Text>
         </View>
+
+        {/* Quick Theme Switcher Pill */}
+        <Pressable
+          hitSlop={8}
+          onPress={toggleTheme}
+          style={({ pressed }) => [
+            styles.themeSwitchButton,
+            { backgroundColor: isDark ? '#1C1C24' : '#EFEAE1', borderColor: colors.border },
+            pressed && { opacity: 0.8 },
+          ]}
+        >
+          <Text style={styles.themeSwitchEmoji}>{isDark ? '🌙' : '☀️'}</Text>
+        </Pressable>
 
         {/* User Avatar (shortcut to Profile) */}
         <Pressable
@@ -57,8 +72,8 @@ export default function AppHeader({ title = 'Student Portal', onOpenDrawer }) {
             pressed && { opacity: 0.8 },
           ]}
         >
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{getInitials(user?.name)}</Text>
+          <View style={[styles.avatar, { backgroundColor: colors.primary }]}>
+            <Text style={[styles.avatarText, { color: isDark ? '#0D0D12' : '#FFFFFF' }]}>{getInitials(user?.name)}</Text>
           </View>
         </Pressable>
       </View>
@@ -68,9 +83,7 @@ export default function AppHeader({ title = 'Student Portal', onOpenDrawer }) {
 
 const styles = StyleSheet.create({
   safe: {
-    backgroundColor: COLORS.background,
     borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
     zIndex: 10,
   },
   header: {
@@ -79,7 +92,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.md,
-    backgroundColor: COLORS.background,
   },
   menuButton: {
     width: 40,
@@ -94,10 +106,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: {
-    color: COLORS.text,
     fontSize: TYPOGRAPHY.heading,
     fontWeight: '800',
     letterSpacing: -0.3,
+  },
+  themeSwitchButton: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 8,
+  },
+  themeSwitchEmoji: {
+    fontSize: 15,
   },
   avatarButton: {
     width: 40,
@@ -109,12 +132,10 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: RADII.full,
-    backgroundColor: COLORS.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    color: COLORS.darkText,
     fontSize: 13,
     fontWeight: '900',
   },
