@@ -20,6 +20,7 @@ import {
   COLORS,
   FONTS,
   RADII,
+  SHADOWS,
   SPACING,
   TYPOGRAPHY,
 } from '../../constants/theme';

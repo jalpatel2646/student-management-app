@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { COLORS, LAYOUT, RADII, SPACING, TYPOGRAPHY } from '../constants/theme';
+import { COLORS, LAYOUT, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../constants/theme';
 
 const VARIANT_STYLES = {
   primary: {
