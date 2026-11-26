@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -41,18 +41,11 @@ export default function AppHeader({ title = 'Student Portal', onOpenDrawer }) {
           <HamburgerIcon color={COLORS.text} size={22} />
         </Pressable>
 
-        {/* Screen / App Title with Nexora Logo */}
+        {/* Screen / App Title */}
         <View style={styles.titleContainer}>
-          <View style={styles.titleRow}>
-            <Image
-              source={require('../assets/nexora-logo.jpg')}
-              style={styles.headerLogo}
-              resizeMode="contain"
-            />
-            <Text numberOfLines={1} style={styles.title}>
-              {title}
-            </Text>
-          </View>
+          <Text numberOfLines={1} style={styles.title}>
+            {title}
+          </Text>
         </View>
 
         {/* User Avatar (shortcut to Profile) */}
@@ -100,24 +93,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.sm,
     alignItems: 'center',
   },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    maxWidth: '100%',
-  },
-  headerLogo: {
-    width: 36,
-    height: 24,
-    borderRadius: 6,
-  },
   title: {
     color: COLORS.text,
     fontSize: TYPOGRAPHY.heading,
     fontWeight: '800',
     letterSpacing: -0.3,
-    flexShrink: 1,
   },
   avatarButton: {
     width: 40,

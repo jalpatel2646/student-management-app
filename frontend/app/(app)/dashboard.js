@@ -226,16 +226,9 @@ export default function DashboardScreen() {
     >
       <View style={styles.stack}>
         <View style={styles.header}>
-          <View style={styles.brandRow}>
-            <Image
-              source={require('../../assets/nexora-logo.jpg')}
-              style={styles.brandLogo}
-              resizeMode="contain"
-            />
-            <View>
-              <Text style={styles.brand}>Nexora</Text>
-              <Text style={styles.headerSubtitle}>Attendance Portal</Text>
-            </View>
+          <View>
+            <Text style={styles.brand}>Nexora</Text>
+            <Text style={styles.headerSubtitle}>Attendance Portal</Text>
           </View>
           {user?.avatar ? (
             <Image source={{ uri: user.avatar }} style={styles.headerAvatarImage} />
@@ -457,16 +450,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  brandLogo: {
-    width: 44,
-    height: 32,
-    borderRadius: 8,
   },
   brand: {
     color: COLORS.text,
