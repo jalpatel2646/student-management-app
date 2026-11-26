@@ -66,7 +66,6 @@ export default function AttendanceScreen() {
   const [semester, setSemester] = useState('3');
   const [course, setCourse] = useState('');
   const [courseId, setCourseId] = useState('');
-  const [dayType, setDayType] = useState('working');
   const [note, setNote] = useState('');
   const [courses, setCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(false);
@@ -158,73 +157,38 @@ export default function AttendanceScreen() {
       return;
     }
 
-    const hardcodedSubject = INDUSTRY_READINESS_SUBJECTS.find(
-      (s) => s.code === courseId,
-    );
-
     try {
-      if (hardcodedSubject) {
+      const { enrollments } = await listEnrollments({
+        course: courseId,
+        status: 'enrolled',
+      });
+      let roster = (enrollments || [])
+        .map((item) => item.student)
+        .filter((student) => student && student._id);
+      roster = Array.from(
+        new Map(roster.map((student) => [student._id, student])).values(),
+      );
+
+      if (semester) {
+        roster = roster.filter(
+          (student) => Number(student.semester) === Number(semester),
+        );
+      }
+
+      if (roster.length === 0) {
         const result = await listStudents({
           semester: semester ? Number(semester) : undefined,
         });
-        let roster = result.students || [];
-
-        const IR_BUS_STUDENT_ENROLLMENTS = [
-          '108929', '108799', '108757', '108725', '108695', '108691',
-          '108690', '109046', '108539', '108541', '108545', '108547',
-          '108564', '108568', '108615', '108617', '108650', '108649',
-          '108658', '108654',
-        ];
-
-        const isIR07Or08 =
-          hardcodedSubject.code === 'SU0307' || hardcodedSubject.code === 'SU0308';
-
-        if (dayType === 'holiday' && isIR07Or08) {
-          roster = roster.filter(
-            (student) => !IR_BUS_STUDENT_ENROLLMENTS.includes(student.enrollmentNumber),
-          );
-        }
-
-        setStudents(roster);
-        const nextStatuses = {};
-        for (const student of roster) {
-          nextStatuses[student._id] = 'present';
-        }
-        setStatuses(nextStatuses);
-        setNote(`Showing ${roster.length} students for ${hardcodedSubject.name}.`);
-      } else {
-        const { enrollments } = await listEnrollments({
-          course: courseId,
-          status: 'enrolled',
-        });
-        let roster = (enrollments || [])
-          .map((item) => item.student)
-          .filter((student) => student && student._id);
-        roster = Array.from(
-          new Map(roster.map((student) => [student._id, student])).values(),
-        );
-
-        if (semester) {
-          roster = roster.filter(
-            (student) => Number(student.semester) === Number(semester),
-          );
-        }
-
-        if (roster.length === 0) {
-          const result = await listStudents({
-            semester: semester ? Number(semester) : undefined,
-          });
-          roster = result.students || [];
-        }
-
-        setStudents(roster);
-        const nextStatuses = {};
-        for (const student of roster) {
-          nextStatuses[student._id] = 'present';
-        }
-        setStatuses(nextStatuses);
-        setNote(`Showing ${roster.length} students enrolled in this subject.`);
+        roster = result.students || [];
       }
+
+      setStudents(roster);
+      const nextStatuses = {};
+      for (const student of roster) {
+        nextStatuses[student._id] = 'present';
+      }
+      setStatuses(nextStatuses);
+      setNote(`Showing ${roster.length} students enrolled in this subject.`);
     } catch (error) {
       setMarkError(describeApiError(error));
     } finally {
@@ -391,94 +355,22 @@ export default function AttendanceScreen() {
                 value={semester}
               />
 
-              {/* Day Type Toggle (Working Day vs. Holiday Day) */}
-              <View style={styles.dayTypeContainer}>
-                <Text style={styles.dayTypeLabel}>Day Type</Text>
-                <View style={styles.dayTypePillsRow}>
-                  <Pressable
-                    onPress={() => {
-                      setDayType('working');
-                      setCourseId('');
-                      setCourse('');
-                      setStudents([]);
-                      setNote('');
-                    }}
-                    style={[
-                      styles.dayTypePill,
-                      dayType === 'working' && styles.dayTypePillActiveWorking,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.dayTypePillText,
-                        dayType === 'working' && styles.dayTypePillTextActive,
-                      ]}
-                    >
-                      💼 Working Day
-                    </Text>
-                  </Pressable>
-
-                  <Pressable
-                    onPress={() => {
-                      setDayType('holiday');
-                      setCourseId('');
-                      setCourse('');
-                      setStudents([]);
-                      setNote('');
-                    }}
-                    style={[
-                      styles.dayTypePill,
-                      dayType === 'holiday' && styles.dayTypePillActiveHoliday,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.dayTypePillText,
-                        dayType === 'holiday' && styles.dayTypePillTextActive,
-                      ]}
-                    >
-                      🎉 Holiday Day
-                    </Text>
-                  </Pressable>
-                </View>
-                {dayType === 'holiday' ? (
-                  <Text style={styles.dayTypeHint}>
-                    Holiday Mode: Industry Readiness subjects enabled. 20 bus students are automatically excluded from IR-07 & IR-08.
-                  </Text>
-                ) : null}
-              </View>
-
               <SelectField
                 disabled={!semester}
                 label="Subject"
                 onChange={(value) => {
                   setCourseId(value);
                   const selectedCourse = courses.find((item) => item._id === value);
-                  const selectedIR = INDUSTRY_READINESS_SUBJECTS.find((item) => item.code === value);
-                  setCourse(selectedCourse?.code || selectedIR?.code || value);
+                  setCourse(selectedCourse?.code || value);
                   setStudents([]);
                   setNote('');
                 }}
-                options={[
-                  ...courses
-                    .filter((item) => Number(item.semester) === Number(semester))
-                    .map((item) => ({
-                      value: item._id,
-                      label: `${item.name} (${item.code})`,
-                    })),
-                  ...(dayType === 'holiday'
-                    ? INDUSTRY_READINESS_SUBJECTS
-                        .filter(
-                          (item) =>
-                            Number(item.semester) === Number(semester) &&
-                            !courses.some((c) => c.code === item.code),
-                        )
-                        .map((item) => ({
-                          value: item.code,
-                          label: `${item.name} (${item.code})`,
-                        }))
-                    : []),
-                ]}
+                options={courses
+                  .filter((item) => Number(item.semester) === Number(semester))
+                  .map((item) => ({
+                    value: item._id,
+                    label: `${item.name} (${item.code})`,
+                  }))}
                 placeholder="Select subject"
                 required
                 value={courseId}
@@ -998,52 +890,5 @@ const styles = StyleSheet.create({
   },
   myAttendanceList: {
     gap: SPACING.sm,
-  },
-  dayTypeContainer: {
-    gap: 6,
-    marginVertical: 4,
-  },
-  dayTypeLabel: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.text,
-  },
-  dayTypePillsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  dayTypePill: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: RADII.button,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dayTypePillActiveWorking: {
-    backgroundColor: '#E6F5EA',
-    borderColor: '#2D7D46',
-  },
-  dayTypePillActiveHoliday: {
-    backgroundColor: '#FEF6E4',
-    borderColor: '#B85D36',
-  },
-  dayTypePillText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: COLORS.mutedText,
-  },
-  dayTypePillTextActive: {
-    fontWeight: '800',
-    color: COLORS.text,
-  },
-  dayTypeHint: {
-    fontSize: 11,
-    color: COLORS.primary,
-    fontStyle: 'italic',
-    marginTop: 2,
   },
 });
