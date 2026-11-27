@@ -293,100 +293,27 @@ export default function DashboardScreen() {
         ) : null}
 
         {user?.role === 'student' && studentRecord ? (
-          <>
-            {/* Overall Attendance Hero Card */}
-            <Card style={[styles.attendanceHeroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-              <View style={styles.attendanceHeroRow}>
-                <View style={styles.attendanceHeroLeft}>
-                  <Text style={[styles.overallLabel, { color: colors.muted }]}>Overall Attendance</Text>
-                  <Text style={[styles.overallRateText, { color: colors.text }]}>{attendanceRate}%</Text>
-                  <View style={[styles.trendBadge, { backgroundColor: colors.pillGreen, borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : '#A3E6B4' }]}>
-                    <Text style={[styles.trendBadgeText, { color: colors.pillGreenText }]}>↑ +2.5% vs last week</Text>
-                  </View>
-                </View>
-
-                <DonutChart
-                  centerLabel="RATE"
-                  centerValue={`${attendanceRate}%`}
-                  data={[
-                    { label: 'Present', value: attendancePresent, color: colors.primary },
-                    { label: 'Absent', value: studentAttendance?.absent || 0, color: colors.danger },
-                    { label: 'Late', value: studentAttendance?.late || 0, color: colors.warning },
-                  ]}
-                  size={120}
-                  thickness={14}
-                />
+          /* Overall Attendance Hero Card */
+          <Card style={[styles.attendanceHeroCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            <View style={styles.attendanceHeroRow}>
+              <View style={styles.attendanceHeroLeft}>
+                <Text style={[styles.overallLabel, { color: colors.muted }]}>Overall Attendance</Text>
+                <Text style={[styles.overallRateText, { color: colors.text }]}>{attendanceRate}%</Text>
               </View>
-            </Card>
 
-            {/* 3 Stat Pill Cards in a Row */}
-            <View style={styles.threeStatsRow}>
-              <View
-                style={[
-                  styles.statPillBlock,
-                  {
-                    backgroundColor: colors.pillGreen,
-                    borderColor: isDark ? 'rgba(16, 185, 129, 0.25)' : '#A3E6B4',
-                  },
+              <DonutChart
+                centerLabel="RATE"
+                centerValue={`${attendanceRate}%`}
+                data={[
+                  { label: 'Present', value: attendancePresent, color: colors.primary },
+                  { label: 'Absent', value: studentAttendance?.absent || 0, color: colors.danger },
+                  { label: 'Late', value: studentAttendance?.late || 0, color: colors.warning },
                 ]}
-              >
-                <View style={[styles.statIconGreen, { backgroundColor: colors.success }]}>
-                  <Text style={[styles.statIconGreenText, { color: isDark ? '#0D0D12' : '#FFFFFF' }]}>✓</Text>
-                </View>
-                <Text style={[styles.statPillTitle, { color: colors.muted }]}>Present</Text>
-                <Text style={[styles.statPillNum, { color: colors.text }]}>{attendancePresent}</Text>
-              </View>
-
-              <View
-                style={[
-                  styles.statPillBlock,
-                  {
-                    backgroundColor: colors.pillRed,
-                    borderColor: isDark ? 'rgba(239, 68, 68, 0.25)' : '#FCA5A5',
-                  },
-                ]}
-              >
-                <View style={[styles.statIconRed, { backgroundColor: colors.danger }]}>
-                  <Text style={styles.statIconRedText}>✕</Text>
-                </View>
-                <Text style={[styles.statPillTitle, { color: colors.muted }]}>Absent</Text>
-                <Text style={[styles.statPillNum, { color: colors.text }]}>{studentAttendance?.absent || 0}</Text>
-              </View>
-
-              <View
-                style={[
-                  styles.statPillBlock,
-                  {
-                    backgroundColor: colors.pillOrange,
-                    borderColor: isDark ? 'rgba(245, 158, 11, 0.25)' : '#FDE68A',
-                  },
-                ]}
-              >
-                <View style={[styles.statIconAmber, { backgroundColor: colors.warning }]}>
-                  <Text style={[styles.statIconAmberText, { color: isDark ? '#0D0D12' : '#FFFFFF' }]}>◷</Text>
-                </View>
-                <Text style={[styles.statPillTitle, { color: colors.muted }]}>Late</Text>
-                <Text style={[styles.statPillNum, { color: colors.text }]}>{studentAttendance?.late || 0}</Text>
-              </View>
+                size={120}
+                thickness={14}
+              />
             </View>
-
-            {/* Streak Trophy Card */}
-            <Card style={[styles.streakCard, { backgroundColor: colors.surface, borderColor: isDark ? 'rgba(245, 184, 46, 0.25)' : colors.border }]}>
-              <Text style={styles.streakEmoji}>🏆</Text>
-              <View style={styles.streakInfo}>
-                <Text style={[styles.streakHeading, { color: colors.primary }]}>Keep up the great work!</Text>
-                <Text style={[styles.streakSub, { color: colors.muted }]}>You're on a 7-day attendance streak 🔥</Text>
-              </View>
-            </Card>
-
-            {/* Quick Action Gold / Primary Pill Button */}
-            <Button
-              label="Mark Attendance →"
-              onPress={() => router.push('/attendance')}
-              style={styles.goldActionButton}
-              variant="primary"
-            />
-          </>
+          </Card>
         ) : null}
 
         <Card style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
@@ -636,125 +563,6 @@ const styles = StyleSheet.create({
     fontSize: 34,
     fontWeight: '900',
     letterSpacing: -0.5,
-  },
-  trendBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.16)',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: RADII.full,
-    alignSelf: 'flex-start',
-    marginTop: 4,
-    borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.3)',
-  },
-  trendBadgeText: {
-    color: '#34D399',
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  threeStatsRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  statPillBlock: {
-    flex: 1,
-    borderRadius: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 8,
-    alignItems: 'center',
-    gap: 4,
-    borderWidth: 1,
-  },
-  statPillGreen: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    borderColor: 'rgba(16, 185, 129, 0.25)',
-  },
-  statPillRed: {
-    backgroundColor: 'rgba(239, 68, 68, 0.12)',
-    borderColor: 'rgba(239, 68, 68, 0.25)',
-  },
-  statPillAmber: {
-    backgroundColor: 'rgba(245, 158, 11, 0.12)',
-    borderColor: 'rgba(245, 158, 11, 0.25)',
-  },
-  statIconGreen: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#10B981',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statIconGreenText: {
-    color: '#0D0D12',
-    fontSize: 13,
-    fontWeight: '900',
-  },
-  statIconRed: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#EF4444',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statIconRedText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '900',
-  },
-  statIconAmber: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: '#F59E0B',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  statIconAmberText: {
-    color: '#0D0D12',
-    fontSize: 14,
-    fontWeight: '900',
-  },
-  statPillTitle: {
-    color: '#9E9EA7',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  statPillNum: {
-    color: '#FFFFFF',
-    fontSize: 22,
-    fontWeight: '900',
-  },
-  streakCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: 16,
-    backgroundColor: '#181820',
-    borderWidth: 1,
-    borderColor: 'rgba(245, 184, 46, 0.25)',
-  },
-  streakEmoji: {
-    fontSize: 28,
-  },
-  streakInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  streakHeading: {
-    color: '#F5B82E',
-    fontSize: 14,
-    fontWeight: '800',
-  },
-  streakSub: {
-    color: '#9E9EA7',
-    fontSize: 12,
-  },
-  goldActionButton: {
-    height: 50,
-    ...SHADOWS.goldGlow,
   },
   attendanceCard: {
     gap: SPACING.md,
