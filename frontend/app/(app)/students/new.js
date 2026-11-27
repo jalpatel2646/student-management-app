@@ -1,15 +1,15 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Banner from '../../../components/Banner';
-import Card from '../../../components/Card';
-import Screen from '../../../components/Screen';
-import StudentForm from '../../../components/StudentForm';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../../constants/theme';
-import { useNotice } from '../../../contexts/NoticeContext';
-import { useTheme } from '../../../contexts/ThemeContext';
-import { describeApiError } from '../../../services/api';
-import { createStudent } from '../../../services/studentService';
+import Banner from '../../../src/components/Banner';
+import Card from '../../../src/components/Card';
+import Screen from '../../../src/components/Screen';
+import StudentForm from '../../../src/components/StudentForm';
+import { COLORS, SPACING, TYPOGRAPHY } from '../../../src/constants/theme';
+import { useNotice } from '../../../src/contexts/NoticeContext';
+import { useTheme } from '../../../src/contexts/ThemeContext';
+import { describeApiError } from '../../../src/services/api';
+import { createStudent } from '../../../src/services/studentService';
 
 export default function NewStudentScreen() {
   const router = useRouter();

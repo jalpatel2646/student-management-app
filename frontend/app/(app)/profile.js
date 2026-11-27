@@ -2,16 +2,16 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
-import Banner from '../../components/Banner';
-import Button from '../../components/Button';
-import FormField from '../../components/FormField';
-import Screen from '../../components/Screen';
-import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
-import { useAuth } from '../../contexts/AuthContext';
-import { useNotice } from '../../contexts/NoticeContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { describeApiError, apiRequest } from '../../services/api';
-import { updateProfile } from '../../services/authService';
+import Banner from '../../src/components/Banner';
+import Button from '../../src/components/Button';
+import FormField from '../../src/components/FormField';
+import Screen from '../../src/components/Screen';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../src/constants/theme';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useNotice } from '../../src/contexts/NoticeContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { describeApiError, apiRequest } from '../../src/services/api';
+import { updateProfile } from '../../src/services/authService';
 
 function getInitials(name) {
   return String(name || '?')

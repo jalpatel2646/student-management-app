@@ -1,14 +1,14 @@
 import { Link, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import AuthLayout from '../../components/AuthLayout';
-import Banner from '../../components/Banner';
-import Button from '../../components/Button';
-import FormField from '../../components/FormField';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../../constants/theme';
-import { useAuth } from '../../contexts/AuthContext';
-import { describeApiError } from '../../services/api';
-import { useTheme } from '../../contexts/ThemeContext';
+import AuthLayout from '../../src/components/AuthLayout';
+import Banner from '../../src/components/Banner';
+import Button from '../../src/components/Button';
+import FormField from '../../src/components/FormField';
+import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../../src/constants/theme';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { describeApiError } from '../../src/services/api';
+import { useTheme } from '../../src/contexts/ThemeContext';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

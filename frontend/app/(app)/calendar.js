@@ -10,13 +10,13 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
-import Banner from '../../components/Banner';
-import Button from '../../components/Button';
-import Card from '../../components/Card';
-import FormField from '../../components/FormField';
-import LoadingState from '../../components/LoadingState';
-import Screen from '../../components/Screen';
-import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
+import Banner from '../../src/components/Banner';
+import Button from '../../src/components/Button';
+import Card from '../../src/components/Card';
+import FormField from '../../src/components/FormField';
+import LoadingState from '../../src/components/LoadingState';
+import Screen from '../../src/components/Screen';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../src/constants/theme';
 import {
   EVENT_CATEGORIES,
   LEAVE_REASONS,
@@ -24,13 +24,13 @@ import {
   categoryColor,
   categoryLabel,
   leaveReasonLabel,
-} from '../../constants/eventCategories';
-import { useAuth } from '../../contexts/AuthContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { describeApiError } from '../../services/api';
-import { listAttendance } from '../../services/attendanceService';
-import { createEvent, deleteEvent, listEvents, updateEvent } from '../../services/eventService';
-import { createLeave, listLeaves, reviewLeave } from '../../services/leaveService';
+} from '../../src/constants/eventCategories';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { describeApiError } from '../../src/services/api';
+import { listAttendance } from '../../src/services/attendanceService';
+import { createEvent, deleteEvent, listEvents, updateEvent } from '../../src/services/eventService';
+import { createLeave, listLeaves, reviewLeave } from '../../src/services/leaveService';
 
 const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',

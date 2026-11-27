@@ -8,12 +8,12 @@ import {
   View,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import Banner from '../../components/Banner';
-import Button from '../../components/Button';
-import Card from '../../components/Card';
-import FormField from '../../components/FormField';
-import Screen from '../../components/Screen';
-import SelectField from '../../components/SelectField';
+import Banner from '../../src/components/Banner';
+import Button from '../../src/components/Button';
+import Card from '../../src/components/Card';
+import FormField from '../../src/components/FormField';
+import Screen from '../../src/components/Screen';
+import SelectField from '../../src/components/SelectField';
 import {
   COLORS,
   FONTS,
@@ -21,15 +21,15 @@ import {
   SHADOWS,
   SPACING,
   TYPOGRAPHY,
-} from '../../constants/theme';
-import { useAuth } from '../../contexts/AuthContext';
-import { useNotice } from '../../contexts/NoticeContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { describeApiError } from '../../services/api';
-import { listAttendance, markAttendance } from '../../services/attendanceService';
-import { listCourses } from '../../services/courseService';
-import { listEnrollments } from '../../services/enrollmentService';
-import { listStudents } from '../../services/studentService';
+} from '../../src/constants/theme';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useNotice } from '../../src/contexts/NoticeContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { describeApiError } from '../../src/services/api';
+import { listAttendance, markAttendance } from '../../src/services/attendanceService';
+import { listCourses } from '../../src/services/courseService';
+import { listEnrollments } from '../../src/services/enrollmentService';
+import { listStudents } from '../../src/services/studentService';
 
 const STATUSES = ['present', 'absent', 'late'];
 

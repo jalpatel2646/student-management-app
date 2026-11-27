@@ -11,27 +11,27 @@ import {
   Text,
   View,
 } from 'react-native';
-import Banner from '../../../../components/Banner';
-import Button from '../../../../components/Button';
-import Card from '../../../../components/Card';
-import ErrorState from '../../../../components/ErrorState';
-import LoadingState from '../../../../components/LoadingState';
-import Screen from '../../../../components/Screen';
+import Banner from '../../../../src/components/Banner';
+import Button from '../../../../src/components/Button';
+import Card from '../../../../src/components/Card';
+import ErrorState from '../../../../src/components/ErrorState';
+import LoadingState from '../../../../src/components/LoadingState';
+import Screen from '../../../../src/components/Screen';
 import {
   COLORS,
   RADII,
   SPACING,
   TYPOGRAPHY,
-} from '../../../../constants/theme';
-import { useAuth } from '../../../../contexts/AuthContext';
-import { useNotice } from '../../../../contexts/NoticeContext';
-import { useTheme } from '../../../../contexts/ThemeContext';
-import { describeApiError } from '../../../../services/api';
+} from '../../../../src/constants/theme';
+import { useAuth } from '../../../../src/contexts/AuthContext';
+import { useNotice } from '../../../../src/contexts/NoticeContext';
+import { useTheme } from '../../../../src/contexts/ThemeContext';
+import { describeApiError } from '../../../../src/services/api';
 import {
   deleteStudent,
   getStudentById,
-} from '../../../../services/studentService';
-import { getAttendanceSummary } from '../../../../services/attendanceService';
+} from '../../../../src/services/studentService';
+import { getAttendanceSummary } from '../../../../src/services/attendanceService';
 
 function normalizeParam(value) {
   return Array.isArray(value) ? value[0] : value;

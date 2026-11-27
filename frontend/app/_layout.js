@@ -1,9 +1,9 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AuthProvider } from '../contexts/AuthContext';
-import { NoticeProvider } from '../contexts/NoticeContext';
-import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+import { AuthProvider } from '../src/contexts/AuthContext';
+import { NoticeProvider } from '../src/contexts/NoticeContext';
+import { ThemeProvider, useTheme } from '../src/contexts/ThemeContext';
 
 function RootContent() {
   const { isDark } = useTheme();

@@ -6,23 +6,23 @@ import {
   Text,
   View,
 } from 'react-native';
-import Banner from '../../components/Banner';
-import Button from '../../components/Button';
-import Card from '../../components/Card';
-import EmptyState from '../../components/EmptyState';
-import FormField from '../../components/FormField';
-import LoadingState from '../../components/LoadingState';
-import Screen from '../../components/Screen';
-import SelectField from '../../components/SelectField';
-import { COLORS, FONTS, SPACING, TYPOGRAPHY } from '../../constants/theme';
-import { useAuth } from '../../contexts/AuthContext';
-import { useNotice } from '../../contexts/NoticeContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { describeApiError } from '../../services/api';
-import { listCourses } from '../../services/courseService';
-import { listEnrollments } from '../../services/enrollmentService';
-import { listStudents } from '../../services/studentService';
-import * as resultService from '../../services/resultService';
+import Banner from '../../src/components/Banner';
+import Button from '../../src/components/Button';
+import Card from '../../src/components/Card';
+import EmptyState from '../../src/components/EmptyState';
+import FormField from '../../src/components/FormField';
+import LoadingState from '../../src/components/LoadingState';
+import Screen from '../../src/components/Screen';
+import SelectField from '../../src/components/SelectField';
+import { COLORS, FONTS, SPACING, TYPOGRAPHY } from '../../src/constants/theme';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useNotice } from '../../src/contexts/NoticeContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { describeApiError } from '../../src/services/api';
+import { listCourses } from '../../src/services/courseService';
+import { listEnrollments } from '../../src/services/enrollmentService';
+import { listStudents } from '../../src/services/studentService';
+import * as resultService from '../../src/services/resultService';
 
 const REMARK_OPTIONS = ['Excellent', 'Good', 'Average', 'Below average', 'Poor', 'Needs improvement'];
 

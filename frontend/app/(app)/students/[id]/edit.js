@@ -1,17 +1,17 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Banner from '../../../../components/Banner';
-import Card from '../../../../components/Card';
-import ErrorState from '../../../../components/ErrorState';
-import LoadingState from '../../../../components/LoadingState';
-import Screen from '../../../../components/Screen';
-import StudentForm from '../../../../components/StudentForm';
-import { COLORS, SPACING, TYPOGRAPHY } from '../../../../constants/theme';
-import { useNotice } from '../../../../contexts/NoticeContext';
-import { useTheme } from '../../../../contexts/ThemeContext';
-import { describeApiError } from '../../../../services/api';
-import { getStudentById, updateStudent } from '../../../../services/studentService';
+import Banner from '../../../../src/components/Banner';
+import Card from '../../../../src/components/Card';
+import ErrorState from '../../../../src/components/ErrorState';
+import LoadingState from '../../../../src/components/LoadingState';
+import Screen from '../../../../src/components/Screen';
+import StudentForm from '../../../../src/components/StudentForm';
+import { COLORS, SPACING, TYPOGRAPHY } from '../../../../src/constants/theme';
+import { useNotice } from '../../../../src/contexts/NoticeContext';
+import { useTheme } from '../../../../src/contexts/ThemeContext';
+import { describeApiError } from '../../../../src/services/api';
+import { getStudentById, updateStudent } from '../../../../src/services/studentService';
 
 function normalizeParam(value) {
   return Array.isArray(value) ? value[0] : value;

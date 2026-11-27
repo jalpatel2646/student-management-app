@@ -7,24 +7,24 @@ import {
   Text,
   View,
 } from 'react-native';
-import Banner from '../../components/Banner';
-import Button from '../../components/Button';
-import Card from '../../components/Card';
-import EmptyState from '../../components/EmptyState';
-import FormField from '../../components/FormField';
-import LoadingState from '../../components/LoadingState';
-import Screen from '../../components/Screen';
-import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../constants/theme';
-import { useAuth } from '../../contexts/AuthContext';
-import { useNotice } from '../../contexts/NoticeContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { describeApiError } from '../../services/api';
-import * as courseService from '../../services/courseService';
-import * as enrollmentService from '../../services/enrollmentService';
-import * as departmentService from '../../services/departmentService';
-import * as facultyService from '../../services/facultyService';
-import * as userService from '../../services/userService';
-import * as studentService from '../../services/studentService';
+import Banner from '../../src/components/Banner';
+import Button from '../../src/components/Button';
+import Card from '../../src/components/Card';
+import EmptyState from '../../src/components/EmptyState';
+import FormField from '../../src/components/FormField';
+import LoadingState from '../../src/components/LoadingState';
+import Screen from '../../src/components/Screen';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../src/constants/theme';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useNotice } from '../../src/contexts/NoticeContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { describeApiError } from '../../src/services/api';
+import * as courseService from '../../src/services/courseService';
+import * as enrollmentService from '../../src/services/enrollmentService';
+import * as departmentService from '../../src/services/departmentService';
+import * as facultyService from '../../src/services/facultyService';
+import * as userService from '../../src/services/userService';
+import * as studentService from '../../src/services/studentService';
 
 const ENROLLMENT_STATUSES = ['enrolled', 'completed', 'dropped'];
 const USER_ROLES = ['admin', 'faculty', 'student'];

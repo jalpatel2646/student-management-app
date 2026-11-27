@@ -11,20 +11,20 @@ import {
   View,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
-import Banner from '../../../components/Banner';
-import Button from '../../../components/Button';
-import EmptyState from '../../../components/EmptyState';
-import ErrorState from '../../../components/ErrorState';
-import LoadingState from '../../../components/LoadingState';
-import Screen from '../../../components/Screen';
-import StudentCard from '../../../components/StudentCard';
-import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../../constants/theme';
-import { useAuth } from '../../../contexts/AuthContext';
-import { useNotice } from '../../../contexts/NoticeContext';
-import { useTheme } from '../../../contexts/ThemeContext';
-import useDebouncedValue from '../../../hooks/useDebouncedValue';
-import { describeApiError } from '../../../services/api';
-import { listStudents } from '../../../services/studentService';
+import Banner from '../../../src/components/Banner';
+import Button from '../../../src/components/Button';
+import EmptyState from '../../../src/components/EmptyState';
+import ErrorState from '../../../src/components/ErrorState';
+import LoadingState from '../../../src/components/LoadingState';
+import Screen from '../../../src/components/Screen';
+import StudentCard from '../../../src/components/StudentCard';
+import { COLORS, FONTS, RADII, SHADOWS, SPACING, TYPOGRAPHY } from '../../../src/constants/theme';
+import { useAuth } from '../../../src/contexts/AuthContext';
+import { useNotice } from '../../../src/contexts/NoticeContext';
+import { useTheme } from '../../../src/contexts/ThemeContext';
+import useDebouncedValue from '../../../src/hooks/useDebouncedValue';
+import { describeApiError } from '../../../src/services/api';
+import { listStudents } from '../../../src/services/studentService';
 
 function SearchIcon({ size = 16, color = COLORS.mutedText }) {
   return (

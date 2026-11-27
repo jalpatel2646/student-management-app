@@ -1,6 +1,6 @@
 import { Redirect, Stack } from 'expo-router';
-import LoadingState from '../../components/LoadingState';
-import { useAuth } from '../../contexts/AuthContext';
+import LoadingState from '../../src/components/LoadingState';
+import { useAuth } from '../../src/contexts/AuthContext';
 
 export default function AuthLayout() {
   const { status } = useAuth();

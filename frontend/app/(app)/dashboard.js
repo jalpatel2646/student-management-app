@@ -8,14 +8,14 @@ import {
   Text,
   View,
 } from 'react-native';
-import Banner from '../../components/Banner';
-import Button from '../../components/Button';
-import Card from '../../components/Card';
-import EmptyState from '../../components/EmptyState';
-import ErrorState from '../../components/ErrorState';
-import LoadingState from '../../components/LoadingState';
-import Screen from '../../components/Screen';
-import StatCard from '../../components/StatCard';
+import Banner from '../../src/components/Banner';
+import Button from '../../src/components/Button';
+import Card from '../../src/components/Card';
+import EmptyState from '../../src/components/EmptyState';
+import ErrorState from '../../src/components/ErrorState';
+import LoadingState from '../../src/components/LoadingState';
+import Screen from '../../src/components/Screen';
+import StatCard from '../../src/components/StatCard';
 import {
   COLORS,
   FONTS,
@@ -23,19 +23,19 @@ import {
   SHADOWS,
   SPACING,
   TYPOGRAPHY,
-} from '../../constants/theme';
-import { useAuth } from '../../contexts/AuthContext';
-import { useNotice } from '../../contexts/NoticeContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { describeApiError } from '../../services/api';
-import { getAdminDashboardStats } from '../../services/adminDashboardService';
-import { getAttendanceSummary, listAttendance } from '../../services/attendanceService';
-import { listCourses } from '../../services/courseService';
-import { getDashboardStats } from '../../services/dashboardService';
-import { listEnrollments } from '../../services/enrollmentService';
-import { getTranscript } from '../../services/resultService';
-import DonutChart from '../../components/DonutChart';
-import { listStudents } from '../../services/studentService';
+} from '../../src/constants/theme';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useNotice } from '../../src/contexts/NoticeContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { describeApiError } from '../../src/services/api';
+import { getAdminDashboardStats } from '../../src/services/adminDashboardService';
+import { getAttendanceSummary, listAttendance } from '../../src/services/attendanceService';
+import { listCourses } from '../../src/services/courseService';
+import { getDashboardStats } from '../../src/services/dashboardService';
+import { listEnrollments } from '../../src/services/enrollmentService';
+import { getTranscript } from '../../src/services/resultService';
+import DonutChart from '../../src/components/DonutChart';
+import { listStudents } from '../../src/services/studentService';
 
 function getInitials(name) {
   return String(name || '?')

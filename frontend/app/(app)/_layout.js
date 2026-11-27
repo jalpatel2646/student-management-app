@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Redirect, Tabs, usePathname } from 'expo-router';
-import AppHeader from '../../components/AppHeader';
-import FloatingNav from '../../components/FloatingNav';
-import LoadingState from '../../components/LoadingState';
-import NavDrawer from '../../components/NavDrawer';
-import { useAuth } from '../../contexts/AuthContext';
-import { useTheme } from '../../contexts/ThemeContext';
-import { COLORS } from '../../constants/theme';
+import AppHeader from '../../src/components/AppHeader';
+import FloatingNav from '../../src/components/FloatingNav';
+import LoadingState from '../../src/components/LoadingState';
+import NavDrawer from '../../src/components/NavDrawer';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useTheme } from '../../src/contexts/ThemeContext';
+import { COLORS } from '../../src/constants/theme';
 
 function getTitle(pathname) {
   if (!pathname || pathname === '/' || pathname === '/dashboard') return 'Dashboard';
