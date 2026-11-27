@@ -533,9 +533,9 @@ export default function AttendanceScreen() {
         {!isAdminOrFaculty ? (
           <View style={[styles.classyCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             <View style={styles.cardHeaderRow}>
-              <Text style={styles.cardHeaderTitle}>Today's Lectures</Text>
-              <View style={styles.tagChip}>
-                <Text style={styles.tagChipText}>• {date}</Text>
+              <Text style={[styles.cardHeaderTitle, { color: colors.text }]}>Today's Lecture</Text>
+              <View style={[styles.tagChip, { backgroundColor: isDark ? 'rgba(245, 184, 46, 0.15)' : colors.primarySoft }]}>
+                <Text style={[styles.tagChipText, { color: isDark ? colors.primary : colors.primaryDark }]}>• {date}</Text>
               </View>
             </View>
 
@@ -544,9 +544,9 @@ export default function AttendanceScreen() {
             ) : null}
 
             {loadingMine ? (
-              <Text style={styles.noteText}>Loading today's attendance...</Text>
+              <Text style={[styles.noteText, { color: colors.muted }]}>Loading today's attendance...</Text>
             ) : myAttendance.length === 0 ? (
-              <Text style={styles.emptyNote}>
+              <Text style={[styles.emptyNote, { color: colors.muted }]}>
                 No attendance marked for you today yet.
               </Text>
             ) : (
@@ -559,15 +559,16 @@ export default function AttendanceScreen() {
                       key={record._id}
                       style={[
                         styles.studentTableRow,
+                        { borderColor: colors.border },
                         isPresent && styles.rowPresent,
                         isAbsent && styles.rowAbsent,
                       ]}
                     >
                       <View style={{ flex: 1 }}>
-                        <Text style={styles.tdName}>
+                        <Text style={[styles.tdName, { color: colors.text }]}>
                           {courseNameByCode[record.course] || record.course}
                         </Text>
-                        <Text style={styles.noteText}>Code: {record.course}</Text>
+                        <Text style={[styles.noteText, { color: colors.muted }]}>Code: {record.course}</Text>
                       </View>
                       <View
                         style={[
