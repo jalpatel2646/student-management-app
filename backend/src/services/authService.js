@@ -39,6 +39,34 @@ async function registerUser({ name, email, password }) {
     throw error;
   }
 
+  // Ensure a linked Student record exists for newly registered student accounts
+  try {
+    const existingStudent = await Student.findOne({ email: normalizedEmail });
+    if (!existingStudent) {
+      const prefix = normalizedEmail.split('@')[0];
+      let enrollmentNumber = prefix.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+      if (enrollmentNumber.length < 3) {
+        enrollmentNumber = `STU${Math.floor(100000 + Math.random() * 900000)}`;
+      }
+      const taken = await Student.exists({ enrollmentNumber });
+      if (taken) {
+        enrollmentNumber = `${enrollmentNumber.slice(0, 24)}_${Math.floor(1000 + Math.random() * 9000)}`;
+      }
+
+      await Student.create({
+        name: String(name).trim() || prefix || 'Student',
+        email: normalizedEmail,
+        enrollmentNumber,
+        phone: '+1000000000',
+        department: 'Computer Science',
+        semester: 1,
+        transport: 'none',
+      });
+    }
+  } catch {
+    // Non-fatal if student creation fails on register
+  }
+
   return {
     user,
     token: signAccessToken(user),
