@@ -1,6 +1,6 @@
 {
   "name": "student-management-frontend",
-  "version": "1.0.0",
+  "version": "58.1.0",
   "private": true,
   "description": "Expo React Native client for the Student Management System.",
   "main": "expo-router/entry",
@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~58.0.17",
-    "expo": "~58.0.26",
+    "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",

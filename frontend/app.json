@@ -2,7 +2,7 @@
   "expo": {
     "name": "Nexora Attendance Portal",
     "slug": "nexora-attendance",
-    "version": "1.0.0",
+    "version": "58.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "studentmanagement",
