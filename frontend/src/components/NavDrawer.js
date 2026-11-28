@@ -4,6 +4,7 @@ import {
   Dimensions,
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -114,18 +115,20 @@ export default function NavDrawer({ visible, onClose }) {
   const animSlide = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
   const animFade = useRef(new Animated.Value(0)).current;
 
+  const isNative = Platform.OS !== 'web';
+
   useEffect(() => {
     if (visible) {
       Animated.parallel([
         Animated.timing(animSlide, {
           toValue: 0,
           duration: 250,
-          useNativeDriver: true,
+          useNativeDriver: isNative,
         }),
         Animated.timing(animFade, {
           toValue: 1,
           duration: 250,
-          useNativeDriver: true,
+          useNativeDriver: isNative,
         }),
       ]).start();
     } else {
@@ -133,16 +136,16 @@ export default function NavDrawer({ visible, onClose }) {
         Animated.timing(animSlide, {
           toValue: -DRAWER_WIDTH,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: isNative,
         }),
         Animated.timing(animFade, {
           toValue: 0,
           duration: 200,
-          useNativeDriver: true,
+          useNativeDriver: isNative,
         }),
       ]).start();
     }
-  }, [visible, animSlide, animFade]);
+  }, [visible, animSlide, animFade, isNative]);
 
   function handleNavigate(route) {
     onClose();
