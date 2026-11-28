@@ -1,21 +1,17 @@
-import { Link, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import AuthLayout from '../../src/components/AuthLayout';
 import Banner from '../../src/components/Banner';
 import Button from '../../src/components/Button';
 import FormField from '../../src/components/FormField';
-import { COLORS, RADII, SPACING, TYPOGRAPHY } from '../../src/constants/theme';
+import { COLORS, RADII, SPACING } from '../../src/constants/theme';
 import { useAuth } from '../../src/contexts/AuthContext';
-import { useTheme } from '../../src/contexts/ThemeContext';
 import { describeApiError } from '../../src/services/api';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginScreen() {
-  const router = useRouter();
   const { login } = useAuth();
-  const { colors, isDark } = useTheme();
   const passwordRef = useRef(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -121,20 +117,6 @@ export default function LoginScreen() {
           onPress={handleSubmit}
           style={styles.loginButton}
         />
-
-        {/* Links */}
-        <View style={styles.linksRow}>
-          <Pressable onPress={() => {}}>
-            <Text style={[styles.forgotText, { color: colors.muted }]}>Forgot password?</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.signupRow}>
-          <Text style={[styles.signupPrompt, { color: colors.muted }]}>Don't have an account? </Text>
-          <Link href="/register" style={[styles.signupLink, { color: colors.primary }]}>
-            Sign up
-          </Link>
-        </View>
       </View>
     </AuthLayout>
   );
@@ -149,28 +131,5 @@ const styles = StyleSheet.create({
     borderRadius: RADII.button,
     height: 48,
     marginTop: SPACING.xs,
-  },
-  linksRow: {
-    alignItems: 'center',
-    marginTop: SPACING.xs,
-  },
-  forgotText: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
-  },
-  signupRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 2,
-  },
-  signupPrompt: {
-    color: COLORS.muted,
-    fontSize: TYPOGRAPHY.caption,
-  },
-  signupLink: {
-    color: COLORS.primary,
-    fontSize: TYPOGRAPHY.caption,
-    fontWeight: '700',
   },
 });
