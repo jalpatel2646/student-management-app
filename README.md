@@ -1,6 +1,6 @@
 <p align="center">
   <img
-    src="https://capsule-render.vercel.app/api?type=waving&color=0:F8F2EA,100:D9B99C&height=220&section=header&text=Nexora&fontSize=60&fontColor=3E2723&animation=fadeIn&fontAlignY=35&desc=Attendance%20%26%20Student%20Management%20Portal&descAlignY=58&descSize=20"
+    src="https://capsule-render.vercel.app/api?type=waving&color=0:F8F2EA,100:D9B99C&height=220&section=header&text=Nexora&fontSize=60&fontColor=3E2723&animation=fadeIn&fontAlignY=35&desc=Attendance%20and%20Student%20Management%20Portal&descAlignY=58&descSize=20"
     width="100%"
     alt="Nexora - Attendance & Student Management Portal"
   />
