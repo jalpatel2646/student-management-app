@@ -1,4 +1,17 @@
-# Nexora - Student Management System
+<p align="center">
+  <img
+    src="https://capsule-render.vercel.app/api?type=waving&color=0:F8F2EA,100:D9B99C&height=220&section=header&text=Nexora&fontSize=60&fontColor=3E2723&animation=fadeIn&fontAlignY=35&desc=Attendance%20%26%20Student%20Management%20Portal&descAlignY=58&descSize=20"
+    width="100%"
+    alt="Nexora - Attendance & Student Management Portal"
+  />
+</p>
+
+<p align="center">
+  <img
+    src="https://readme-typing-svg.demolab.com?font=Georgia&weight=600&size=18&duration=3000&pause=1000&color=B85D36&center=true&vCenter=true&width=650&lines=Unified+Academic+Administration+Portal;Role-Based+Access+for+Admin%2C+Faculty+%26+Students;Real-Time+Attendance%2C+Results%2C+Calendar+%26+Leaves"
+    alt="Nexora Highlights"
+  />
+</p>
 
 A unified academic administration and student portal designed for colleges and universities. The platform centralizes academic operations across administrators, faculty members, and students, providing dedicated role-based workflows for student lifecycle management, attendance monitoring, examination grading, academic calendar scheduling, and leave requests.
 
@@ -228,3 +241,11 @@ student-management-app/
             ├── tokenStorage.js             Persistent secure session storage
             └── userService.js              User management API client
 ```
+
+<p align="center">
+  <img
+    src="https://capsule-render.vercel.app/api?type=waving&color=0:D9B99C,100:F8F2EA&height=120&section=footer&text=Nexora%20Portal&fontSize=24&fontColor=3E2723&animation=fadeIn&fontAlignY=65"
+    width="100%"
+    alt="Nexora Footer"
+  />
+</p>
