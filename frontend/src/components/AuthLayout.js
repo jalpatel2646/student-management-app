@@ -1,5 +1,4 @@
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -89,15 +88,6 @@ export default function AuthLayout({
 
             {/* Rounded Card */}
             <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, ...shadows.card }]}>
-              {/* Brand Logo */}
-              <View style={styles.logoContainer}>
-                <Image
-                  source={require('../assets/nexora-logo.jpg')}
-                  style={styles.logoImage}
-                  resizeMode="contain"
-                />
-              </View>
-
               {/* Card Title & Subtitle */}
               {cardTitle ? <Text style={[styles.cardHeading, { color: colors.text }]}>{cardTitle}</Text> : null}
               {cardSubtitle ? <Text style={[styles.cardSubheading, { color: colors.muted }]}>{cardSubtitle}</Text> : null}
@@ -215,22 +205,6 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     alignItems: 'center',
     ...SHADOWS.card,
-  },
-  logoContainer: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: SPACING.md,
-    backgroundColor: '#FAF7F2',
-    borderRadius: 16,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: '#EFE9DE',
-  },
-  logoImage: {
-    width: 200,
-    height: 120,
-    borderRadius: 12,
   },
   cardHeading: {
     fontFamily: FONTS.serif,

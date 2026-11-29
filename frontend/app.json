@@ -6,6 +6,11 @@
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "scheme": "studentmanagement",
+    "splash": {
+      "image": "./src/assets/nexora-logo.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#0D0D12"
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
